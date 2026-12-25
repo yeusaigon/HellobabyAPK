@@ -146,7 +146,8 @@ data class AlbumPhoto(
     val imageDataUrl: String,
     val category: String, // "sieu-am" | "don-thuoc" | "khac"
     val note: String,
-    val dateLabel: String
+    val dateLabel: String,
+    val createdAtMs: Long = 0L
 )
 
 data class AlbumVideo(
@@ -233,6 +234,7 @@ data class PregnancyProfile(
     val dueEpochDay: Long? = null,
     val appMode: String = "pregnancy", // "pregnancy" | "postpartum"
     val avatarBase64: String = "",
+    val babyAvatarBase64: String = "",
     val weightBeforeKg: Double = 0.0,
     val babyInfo: BabyInfo = BabyInfo(),
     val motherWeightGainKg: String = "",
@@ -248,7 +250,15 @@ data class PregnancyProfile(
     val syncRole: String = "primary",
     val partnerUid: String = "",
     val partnerName: String = ""
-)
+) {
+    fun activeAvatarBase64(): String {
+        return if (appMode == "postpartum") {
+            babyAvatarBase64.ifBlank { avatarBase64 }
+        } else {
+            avatarBase64
+        }
+    }
+}
 
 data class PregnancyProgress(
     val currentWeek: Int,

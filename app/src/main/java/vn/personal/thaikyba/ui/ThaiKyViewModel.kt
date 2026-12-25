@@ -61,7 +61,8 @@ enum class MainHub {
     TODAY,     // Hôm nay
     TRACKING,  // Theo dõi (HorizontalPager)
     KNOWLEDGE, // Cẩm nang (Global SearchBar + Sơ sinh / 42 tuần / Dinh dưỡng / Thai giáo)
-    FAMILY     // Gia đình (Album lưới, Tài chính, Đồng bộ Vợ-Chồng, Hồ sơ & Giao diện)
+    FAMILY,    // Kỷ niệm & Gia đình (Samsung Gallery, Video, Tài chính, Đồng bộ)
+    SETTINGS   // Cài đặt & Hồ sơ (Tách riêng, 2 Avatar chế độ, khóa bảo vệ Y tế/CCCD)
 }
 
 data class ThaiKyUiState(
@@ -234,6 +235,7 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
                     val mergedDue = cloud.dueEpochDay ?: current.profile.dueEpochDay
                     val mergedMode = cloud.appMode ?: current.profile.appMode
                     val mergedAvatar = cloud.avatarBase64.ifBlank { current.profile.avatarBase64 }
+                    val mergedBabyAvatar = cloud.babyAvatarBase64.ifBlank { current.profile.babyAvatarBase64 }
                     val mergedBaby = cloud.babyInfo ?: current.profile.babyInfo
                     val mergedBefore = if (cloud.weightBeforeKg > 0.0) cloud.weightBeforeKg else current.profile.weightBeforeKg
                     val mergedGain = cloud.weightGainLabel ?: current.profile.motherWeightGainKg
@@ -246,6 +248,7 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
                         dueEpochDay = mergedDue,
                         appMode = mergedMode,
                         avatarBase64 = mergedAvatar,
+                        babyAvatarBase64 = mergedBabyAvatar,
                         weightBeforeKg = mergedBefore,
                         babyInfo = mergedBaby,
                         motherWeightGainKg = mergedGain,
@@ -389,11 +392,15 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun openFamilyTab(tabIndex: Int) {
-        _uiState.update { it.copy(activeHub = MainHub.FAMILY, familyTab = tabIndex.coerceIn(0, 3)) }
+        _uiState.update { it.copy(activeHub = MainHub.FAMILY, familyTab = tabIndex.coerceIn(0, 2)) }
     }
 
     fun setFamilyTab(tabIndex: Int) {
-        _uiState.update { it.copy(familyTab = tabIndex.coerceIn(0, 3)) }
+        _uiState.update { it.copy(familyTab = tabIndex.coerceIn(0, 2)) }
+    }
+
+    fun openSettings() {
+        _uiState.update { it.copy(activeHub = MainHub.SETTINGS) }
     }
 
     fun openGuideForWeek(week: Int) {
@@ -855,6 +862,80 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun updateModeAvatar(uri: Uri, isBabyAvatar: Boolean) {
+        viewModelScope.launch {
+            val dataUrl = withContext(Dispatchers.IO) { compressSquareAvatarDataUrl(uri) } ?: return@launch
+            val updated = if (isBabyAvatar) {
+                _uiState.value.profile.copy(babyAvatarBase64 = dataUrl)
+            } else {
+                _uiState.value.profile.copy(avatarBase64 = dataUrl)
+            }
+            store.saveProfile(updated)
+            _uiState.update {
+                it.copy(
+                    profile = updated,
+                    snackbarEventId = System.currentTimeMillis(),
+                    snackbarMessage = if (isBabyAvatar) "Đã cập nhật ảnh đại diện Bé" else "Đã cập nhật ảnh đại diện Mẹ",
+                    lastCreatedJournalId = null
+                )
+            }
+            val uid = _uiState.value.authUid
+            if (uid != null) {
+                runCatching { firebaseRepo.saveModeAvatar(uid, isBabyAvatar, dataUrl) }
+            }
+        }
+    }
+
+    fun updatePhotoNote(photoId: String, note: String) {
+        val clean = note.trim()
+        _uiState.update { st ->
+            st.copy(
+                photos = st.photos.map { if (it.id == photoId) it.copy(note = clean) else it },
+                snackbarEventId = System.currentTimeMillis(),
+                snackbarMessage = "Đã cập nhật chú thích ảnh",
+                lastCreatedJournalId = null
+            )
+        }
+        val uid = _uiState.value.authUid
+        if (uid != null) {
+            viewModelScope.launch { runCatching { firebaseRepo.updateAlbumPhotoNote(uid, photoId, clean) } }
+        }
+    }
+
+    fun updatePhotosCategory(photoIds: List<String>, category: String) {
+        if (photoIds.isEmpty()) return
+        val idSet = photoIds.toSet()
+        _uiState.update { st ->
+            st.copy(
+                photos = st.photos.map { if (idSet.contains(it.id)) it.copy(category = category) else it },
+                snackbarEventId = System.currentTimeMillis(),
+                snackbarMessage = "Đã chuyển ${photoIds.size} ảnh sang mục mới",
+                lastCreatedJournalId = null
+            )
+        }
+        val uid = _uiState.value.authUid
+        if (uid != null) {
+            viewModelScope.launch { runCatching { firebaseRepo.updateAlbumPhotosCategory(uid, photoIds, category) } }
+        }
+    }
+
+    fun deletePhotosBatch(photoIds: List<String>) {
+        if (photoIds.isEmpty()) return
+        val idSet = photoIds.toSet()
+        _uiState.update { st ->
+            st.copy(
+                photos = st.photos.filterNot { idSet.contains(it.id) },
+                snackbarEventId = System.currentTimeMillis(),
+                snackbarMessage = "Đã xóa ${photoIds.size} ảnh",
+                lastCreatedJournalId = null
+            )
+        }
+        val uid = _uiState.value.authUid
+        if (uid != null) {
+            viewModelScope.launch { runCatching { firebaseRepo.deleteAlbumPhotosBatch(uid, photoIds) } }
+        }
+    }
+
     fun addPhotoFromUri(uri: Uri, category: String, note: String) {
         viewModelScope.launch {
             val dataUrl = withContext(Dispatchers.IO) { compressUriToDataUrl(uri) } ?: return@launch
@@ -867,7 +948,8 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
                     imageDataUrl = dataUrl,
                     category = category,
                     note = note,
-                    dateLabel = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                    dateLabel = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
+                    createdAtMs = System.currentTimeMillis()
                 )
                 _uiState.update { it.copy(photos = listOf(photo) + it.photos) }
             }
@@ -884,21 +966,43 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun addVideoByUrl(title: String, rawUrl: String) {
-        val ytId = extractYouTubeId(rawUrl) ?: return
-        val cleanTitle = title.trim().ifBlank { "Video kỷ niệm" }
-        val uid = _uiState.value.authUid
-        if (uid != null) {
-            viewModelScope.launch { runCatching { firebaseRepo.addAlbumVideo(uid, cleanTitle, ytId, rawUrl.trim()) } }
-        } else {
-            val v = AlbumVideo(
-                id = "vid_${System.currentTimeMillis()}",
-                title = cleanTitle,
-                youtubeId = ytId,
-                url = rawUrl.trim(),
-                dateLabel = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-            )
-            _uiState.update { it.copy(videos = listOf(v) + it.videos) }
+        val ytId = PregnancyCalculator.extractYouTubeId(rawUrl) ?: return
+        viewModelScope.launch {
+            val cleanUrl = rawUrl.trim()
+            val resolvedTitle = title.trim().ifBlank {
+                withContext(Dispatchers.IO) { fetchYouTubeTitle(cleanUrl) } ?: "Video kỷ niệm"
+            }
+            val uid = _uiState.value.authUid
+            if (uid != null) {
+                runCatching { firebaseRepo.addAlbumVideo(uid, resolvedTitle, ytId, cleanUrl) }
+            } else {
+                val v = AlbumVideo(
+                    id = "vid_${System.currentTimeMillis()}",
+                    title = resolvedTitle,
+                    youtubeId = ytId,
+                    url = cleanUrl,
+                    dateLabel = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                )
+                _uiState.update { it.copy(videos = listOf(v) + it.videos) }
+            }
         }
+    }
+
+    private fun fetchYouTubeTitle(rawUrl: String): String? {
+        return runCatching {
+            val encoded = java.net.URLEncoder.encode(rawUrl, "UTF-8")
+            val conn = (java.net.URL("https://noembed.com/embed?url=$encoded").openConnection() as java.net.HttpURLConnection).apply {
+                connectTimeout = 4_000
+                readTimeout = 4_000
+            }
+            if (conn.responseCode !in 200..299) {
+                conn.disconnect()
+                return null
+            }
+            val json = conn.inputStream.bufferedReader().use { it.readText() }
+            conn.disconnect()
+            org.json.JSONObject(json).optString("title").trim().takeIf { it.isNotEmpty() }
+        }.getOrNull()
     }
 
     fun toggleHospitalBag(id: String) {
@@ -971,9 +1075,36 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
         }.getOrNull()
     }
 
-    private fun extractYouTubeId(url: String): String? {
-        val regex = Regex("""^.*(youtu\.be/|v/|u/\w/|embed/|watch\?v=|&v=|shorts/)([^#&?]{11}).*""")
-        return regex.find(url.trim())?.groupValues?.getOrNull(2)
+    private fun compressSquareAvatarDataUrl(uri: Uri): String? {
+        return runCatching {
+            val resolver = getApplication<Application>().contentResolver
+            val rawBytes = resolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
+            val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, opts)
+            var sample = 1
+            while (opts.outWidth / sample > 800 || opts.outHeight / sample > 800) sample *= 2
+            val decoded = BitmapFactory.decodeByteArray(
+                rawBytes, 0, rawBytes.size, BitmapFactory.Options().apply { inSampleSize = sample }
+            ) ?: return null
+
+            val side = minOf(decoded.width, decoded.height)
+            val startX = (decoded.width - side) / 2
+            val startY = (decoded.height - side) / 2
+            val square = Bitmap.createBitmap(decoded, startX, startY, side, side)
+            val finalBmp = Bitmap.createScaledBitmap(square, 320, 320, true)
+
+            var quality = 85
+            var jpegBytes: ByteArray
+            do {
+                val baos = ByteArrayOutputStream()
+                finalBmp.compress(Bitmap.CompressFormat.JPEG, quality, baos)
+                jpegBytes = baos.toByteArray()
+                quality -= 10
+            } while (jpegBytes.size > 120_000 && quality >= 40)
+
+            val b64 = Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
+            "data:image/jpeg;base64,$b64"
+        }.getOrNull()
     }
 
     fun updateVitalsAndCosts(weightGainKg: String, examCostVnd: Long, shoppingCostVnd: Long) {

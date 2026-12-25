@@ -347,4 +347,28 @@ object PregnancyCalculator {
             else -> "milk_storage"
         }
     }
+
+    fun extractYouTubeId(rawUrl: String): String? {
+        val clean = rawUrl.trim()
+        if (clean.isBlank()) return null
+        if (clean.matches(Regex("^[A-Za-z0-9_-]{11}$"))) return clean
+        val regex = Regex("""^.*(?:youtu\.be/|youtube\.com/(?:v/|u/\w/|embed/|live/|shorts/|watch\?(?:.*&)?v=))([A-Za-z0-9_-]{11}).*""")
+        return regex.find(clean)?.groupValues?.getOrNull(1)
+    }
+
+    fun youtubeThumbnailUrl(youtubeId: String, highQuality: Boolean = true): String? {
+        val id = youtubeId.trim()
+        if (!id.matches(Regex("^[A-Za-z0-9_-]{11}$"))) return null
+        val variant = if (highQuality) "hqdefault.jpg" else "mqdefault.jpg"
+        return "https://img.youtube.com/vi/$id/$variant"
+    }
+
+    fun maskSensitiveCode(raw: String, visibleEnd: Int = 4): String {
+        val clean = raw.trim()
+        if (clean.isEmpty()) return "Chưa cập nhật"
+        if (clean.length <= visibleEnd) return "•".repeat(clean.length)
+        val prefixKeep = if (clean.length >= 9) 3 else 0
+        val maskedLen = (clean.length - prefixKeep - visibleEnd).coerceAtLeast(3)
+        return clean.take(prefixKeep) + "•".repeat(maskedLen) + clean.takeLast(visibleEnd)
+    }
 }

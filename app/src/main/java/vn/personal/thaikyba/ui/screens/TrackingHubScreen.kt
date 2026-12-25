@@ -127,13 +127,6 @@ fun TrackingHubScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
-            Text(
-                text = if (isPostpartum) "Theo dõi mẹ & bé" else "Theo dõi thai kỳ",
-                style = MaterialTheme.typography.headlineSmall
-            )
-        }
-
         SecondaryScrollableTabRow(
             selectedTabIndex = pagerState.currentPage,
             edgePadding = 12.dp,

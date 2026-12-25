@@ -21,6 +21,7 @@ data class CloudSyncSnapshot(
     val dueEpochDay: Long? = null,
     val appMode: String? = null, // "pregnancy" | "postpartum"
     val avatarBase64: String = "",
+    val babyAvatarBase64: String = "",
     val weightBeforeKg: Double = 0.0,
     val babyInfo: BabyInfo? = null,
     val menuConfig: List<String> = emptyList(),
@@ -132,6 +133,10 @@ class FirebaseSyncRepository {
                     val lmp = snap.getString("lmp")
                     val appMode = snap.getString("appMode") ?: snap.getString("mode") ?: "pregnancy"
                     val avatar = snap.getString("avatar") ?: ""
+                    val rawBaby = snap.get("babyInfo") as? Map<*, *>
+                    val babyAvatar = (snap.getString("babyAvatar")?.takeIf { it.isNotBlank() }
+                        ?: (rawBaby?.get("avatar") as? String))
+                        ?: ""
                     val syncRole = snap.getString("syncRole") ?: "primary"
                     val partnerUid = snap.getString("partnerUid") ?: ""
                     val partnerName = snap.getString("partnerName") ?: ""
@@ -150,7 +155,6 @@ class FirebaseSyncRepository {
                     val allergy = snap.getString("allergy") ?: ""
 
                     val weightBefore = parseFlexibleNumber(snap.get("weightBefore"))
-                    val rawBaby = snap.get("babyInfo") as? Map<*, *>
                     val babyInfo = if (rawBaby != null) {
                         val rawBirthW = parseFlexibleNumber(rawBaby["birthWeight"] ?: rawBaby["birthWeightKg"])
                         val birthWKg = if (rawBirthW > 20.0) rawBirthW / 1000.0 else rawBirthW
@@ -177,6 +181,7 @@ class FirebaseSyncRepository {
                         dueEpochDay = PregnancyCalculator.dueEpochDayFromIsoLmp(lmp) ?: latestSnapshot.dueEpochDay,
                         appMode = appMode,
                         avatarBase64 = avatar,
+                        babyAvatarBase64 = babyAvatar,
                         weightBeforeKg = weightBefore,
                         babyInfo = babyInfo,
                         menuConfig = menuConfig,
@@ -417,7 +422,7 @@ class FirebaseSyncRepository {
                 onUpdate(latestSnapshot)
             }
 
-        // 9. photos (Album ảnh)
+        // 9. photos (Album ảnh — hỗ trợ đa trường chú thích note/caption/description/title)
         photosListener = userRoot.collection("photos")
             .orderBy("createdAt", Query.Direction.DESCENDING)
             .limit(120)
@@ -425,31 +430,42 @@ class FirebaseSyncRepository {
                 if (err != null || snap == null) return@addSnapshotListener
                 val list = snap.documents.mapNotNull { doc ->
                     val img = doc.getString("image") ?: return@mapNotNull null
-                    val takenAt = formatTimestampOrDate(doc.get("takenAt") ?: doc.get("createdAt"))
+                    val rawDate = doc.get("takenAt") ?: doc.get("createdAt")
+                    val takenAt = formatTimestampOrDate(rawDate)
+                    val note = listOf("note", "caption", "description", "title")
+                        .firstNotNullOfOrNull { key -> doc.getString(key)?.trim()?.takeIf { it.isNotEmpty() } }
+                        ?: ""
                     AlbumPhoto(
                         id = doc.id,
                         imageDataUrl = img,
                         category = doc.getString("category") ?: "khac",
-                        note = doc.getString("note") ?: "",
-                        dateLabel = takenAt
+                        note = note,
+                        dateLabel = takenAt,
+                        createdAtMs = extractEpochMs(rawDate)
                     )
                 }
                 latestSnapshot = latestSnapshot.copy(photos = list)
                 onUpdate(latestSnapshot)
             }
 
-        // 10. videos (Album video YouTube)
+        // 10. videos (Album video YouTube — tương thích cả trường "note" từ Web và "title" trên Android)
         videosListener = userRoot.collection("videos")
             .orderBy("createdAt", Query.Direction.DESCENDING)
             .limit(60)
             .addSnapshotListener { snap, err ->
                 if (err != null || snap == null) return@addSnapshotListener
                 val list = snap.documents.map { doc ->
+                    val rawUrl = doc.getString("url") ?: ""
+                    val rawYt = (doc.getString("youtubeId") ?: "").trim()
+                    val resolvedYt = rawYt.ifBlank { PregnancyCalculator.extractYouTubeId(rawUrl) ?: "" }
+                    val resolvedTitle = listOf("title", "note", "caption")
+                        .firstNotNullOfOrNull { key -> doc.getString(key)?.trim()?.takeIf { it.isNotEmpty() } }
+                        ?: "Video kỷ niệm"
                     AlbumVideo(
                         id = doc.id,
-                        title = doc.getString("title") ?: "Video kỷ niệm",
-                        youtubeId = doc.getString("youtubeId") ?: "",
-                        url = doc.getString("url") ?: "",
+                        title = resolvedTitle,
+                        youtubeId = resolvedYt,
+                        url = rawUrl.ifBlank { if (resolvedYt.isNotBlank()) "https://www.youtube.com/watch?v=$resolvedYt" else "" },
                         dateLabel = formatTimestampOrDate(doc.get("createdAt"))
                     )
                 }
@@ -658,6 +674,50 @@ class FirebaseSyncRepository {
         db.collection("users").document(target).collection("photos").document(photoId).delete().await()
     }
 
+    suspend fun updateAlbumPhotoNote(uid: String, photoId: String, note: String) {
+        val target = activeTargetUid ?: uid
+        db.collection("users").document(target)
+            .collection("photos").document(photoId)
+            .set(hashMapOf("note" to note.trim()), SetOptions.merge())
+            .await()
+    }
+
+    suspend fun updateAlbumPhotosCategory(uid: String, photoIds: List<String>, category: String) {
+        if (photoIds.isEmpty()) return
+        val target = activeTargetUid ?: uid
+        val batch = db.batch()
+        val col = db.collection("users").document(target).collection("photos")
+        photoIds.forEach { id -> batch.set(col.document(id), hashMapOf("category" to category), SetOptions.merge()) }
+        batch.commit().await()
+    }
+
+    suspend fun deleteAlbumPhotosBatch(uid: String, photoIds: List<String>) {
+        if (photoIds.isEmpty()) return
+        val target = activeTargetUid ?: uid
+        val batch = db.batch()
+        val col = db.collection("users").document(target).collection("photos")
+        photoIds.forEach { id -> batch.delete(col.document(id)) }
+        batch.commit().await()
+    }
+
+    suspend fun saveModeAvatar(uid: String, isBabyAvatar: Boolean, dataUrl: String) {
+        val target = activeTargetUid ?: uid
+        val docRef = db.collection("users").document(target).collection("settings").document("profile")
+        val payload = if (isBabyAvatar) {
+            hashMapOf(
+                "babyAvatar" to dataUrl,
+                "babyInfo" to hashMapOf("avatar" to dataUrl),
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+        } else {
+            hashMapOf(
+                "avatar" to dataUrl,
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+        }
+        docRef.set(payload, SetOptions.merge()).await()
+    }
+
     suspend fun addAlbumVideo(uid: String, title: String, youtubeId: String, url: String) {
         val target = activeTargetUid ?: uid
         db.collection("users").document(target)
@@ -665,6 +725,7 @@ class FirebaseSyncRepository {
             .add(
                 hashMapOf(
                     "title" to title,
+                    "note" to title,
                     "youtubeId" to youtubeId,
                     "url" to url,
                     "createdAt" to FieldValue.serverTimestamp()
@@ -875,6 +936,16 @@ class FirebaseSyncRepository {
         return runCatching {
             LocalDate.parse(clean).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
         }.getOrDefault(clean.ifBlank { "--/--/----" })
+    }
+
+    private fun extractEpochMs(raw: Any?): Long {
+        return when (raw) {
+            is Timestamp -> raw.toDate().time
+            is String -> runCatching { Instant.parse(raw).toEpochMilli() }
+                .recoverCatching { LocalDate.parse(raw.trim().take(10)).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() }
+                .getOrDefault(0L)
+            else -> 0L
+        }
     }
 
     private fun extractTimeFromIso(iso: String): String {

@@ -11,6 +11,15 @@ class LocalTrackerStore(context: Context) {
         val name = prefs.getString(KEY_MOTHER_NAME, "Mẹ bầu xinh đẹp") ?: "Mẹ bầu xinh đẹp"
         val due = if (prefs.contains(KEY_DUE_EPOCH_DAY)) prefs.getLong(KEY_DUE_EPOCH_DAY, 0L) else null
         val mode = prefs.getString(KEY_APP_MODE, "pregnancy") ?: "pregnancy"
+        val avatar = prefs.getString(KEY_MOTHER_AVATAR, "") ?: ""
+        val babyAvatar = prefs.getString(KEY_BABY_AVATAR, "") ?: ""
+        val babyInfo = BabyInfo(
+            name = (prefs.getString(KEY_BABY_NAME, "Em bé đáng yêu") ?: "Em bé đáng yêu").ifBlank { "Em bé đáng yêu" },
+            gender = prefs.getString(KEY_BABY_GENDER, "girl") ?: "girl",
+            dob = prefs.getString(KEY_BABY_DOB, "") ?: "",
+            birthWeightKg = prefs.getFloat(KEY_BABY_BIRTH_W, 0f).toDouble(),
+            birthHeightCm = prefs.getFloat(KEY_BABY_BIRTH_H, 0f).toDouble()
+        )
         val gain = prefs.getString(KEY_WEIGHT_GAIN, "") ?: ""
         val examCost = prefs.getLong(KEY_EXAM_COST, 0L)
         val shoppingCost = prefs.getLong(KEY_SHOPPING_COST, 0L)
@@ -27,6 +36,9 @@ class LocalTrackerStore(context: Context) {
             motherName = name,
             dueEpochDay = due,
             appMode = mode,
+            avatarBase64 = avatar,
+            babyAvatarBase64 = babyAvatar,
+            babyInfo = babyInfo,
             motherWeightGainKg = gain,
             examCostVnd = examCost,
             shoppingCostVnd = shoppingCost,
@@ -46,6 +58,13 @@ class LocalTrackerStore(context: Context) {
         prefs.edit().apply {
             putString(KEY_MOTHER_NAME, profile.motherName.ifBlank { "Mẹ bầu xinh đẹp" })
             putString(KEY_APP_MODE, profile.appMode)
+            putString(KEY_MOTHER_AVATAR, profile.avatarBase64)
+            putString(KEY_BABY_AVATAR, profile.babyAvatarBase64)
+            putString(KEY_BABY_NAME, profile.babyInfo.name)
+            putString(KEY_BABY_GENDER, profile.babyInfo.gender)
+            putString(KEY_BABY_DOB, profile.babyInfo.dob)
+            putFloat(KEY_BABY_BIRTH_W, profile.babyInfo.birthWeightKg.toFloat())
+            putFloat(KEY_BABY_BIRTH_H, profile.babyInfo.birthHeightCm.toFloat())
             putString(KEY_WEIGHT_GAIN, profile.motherWeightGainKg)
             putLong(KEY_EXAM_COST, profile.examCostVnd)
             putLong(KEY_SHOPPING_COST, profile.shoppingCostVnd)
@@ -183,5 +202,12 @@ class LocalTrackerStore(context: Context) {
         const val KEY_PARTNER_NAME = "partner_name"
         const val KEY_THEME_MODE = "ui_theme_mode"
         const val KEY_DYNAMIC_COLOR = "ui_dynamic_color"
+        const val KEY_MOTHER_AVATAR = "mother_avatar_b64"
+        const val KEY_BABY_AVATAR = "baby_avatar_b64"
+        const val KEY_BABY_NAME = "baby_name"
+        const val KEY_BABY_GENDER = "baby_gender"
+        const val KEY_BABY_DOB = "baby_dob"
+        const val KEY_BABY_BIRTH_W = "baby_birth_w_kg"
+        const val KEY_BABY_BIRTH_H = "baby_birth_h_cm"
     }
 }

@@ -9,6 +9,7 @@ import org.junit.Test
 import vn.personal.thaikyba.data.FoodItem
 import vn.personal.thaikyba.data.GitHubUpdateChecker
 import vn.personal.thaikyba.data.PregnancyCalculator
+import vn.personal.thaikyba.data.PregnancyProfile
 import vn.personal.thaikyba.data.ThaiKyDataRepository
 import java.io.File
 import java.time.Instant
@@ -226,5 +227,46 @@ class ThaiKyCoreTest {
         assertTrue(minsAgo!!.contains("15"))
         assertTrue(hoursAgo!!.contains("3"))
         assertTrue(daysAgo!!.contains("2"))
+    }
+
+    @Test
+    fun `extractYouTubeId and youtubeThumbnailUrl handle all common YouTube URL formats`() {
+        assertEquals("dQw4w9WgXcQ", PregnancyCalculator.extractYouTubeId("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10s"))
+        assertEquals("dQw4w9WgXcQ", PregnancyCalculator.extractYouTubeId("https://youtu.be/dQw4w9WgXcQ"))
+        assertEquals("dQw4w9WgXcQ", PregnancyCalculator.extractYouTubeId("https://www.youtube.com/shorts/dQw4w9WgXcQ"))
+        assertEquals("dQw4w9WgXcQ", PregnancyCalculator.extractYouTubeId("https://www.youtube.com/live/dQw4w9WgXcQ?feature=share"))
+        assertEquals("dQw4w9WgXcQ", PregnancyCalculator.extractYouTubeId("dQw4w9WgXcQ"))
+        assertNull(PregnancyCalculator.extractYouTubeId("https://example.com/not-youtube"))
+
+        assertEquals(
+            "https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+            PregnancyCalculator.youtubeThumbnailUrl("dQw4w9WgXcQ", highQuality = true)
+        )
+        assertNull(PregnancyCalculator.youtubeThumbnailUrl("bad"))
+    }
+
+    @Test
+    fun `PregnancyProfile resolves active mode avatar with graceful fallback`() {
+        val both = PregnancyProfile(
+            appMode = "pregnancy",
+            avatarBase64 = "mother_b64",
+            babyAvatarBase64 = "baby_b64"
+        )
+        assertEquals("mother_b64", both.activeAvatarBase64())
+        assertEquals("baby_b64", both.copy(appMode = "postpartum").activeAvatarBase64())
+        assertEquals(
+            "mother_b64",
+            both.copy(appMode = "postpartum", babyAvatarBase64 = "").activeAvatarBase64()
+        )
+    }
+
+    @Test
+    fun `maskSensitiveCode hides middle digits of CCCD and BHYT`() {
+        assertEquals("Chưa cập nhật", PregnancyCalculator.maskSensitiveCode("  "))
+        val maskedCccd = PregnancyCalculator.maskSensitiveCode("079095001234")
+        assertTrue(maskedCccd.startsWith("079"))
+        assertTrue(maskedCccd.endsWith("1234"))
+        assertTrue(maskedCccd.contains("•"))
+        assertEquals(maskedCccd.length, 12)
     }
 }
