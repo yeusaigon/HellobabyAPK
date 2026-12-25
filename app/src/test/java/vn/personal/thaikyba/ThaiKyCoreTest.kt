@@ -360,4 +360,27 @@ class ThaiKyCoreTest {
         assertEquals("BV Nhi Đồng 1", postpartumVisit1.location)
         assertEquals("BS. Minh", postpartumVisit1.doctorName)
     }
+
+    @Test
+    fun `GitHubUpdateChecker extracts tag and APK link from web redirect fallback`() {
+        assertEquals(
+            "v2.4.1",
+            GitHubUpdateChecker.extractTagFromLocationUrl("https://github.com/yeusaigon/HellobabyAPK/releases/tag/v2.4.1")
+        )
+        assertEquals(
+            "v2.4.0",
+            GitHubUpdateChecker.extractTagFromLocationUrl("https://github.com/yeusaigon/HellobabyAPK/releases/tag/v2.4.0?ref=app")
+        )
+        assertNull(GitHubUpdateChecker.extractTagFromLocationUrl("https://github.com/yeusaigon/HellobabyAPK"))
+
+        val html = """
+            <ul>
+              <li><a href="/yeusaigon/HellobabyAPK/releases/download/v2.4.1/Hello-Baby_2026-12-25_v12_release.apk">APK</a></li>
+            </ul>
+        """.trimIndent()
+        assertEquals(
+            "https://github.com/yeusaigon/HellobabyAPK/releases/download/v2.4.1/Hello-Baby_2026-12-25_v12_release.apk",
+            GitHubUpdateChecker.extractApkUrlFromExpandedAssetsHtml(html)
+        )
+    }
 }

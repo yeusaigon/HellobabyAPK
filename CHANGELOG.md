@@ -1,5 +1,14 @@
 # Changelog — Hello Baby Android
 
+## [2.4.1] - 2026-12-25 (versionCode: 12)
+### Khắc phục kiểm tra cập nhật GitHub Releases
+- **Bổ sung cơ chế 2 tầng chống lỗi `"vui lòng thử lại sau"` (`GitHubUpdateChecker.kt`):**
+  - Tầng 1 gọi GitHub REST API (`/releases/latest`) với timeout nâng lên **`12s`**, tắt cache cũ.
+  - Tầng 2 tự động chuyển sang **Web Redirect `github.com/yeusaigon/HellobabyAPK/releases/latest`** + `expanded_assets/<tag>` khi API gặp HTTP `403`/`429` (giới hạn 60 lượt/giờ trên IP mạng di động CGNAT) hoặc lỗi mạng tạm thời — **không phụ thuộc quota API**.
+  - Hiển thị rõ nguyên nhân lỗi thay vì thông báo chung chung; bỏ chặn sớm `isNetworkAvailable` dễ báo nhầm trên VPN/Private DNS.
+- **Thêm nút `"Mở GitHub"`** trực tiếp cạnh nút *Kiểm tra cập nhật* trong `SettingsScreen.kt` để mở trang Releases trong 1 chạm.
+- Mở rộng bộ kiểm thử `ThaiKyCoreTest` lên **19/19 JUnit tests**.
+
 ## [2.4.0] - 2026-12-25 (versionCode: 11)
 ### Màn hình khởi động, Sổ khám Nuôi con & Tinh giản giao diện
 - **Màn hình khởi động mang dấu ấn Hello Baby (kiểu Facebook Launch Screen):**

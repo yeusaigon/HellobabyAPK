@@ -185,14 +185,14 @@ fun HelloBabyNativeApp(
     val appVersionLabel = remember(activity) {
         runCatching {
             val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
-            "v${info.versionName ?: "2.4.0"} (build ${PackageInfoCompat.getLongVersionCode(info)})"
-        }.getOrDefault("v2.4.0 (build 11)")
+            "v${info.versionName ?: "2.4.1"} (build ${PackageInfoCompat.getLongVersionCode(info)})"
+        }.getOrDefault("v2.4.1 (build 12)")
     }
     val appVersionShort = remember(activity) {
         runCatching {
             val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
-            "v${info.versionName ?: "2.4.0"}"
-        }.getOrDefault("v2.4.0")
+            "v${info.versionName ?: "2.4.1"}"
+        }.getOrDefault("v2.4.1")
     }
 
     LaunchedEffect(isDark) {

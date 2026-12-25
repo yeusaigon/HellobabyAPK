@@ -1,5 +1,6 @@
 package vn.personal.thaikyba.ui.screens
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -70,6 +71,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -209,6 +211,7 @@ private fun SettingsProfilePane(
 ) {
     val isPostpartum = state.profile.appMode == "postpartum"
     val semantic = LocalSemanticColors.current
+    val context = LocalContext.current
 
     // Dual-Mode Avatar Picker target: false = Pregnancy (Mother), true = Postpartum (Baby)
     var avatarPickForBaby by remember { mutableStateOf(false) }
@@ -636,6 +639,16 @@ private fun SettingsProfilePane(
                         if (state.availableUpdate != null) {
                             FilledTonalButton(onClick = onOpenUpdateDialog, modifier = Modifier.weight(1f)) {
                                 Text("Tải ${state.availableUpdate.tagName}")
+                            }
+                        } else {
+                            OutlinedButton(
+                                onClick = {
+                                    runCatching {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GitHubUpdateChecker.RELEASES_URL)))
+                                    }
+                                }
+                            ) {
+                                Text("Mở GitHub")
                             }
                         }
                     }

@@ -1,11 +1,12 @@
 package vn.personal.thaikyba.data
 
 import android.content.Context
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import org.json.JSONObject
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
 import java.net.URL
+import java.net.UnknownHostException
+import javax.net.ssl.SSLException
 
 data class GitHubReleaseInfo(
     val tagName: String,
@@ -20,16 +21,18 @@ object GitHubUpdateChecker {
     const val REPO_URL = "https://github.com/yeusaigon/HellobabyAPK"
     const val RELEASES_URL = "$REPO_URL/releases/latest"
     private const val API_LATEST_URL = "https://api.github.com/repos/yeusaigon/HellobabyAPK/releases/latest"
+    private const val EXPANDED_ASSETS_PREFIX = "$REPO_URL/releases/expanded_assets/"
     private const val PREFS_NAME = "hello_baby_updates"
     private const val KEY_LAST_CHECK_MS = "last_check_ms"
     private const val KEY_SKIPPED_TAG = "skipped_tag"
     private const val AUTO_CHECK_INTERVAL_MS = 12L * 60L * 60L * 1000L
+    private const val TIMEOUT_MS = 12_000
 
     sealed class CheckResult {
         data class UpdateAvailable(val release: GitHubReleaseInfo) : CheckResult()
         data object UpToDate : CheckResult()
         data object SkippedOrThrottled : CheckResult()
-        data object Error : CheckResult()
+        data class Error(val reason: String) : CheckResult()
     }
 
     fun checkLatestRelease(
@@ -44,37 +47,144 @@ object GitHubUpdateChecker {
             val last = prefs.getLong(KEY_LAST_CHECK_MS, 0L)
             if (now - last < AUTO_CHECK_INTERVAL_MS) return CheckResult.SkippedOrThrottled
         }
-        if (!isNetworkAvailable(context)) return CheckResult.Error
 
+        // Tier 1: Official GitHub REST API (full release notes + direct APK URL)
+        val apiOutcome = fetchViaApi(currentVersionName)
+        val release: GitHubReleaseInfo = when (apiOutcome) {
+            is FetchOutcome.Success -> apiOutcome.release
+            is FetchOutcome.Failure -> {
+                // Tier 2: Web redirect fallback (no API 60 req/hr rate limit on shared CGNAT/4G IPs!)
+                val webOutcome = fetchViaWebRedirect(currentVersionName)
+                when (webOutcome) {
+                    is FetchOutcome.Success -> webOutcome.release
+                    is FetchOutcome.Failure -> {
+                        val reason = webOutcome.reason.ifBlank { apiOutcome.reason }
+                        return CheckResult.Error(reason)
+                    }
+                }
+            }
+        }
+
+        prefs.edit().putLong(KEY_LAST_CHECK_MS, now).apply()
+
+        if (!isNewerVersion(release.tagName, currentVersionName, currentVersionCode)) {
+            return CheckResult.UpToDate
+        }
+        if (!manual && prefs.getString(KEY_SKIPPED_TAG, null) == release.tagName) {
+            return CheckResult.SkippedOrThrottled
+        }
+        return CheckResult.UpdateAvailable(release)
+    }
+
+    private sealed class FetchOutcome {
+        data class Success(val release: GitHubReleaseInfo) : FetchOutcome()
+        data class Failure(val reason: String) : FetchOutcome()
+    }
+
+    private fun fetchViaApi(currentVersionName: String): FetchOutcome {
+        var conn: HttpURLConnection? = null
         return try {
-            val conn = (URL(API_LATEST_URL).openConnection() as HttpURLConnection).apply {
+            conn = (URL(API_LATEST_URL).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
-                connectTimeout = 5_000
-                readTimeout = 5_000
+                instanceFollowRedirects = true
+                connectTimeout = TIMEOUT_MS
+                readTimeout = TIMEOUT_MS
+                useCaches = false
                 setRequestProperty("Accept", "application/vnd.github+json")
+                setRequestProperty("Cache-Control", "no-cache")
                 setRequestProperty("User-Agent", "HelloBabyAPK/$currentVersionName (Android)")
             }
             val code = conn.responseCode
             if (code !in 200..299) {
-                conn.disconnect()
-                return CheckResult.Error
+                val hint = if (code == 403 || code == 429) "GitHub API quá giới hạn (HTTP $code)" else "HTTP $code"
+                return FetchOutcome.Failure(hint)
             }
             val body = conn.inputStream.bufferedReader().use { it.readText() }
-            conn.disconnect()
-
-            prefs.edit().putLong(KEY_LAST_CHECK_MS, now).apply()
-            val release = parseReleaseJson(body) ?: return CheckResult.Error
-
-            if (!isNewerVersion(release.tagName, currentVersionName, currentVersionCode)) {
-                return CheckResult.UpToDate
-            }
-            if (!manual && prefs.getString(KEY_SKIPPED_TAG, null) == release.tagName) {
-                return CheckResult.SkippedOrThrottled
-            }
-            CheckResult.UpdateAvailable(release)
-        } catch (_: Exception) {
-            CheckResult.Error
+            val parsed = parseReleaseJson(body) ?: return FetchOutcome.Failure("Dữ liệu bản phát hành trống")
+            FetchOutcome.Success(parsed)
+        } catch (e: Exception) {
+            FetchOutcome.Failure(describeNetworkError(e))
+        } finally {
+            conn?.disconnect()
         }
+    }
+
+    private fun fetchViaWebRedirect(currentVersionName: String): FetchOutcome {
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = (URL(RELEASES_URL).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                instanceFollowRedirects = false
+                connectTimeout = TIMEOUT_MS
+                readTimeout = TIMEOUT_MS
+                useCaches = false
+                setRequestProperty("Cache-Control", "no-cache")
+                setRequestProperty("User-Agent", "HelloBabyAPK/$currentVersionName (Android)")
+            }
+            val code = conn.responseCode
+            val location = conn.getHeaderField("Location").orEmpty()
+            val tag = extractTagFromLocationUrl(location)
+                ?: return FetchOutcome.Failure("Không đọc được phiên bản (HTTP $code)")
+            val htmlUrl = "$REPO_URL/releases/tag/$tag"
+            val apkUrl = fetchApkUrlFromExpandedAssets(tag, currentVersionName)
+            FetchOutcome.Success(
+                GitHubReleaseInfo(
+                    tagName = tag,
+                    title = "Hello Baby $tag",
+                    notes = "Có bản cập nhật mới trên GitHub Releases. Nhấn \"Tải về\" để cài trực tiếp.",
+                    htmlUrl = htmlUrl,
+                    apkDownloadUrl = apkUrl
+                )
+            )
+        } catch (e: Exception) {
+            FetchOutcome.Failure(describeNetworkError(e))
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
+    private fun fetchApkUrlFromExpandedAssets(tag: String, currentVersionName: String): String? {
+        var conn: HttpURLConnection? = null
+        return runCatching {
+            conn = (URL("$EXPANDED_ASSETS_PREFIX$tag").openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                instanceFollowRedirects = true
+                connectTimeout = TIMEOUT_MS
+                readTimeout = TIMEOUT_MS
+                setRequestProperty("User-Agent", "HelloBabyAPK/$currentVersionName (Android)")
+            }
+            if (conn!!.responseCode !in 200..299) return@runCatching null
+            val html = conn!!.inputStream.bufferedReader().use { it.readText() }
+            extractApkUrlFromExpandedAssetsHtml(html)
+        }.getOrNull().also {
+            conn?.disconnect()
+        }
+    }
+
+    internal fun extractTagFromLocationUrl(location: String?): String? {
+        if (location.isNullOrBlank()) return null
+        val marker = "/releases/tag/"
+        val idx = location.indexOf(marker)
+        if (idx < 0) return null
+        return location.substring(idx + marker.length)
+            .substringBefore('?')
+            .substringBefore('#')
+            .substringBefore('/')
+            .trim()
+            .takeIf { it.isNotEmpty() }
+    }
+
+    internal fun extractApkUrlFromExpandedAssetsHtml(html: String): String? {
+        val regex = Regex("""/yeusaigon/HellobabyAPK/releases/download/[^"'\s<>]+\.apk""", RegexOption.IGNORE_CASE)
+        val match = regex.find(html)?.value ?: return null
+        return "https://github.com$match"
+    }
+
+    private fun describeNetworkError(e: Exception): String = when (e) {
+        is UnknownHostException -> "Không có mạng hoặc lỗi DNS"
+        is SocketTimeoutException -> "Hết thời gian kết nối GitHub"
+        is SSLException -> "Lỗi kết nối bảo mật (SSL)"
+        else -> e.localizedMessage?.take(60) ?: e.javaClass.simpleName
     }
 
     fun markTagSkipped(context: Context, tagName: String) {
@@ -143,12 +253,5 @@ object GitHubUpdateChecker {
         return cleaned.split('.').mapNotNull { seg ->
             seg.takeWhile { it.isDigit() }.toIntOrNull()
         }
-    }
-
-    private fun isNetworkAvailable(context: Context): Boolean {
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
-        val network = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(network) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 }

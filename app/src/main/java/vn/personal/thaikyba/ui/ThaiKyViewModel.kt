@@ -730,8 +730,8 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
             val app = getApplication<Application>()
             val (verName, verCode) = runCatching {
                 val info = app.packageManager.getPackageInfo(app.packageName, 0)
-                (info.versionName ?: "2.1.0") to PackageInfoCompat.getLongVersionCode(info)
-            }.getOrDefault("2.1.0" to 8L)
+                (info.versionName ?: "2.4.1") to PackageInfoCompat.getLongVersionCode(info)
+            }.getOrDefault("2.4.1" to 12L)
 
             val result = withContext(Dispatchers.IO) {
                 GitHubUpdateChecker.checkLatestRelease(app, verName, verCode, manual)
@@ -759,11 +759,11 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
                 GitHubUpdateChecker.CheckResult.SkippedOrThrottled -> {
                     _uiState.update { it.copy(isCheckingUpdate = false) }
                 }
-                GitHubUpdateChecker.CheckResult.Error -> {
+                is GitHubUpdateChecker.CheckResult.Error -> {
                     _uiState.update {
                         it.copy(
                             isCheckingUpdate = false,
-                            updateStatusMessage = if (manual) "Chưa kết nối được GitHub Releases. Vui lòng thử lại sau." else it.updateStatusMessage
+                            updateStatusMessage = if (manual) "Không kiểm tra được (${result.reason}). Bạn có thể mở trực tiếp GitHub." else it.updateStatusMessage
                         )
                     }
                 }
