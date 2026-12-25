@@ -1,0 +1,28 @@
+# Built application files
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Gradle & IDE files
+.gradle/
+.kotlin/
+build/
+app/build/
+.idea/
+*.iml
+local.properties
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Firebase & Signing Secrets (excluded from public repository)
+app/google-services.json
+google-services.json
+*.jks
+*.keystore
+keystore.properties
+_keystore/
+.env
+.env.*

@@ -1,0 +1,3590 @@
+{
+  "weeks": [
+    {
+      "week": 1,
+      "size": "Hạt bụi nhỏ",
+      "weight": "< 1g",
+      "emoji": "🕸️",
+      "baby": "Cơ thể mẹ đang chuẩn bị lớp niêm mạc tử cung êm ái nhất để đón bé.",
+      "mom": "Thực chất tuần này mẹ... chưa có bầu. Đây là tuần tính từ ngày đầu kỳ kinh cuối.",
+      "advice": "Bắt đầu uống Vitamin tổng hợp (đặc biệt là Axit Folic 400mcg) ngay nhé!",
+      "symptoms": [
+        "Trễ kinh, ngực căng tức",
+        "Mệt mỏi, buồn ngủ",
+        "Có thể ra máu báo thai lấm tấm"
+      ],
+      "toDoList": [
+        "Mua que thử thai",
+        "Bắt đầu uống Axit Folic 400mcg",
+        "Ngừng sử dụng rượu bia, thuốc lá"
+      ],
+      "detail": [
+        "Đây là tuần 'lấy đà'. Cơ thể mẹ đang reset lại hormone để chuẩn bị cho sự kiện rụng trứng."
+      ]
+    },
+    {
+      "week": 2,
+      "size": "Trứng cá hồi",
+      "weight": "< 1g",
+      "emoji": "🍣",
+      "baby": "Sự thụ tinh diễn ra! Tinh trùng xuất sắc nhất đã gặp trứng.",
+      "mom": "Mẹ có thể cảm thấy hơi đau nhói ở bụng dưới khi rụng trứng.",
+      "advice": "Giữ tinh thần thoải mái, 'yêu' đều đặn để tăng cơ hội thụ thai.",
+      "symptoms": [
+        "Trễ kinh, ngực căng tức",
+        "Mệt mỏi, buồn ngủ",
+        "Có thể ra máu báo thai lấm tấm"
+      ],
+      "toDoList": [
+        "Mua que thử thai",
+        "Bắt đầu uống Axit Folic 400mcg",
+        "Ngừng sử dụng rượu bia, thuốc lá"
+      ],
+      "detail": [
+        "Hợp tử (bé yêu) bắt đầu phân chia tế bào điên cuồng trên đường di chuyển về tử cung."
+      ]
+    },
+    {
+      "week": 3,
+      "size": "Hạt vừng",
+      "weight": "< 1g",
+      "emoji": "🌱",
+      "baby": "Bé là một quả bóng tí hon (phôi nang) đang đào hang làm tổ trong tử cung.",
+      "mom": "Có thể ra chút máu báo thai (máu màu nâu/hồng nhạt).",
+      "advice": "Tuyệt đối không uống rượu bia, thuốc lá từ lúc này.",
+      "symptoms": [
+        "Trễ kinh, ngực căng tức",
+        "Mệt mỏi, buồn ngủ",
+        "Có thể ra máu báo thai lấm tấm"
+      ],
+      "toDoList": [
+        "Mua que thử thai",
+        "Bắt đầu uống Axit Folic 400mcg",
+        "Ngừng sử dụng rượu bia, thuốc lá"
+      ],
+      "detail": [
+        "Nếu xét nghiệm máu Beta-HCG lúc này, mẹ đã có thể biết tin vui rồi đấy!"
+      ]
+    },
+    {
+      "week": 4,
+      "size": "Hạt mè",
+      "weight": "< 1g",
+      "emoji": "🌱",
+      "baby": "Phôi thai phân chia thành 3 lớp: Ngoại bì (thần kinh), Trung bì (tim, xương), Nội bì (phổi, ruột).",
+      "mom": "Trễ kinh! Dấu hiệu rõ ràng nhất. Ngực bắt đầu căng tức.",
+      "advice": "Thử que ngay thôi! Chúc mừng mẹ đã chính thức gia nhập hội mẹ bầu.",
+      "symptoms": [
+        "Trễ kinh, ngực căng tức",
+        "Mệt mỏi, buồn ngủ",
+        "Có thể ra máu báo thai lấm tấm"
+      ],
+      "toDoList": [
+        "Mua que thử thai",
+        "Bắt đầu uống Axit Folic 400mcg",
+        "Ngừng sử dụng rượu bia, thuốc lá"
+      ],
+      "detail": [
+        "Túi ối và nhau thai đang hình thành để làm 'nhà' và 'bếp ăn' cho bé."
+      ]
+    },
+    {
+      "week": 5,
+      "size": "Hạt tiêu",
+      "weight": "1g",
+      "emoji": "🌶️",
+      "baby": "Tim thai bắt đầu đập! (Dù siêu âm có thể chưa thấy). Hệ thần kinh phát triển thần tốc.",
+      "mom": "Cảm giác ốm nghén ghé thăm: buồn nôn, mệt mỏi, buồn ngủ díu mắt.",
+      "advice": "Chia nhỏ bữa ăn. Tránh mùi lạ. Ngủ nhiều nhất có thể.",
+      "symptoms": [
+        "Ốm nghén, buồn nôn, sợ mùi",
+        "Đi tiểu nhiều lần",
+        "Tâm trạng thất thường"
+      ],
+      "toDoList": [
+        "Đi siêu âm lần đầu xem thai vào tổ chưa",
+        "Chia nhỏ bữa ăn làm 5-6 bữa/ngày",
+        "Nghỉ ngơi nhiều nhất có thể"
+      ],
+      "detail": [
+        "Hai bán cầu não của bé đang hình thành. Ống thần kinh bắt đầu khép lại."
+      ]
+    },
+    {
+      "week": 6,
+      "size": "Hạt đậu lăng",
+      "weight": "1g",
+      "emoji": "🫘",
+      "baby": "Tim đập 100-160 nhịp/phút (nhanh gấp đôi mẹ). Mũi, miệng, tai bắt đầu định hình.",
+      "mom": "Đi tiểu nhiều hơn do tử cung chèn ép bàng quang. Tâm trạng thất thường.",
+      "advice": "Uống đủ nước. Ăn gừng hoặc uống trà gừng ấm để giảm buồn nôn.",
+      "symptoms": [
+        "Ốm nghén, buồn nôn, sợ mùi",
+        "Đi tiểu nhiều lần",
+        "Tâm trạng thất thường"
+      ],
+      "toDoList": [
+        "Đi siêu âm lần đầu xem thai vào tổ chưa",
+        "Chia nhỏ bữa ăn làm 5-6 bữa/ngày",
+        "Nghỉ ngơi nhiều nhất có thể"
+      ],
+      "detail": [
+        "Ruột của bé đang phát triển, và thậm chí còn chồi ra ngoài dây rốn một chút."
+      ]
+    },
+    {
+      "week": 7,
+      "size": "Quả việt quất",
+      "weight": "1g",
+      "emoji": "🫐",
+      "baby": "Bàn tay, bàn chân bé xíu nhú ra như mái chèo. Bé có đuôi (nhưng sẽ sớm rụng).",
+      "mom": "Mặt có thể nổi mụn nội tiết. Cố lên mẹ ơi!",
+      "advice": "Đi khám thai lần đầu để xác định thai đã vào tử cung an toàn chưa.",
+      "symptoms": [
+        "Ốm nghén, buồn nôn, sợ mùi",
+        "Đi tiểu nhiều lần",
+        "Tâm trạng thất thường"
+      ],
+      "toDoList": [
+        "Đi siêu âm lần đầu xem thai vào tổ chưa",
+        "Chia nhỏ bữa ăn làm 5-6 bữa/ngày",
+        "Nghỉ ngơi nhiều nhất có thể"
+      ],
+      "detail": [
+        "Bé đã có mí mắt (dù chưa mở). Thận bắt đầu hoạt động."
+      ]
+    },
+    {
+      "week": 8,
+      "size": "Quả mâm xôi",
+      "weight": "1g",
+      "emoji": "🍓",
+      "baby": "Ngón tay ngón chân đã tách rời. Bé liên tục nhào lộn dù mẹ chưa cảm nhận được.",
+      "mom": "Tử cung to bằng quả cam. Dây chằng bụng có thể hơi đau.",
+      "advice": "Đổi sang áo ngực rộng rãi, thoải mái hơn. Ăn nhiều rau xanh.",
+      "symptoms": [
+        "Ốm nghén, buồn nôn, sợ mùi",
+        "Đi tiểu nhiều lần",
+        "Tâm trạng thất thường"
+      ],
+      "toDoList": [
+        "Đi siêu âm lần đầu xem thai vào tổ chưa",
+        "Chia nhỏ bữa ăn làm 5-6 bữa/ngày",
+        "Nghỉ ngơi nhiều nhất có thể"
+      ],
+      "detail": [
+        "Các cơ quan nội tạng chính đã định hình. Giai đoạn này rất nhạy cảm với các chất độc hại."
+      ]
+    },
+    {
+      "week": 9,
+      "size": "Quả nho",
+      "weight": "2g",
+      "emoji": "🍇",
+      "baby": "Cơ bắp hình thành. Bé biết co tay, gập chân. Tim đã chia 4 ngăn.",
+      "mom": "Vòng eo bắt đầu dày lên một chút. Cảm giác đầy hơi, khó tiêu.",
+      "advice": "Bổ sung Canxi và Vitamin D. Đi bộ nhẹ nhàng.",
+      "symptoms": [
+        "Đầy hơi, ợ nóng, khó tiêu",
+        "Căng tức ngực",
+        "Nghén có thể vẫn còn nặng"
+      ],
+      "toDoList": [
+        "Đo độ mờ da gáy (tuần 11-13)",
+        "Làm xét nghiệm NIPT/Double Test",
+        "Bổ sung sắt và canxi theo chỉ định"
+      ],
+      "detail": [
+        "Núm vú của bé hình thành. Các nang lông cũng bắt đầu xuất hiện."
+      ]
+    },
+    {
+      "week": 10,
+      "size": "Quả quất (Tắc)",
+      "weight": "4g",
+      "emoji": "🍊",
+      "baby": "Xương và sụn đang cứng lại. Móng tay bé xíu đã mọc.",
+      "mom": "Lưu lượng máu tăng 50% khiến mẹ có thể thấy gân xanh nổi lên.",
+      "advice": "Nên làm xét nghiệm NIPT hoặc Double Test từ tuần này đến tuần 13.",
+      "symptoms": [
+        "Đầy hơi, ợ nóng, khó tiêu",
+        "Căng tức ngực",
+        "Nghén có thể vẫn còn nặng"
+      ],
+      "toDoList": [
+        "Đo độ mờ da gáy (tuần 11-13)",
+        "Làm xét nghiệm NIPT/Double Test",
+        "Bổ sung sắt và canxi theo chỉ định"
+      ],
+      "detail": [
+        "Bé đã nuốt nước ối và thải ra nước tiểu. Thận hoạt động tích cực."
+      ]
+    },
+    {
+      "week": 11,
+      "size": "Quả sung",
+      "weight": "7g",
+      "emoji": "🥭",
+      "baby": "Bé biết vươn vai, nấc cụt. Da vẫn còn trong suốt.",
+      "mom": "Tóc và móng tay mẹ mọc nhanh hơn nhờ hormone.",
+      "advice": "Đo độ mờ da gáy (Thời điểm vàng!). Đừng bỏ lỡ mốc này.",
+      "symptoms": [
+        "Đầy hơi, ợ nóng, khó tiêu",
+        "Căng tức ngực",
+        "Nghén có thể vẫn còn nặng"
+      ],
+      "toDoList": [
+        "Đo độ mờ da gáy (tuần 11-13)",
+        "Làm xét nghiệm NIPT/Double Test",
+        "Bổ sung sắt và canxi theo chỉ định"
+      ],
+      "detail": [
+        "Đầu bé vẫn chiếm 1/2 chiều dài cơ thể. Bé bắt đầu có phản xạ đá chân."
+      ]
+    },
+    {
+      "week": 12,
+      "size": "Quả chanh ta",
+      "weight": "14g",
+      "emoji": "🍋",
+      "baby": "Khuôn mặt đã rõ nét người. Ruột đã rút hoàn toàn vào trong bụng.",
+      "mom": "Ốm nghén bắt đầu giảm (với đa số). Tử cung nhô lên khỏi xương chậu.",
+      "advice": "Bắt đầu bôi kem chống rạn da. Uống nhiều nước.",
+      "symptoms": [
+        "Đầy hơi, ợ nóng, khó tiêu",
+        "Căng tức ngực",
+        "Nghén có thể vẫn còn nặng"
+      ],
+      "toDoList": [
+        "Đo độ mờ da gáy (tuần 11-13)",
+        "Làm xét nghiệm NIPT/Double Test",
+        "Bổ sung sắt và canxi theo chỉ định"
+      ],
+      "detail": [
+        "Bé biết nhăn mặt, mút ngón tay. Tuyến yên bắt đầu sản xuất hormone."
+      ]
+    },
+    {
+      "week": 13,
+      "size": "Quả chanh vàng",
+      "weight": "23g",
+      "emoji": "🍋",
+      "baby": "Vân tay hình thành - dấu ấn riêng biệt của bé. Giọng nói (thanh quản) phát triển.",
+      "mom": "Chào mừng đến Tam cá nguyệt 2 - Giai đoạn 'Trăng mật' của thai kỳ!",
+      "advice": "Tăng cường đạm và sắt. Mẹ sẽ thấy khỏe khoắn và ăn ngon miệng hơn.",
+      "symptoms": [
+        "Hết nghén, ăn ngon miệng hơn",
+        "Tăng cân nhẹ",
+        "Đau dây chằng tròn ở bụng dưới"
+      ],
+      "toDoList": [
+        "Sắm quần áo bầu rộng rãi",
+        "Bắt đầu bôi kem chống rạn da",
+        "Bổ sung DHA phát triển não bé"
+      ],
+      "detail": [
+        "If là bé gái, buồng trứng đã chứa 2 triệu trứng. If là bé trai, tinh hoàn đang phát triển."
+      ]
+    },
+    {
+      "week": 14,
+      "size": "Quả đào",
+      "weight": "43g",
+      "emoji": "🍑",
+      "baby": "Cổ dài ra, đầu ngẩng cao. Một lớp lông tơ bao phủ toàn thân để giữ ấm.",
+      "mom": "Bụng dưới nhô lên rõ rệt. Mẹ nên mua quần bầu chuyên dụng.",
+      "advice": "Tránh đứng quá lâu. Tập Kegel để cơ sàn chậu khỏe mạnh.",
+      "symptoms": [
+        "Hết nghén, ăn ngon miệng hơn",
+        "Tăng cân nhẹ",
+        "Đau dây chằng tròn ở bụng dưới"
+      ],
+      "toDoList": [
+        "Sắm quần áo bầu rộng rãi",
+        "Bắt đầu bôi kem chống rạn da",
+        "Bổ sung DHA phát triển não bé"
+      ],
+      "detail": [
+        "Bé biết nhăn mày, nheo mắt, thậm chí là cau có."
+      ]
+    },
+    {
+      "week": 15,
+      "size": "Quả táo",
+      "weight": "70g",
+      "emoji": "🍎",
+      "baby": "Bé cảm nhận được ánh sáng dù mắt vẫn nhắm. Chân dài hơn tay.",
+      "mom": "Có thể hay quên (Chứng não cá vàng thai kỳ). Đừng lo, bình thường thôi.",
+      "advice": "Nằm nghiêng trái khi ngủ là tư thế tốt nhất cho máu lưu thông.",
+      "symptoms": [
+        "Hết nghén, ăn ngon miệng hơn",
+        "Tăng cân nhẹ",
+        "Đau dây chằng tròn ở bụng dưới"
+      ],
+      "toDoList": [
+        "Sắm quần áo bầu rộng rãi",
+        "Bắt đầu bôi kem chống rạn da",
+        "Bổ sung DHA phát triển não bé"
+      ],
+      "detail": [
+        "Bé tập thở bằng cách hít đẩy nước ối vào phổi."
+      ]
+    },
+    {
+      "week": 16,
+      "size": "Quả bơ",
+      "weight": "100g",
+      "emoji": "🥑",
+      "baby": "Giới tính đã có thể nhìn thấy qua siêu âm (tùy tư thế bé). Xương cứng cáp hơn.",
+      "mom": "Thai máy! Cảm giác như cánh bướm đập hoặc tôm búng nhẹ trong bụng.",
+      "advice": "Siêu âm hình thái sớm. Bổ sung DHA để phát triển não bộ bé.",
+      "symptoms": [
+        "Hết nghén, ăn ngon miệng hơn",
+        "Tăng cân nhẹ",
+        "Đau dây chằng tròn ở bụng dưới"
+      ],
+      "toDoList": [
+        "Sắm quần áo bầu rộng rãi",
+        "Bắt đầu bôi kem chống rạn da",
+        "Bổ sung DHA phát triển não bé"
+      ],
+      "detail": [
+        "Tim bé bơm khoảng 25 lít máu mỗi ngày. Hệ tuần hoàn làm việc hết công suất."
+      ]
+    },
+    {
+      "week": 17,
+      "size": "Củ hành tây",
+      "weight": "140g",
+      "emoji": "🧅",
+      "baby": "Các khớp tay chân linh hoạt. Tuyến mồ hôi bắt đầu phát triển.",
+      "mom": "Dễ mất thăng bằng do bụng lớn. Cẩn thận khi đi lại.",
+      "advice": "Tránh giày cao gót. Đi giày bệt chống trượt.",
+      "symptoms": [
+        "Bắt đầu cảm nhận thai máy (bé đạp)",
+        "Rốn có thể lồi ra",
+        "Sọc nâu giữa bụng (Linea nigra) rõ dần"
+      ],
+      "toDoList": [
+        "Siêu âm hình thái học 4D (mốc 20-22 tuần)",
+        "Nằm nghiêng bên trái khi ngủ",
+        "Tham gia lớp học tiền sản"
+      ],
+      "detail": [
+        "Dây rốn ngày càng dày và chắc khỏe hơn để vận chuyển dưỡng chất."
+      ]
+    },
+    {
+      "week": 18,
+      "size": "Quả ớt chuông",
+      "weight": "190g",
+      "emoji": "🫑",
+      "baby": "Tai đã về đúng vị trí. Bé nghe được tiếng tim mẹ và âm thanh lớn bên ngoài.",
+      "mom": "Thèm ăn vô độ. Cẩn thận tăng cân quá đà nhé mẹ.",
+      "advice": "Hạn chế đồ ngọt, tinh bột xấu. Ăn nhiều hạt, ngũ cốc.",
+      "symptoms": [
+        "Bắt đầu cảm nhận thai máy (bé đạp)",
+        "Rốn có thể lồi ra",
+        "Sọc nâu giữa bụng (Linea nigra) rõ dần"
+      ],
+      "toDoList": [
+        "Siêu âm hình thái học 4D (mốc 20-22 tuần)",
+        "Nằm nghiêng bên trái khi ngủ",
+        "Tham gia lớp học tiền sản"
+      ],
+      "detail": [
+        "Bé có thể giật mình nếu nghe tiếng động lớn đột ngột."
+      ]
+    },
+    {
+      "week": 19,
+      "size": "Quả xoài",
+      "weight": "240g",
+      "emoji": "🥭",
+      "baby": "Lớp gây (sáp trắng) bao phủ bảo vệ da bé trong môi trường nước.",
+      "mom": "Có thể bị chuột rút bắp chân, đau lưng dưới.",
+      "advice": "Massage chân, ngâm chân nước ấm. Bổ sung Canxi, Magie.",
+      "symptoms": [
+        "Bắt đầu cảm nhận thai máy (bé đạp)",
+        "Rốn có thể lồi ra",
+        "Sọc nâu giữa bụng (Linea nigra) rõ dần"
+      ],
+      "toDoList": [
+        "Siêu âm hình thái học 4D (mốc 20-22 tuần)",
+        "Nằm nghiêng bên trái khi ngủ",
+        "Tham gia lớp học tiền sản"
+      ],
+      "detail": [
+        "Thận bé đã tạo ra nước tiểu thực sự. Tóc đang mọc."
+      ]
+    },
+    {
+      "week": 20,
+      "size": "Quả chuối",
+      "weight": "300g",
+      "emoji": "🍌",
+      "baby": "Một nửa chặng đường! Bé nuốt nước ối nhiều hơn để tập tiêu hóa.",
+      "mom": "Rốn có thể lồi ra. Xuất hiện đường sọc nâu giữa bụng.",
+      "advice": "Siêu âm 4D hình thái học - Mốc quan trọng nhất để soát dị tật.",
+      "symptoms": [
+        "Bắt đầu cảm nhận thai máy (bé đạp)",
+        "Rốn có thể lồi ra",
+        "Sọc nâu giữa bụng (Linea nigra) rõ dần"
+      ],
+      "toDoList": [
+        "Siêu âm hình thái học 4D (mốc 20-22 tuần)",
+        "Nằm nghiêng bên trái khi ngủ",
+        "Tham gia lớp học tiền sản"
+      ],
+      "detail": [
+        "Bé ngủ và thức có chu kỳ. Mẹ sẽ thấy bé đạp nhiều vào giờ nhất định."
+      ]
+    },
+    {
+      "week": 21,
+      "size": "Củ cà rốt",
+      "weight": "360g",
+      "emoji": "🥕",
+      "baby": "Lông mày, mí mắt đã hoàn thiện. Bé chuyển động rất mạnh (đạp, trườn).",
+      "mom": "Dễ bị giãn tĩnh mạch chân. Da bụng có thể bắt đầu ngứa do rạn.",
+      "advice": "Không gãi bụng. Bôi kem dưỡng ẩm/dầu dừa thường xuyên.",
+      "symptoms": [
+        "Chuột rút bắp chân (đặc biệt về đêm)",
+        "Đau lưng dưới",
+        "Ngứa da bụng do căng rạn"
+      ],
+      "toDoList": [
+        "Làm xét nghiệm tiểu đường thai kỳ (tuần 24-28)",
+        "Massage chân, ngâm chân nước ấm",
+        "Không gãi bụng, bôi kem dưỡng ẩm"
+      ],
+      "detail": [
+        "Tủy xương của bé đã bắt đầu sản xuất tế bào máu."
+      ]
+    },
+    {
+      "week": 22,
+      "size": "Quả đu đủ nhỏ",
+      "weight": "430g",
+      "emoji": "🥭",
+      "baby": "Các giác quan phát triển bùng nổ: Xúc giác, vị giác, thính giác, thị giác.",
+      "mom": "Tử cung cao hơn rốn khoảng 2cm.",
+      "advice": "Ăn thực phẩm giàu Sắt (thịt bò, rau dền) để tránh thiếu máu.",
+      "symptoms": [
+        "Chuột rút bắp chân (đặc biệt về đêm)",
+        "Đau lưng dưới",
+        "Ngứa da bụng do căng rạn"
+      ],
+      "toDoList": [
+        "Làm xét nghiệm tiểu đường thai kỳ (tuần 24-28)",
+        "Massage chân, ngâm chân nước ấm",
+        "Không gãi bụng, bôi kem dưỡng ẩm"
+      ],
+      "detail": [
+        "Bé thích sờ soạng mặt mình, nắm dây rốn."
+      ]
+    },
+    {
+      "week": 23,
+      "size": "Quả bưởi",
+      "weight": "500g",
+      "emoji": "🍈",
+      "baby": "Phổi hình thành các phế nang. Bé nghe rõ giọng nói của ba mẹ.",
+      "mom": "Có thể thấy các cơn gò giả Braxton Hicks (bụng cứng nhẹ rồi hết).",
+      "advice": "Thai giáo bằng âm nhạc và trò chuyện với bé hàng ngày.",
+      "symptoms": [
+        "Chuột rút bắp chân (đặc biệt về đêm)",
+        "Đau lưng dưới",
+        "Ngứa da bụng do căng rạn"
+      ],
+      "toDoList": [
+        "Làm xét nghiệm tiểu đường thai kỳ (tuần 24-28)",
+        "Massage chân, ngâm chân nước ấm",
+        "Không gãi bụng, bôi kem dưỡng ẩm"
+      ],
+      "detail": [
+        "Mắt bé đã có chuyển động nhanh (REM) khi ngủ, chứng tỏ bé đang mơ!"
+      ]
+    },
+    {
+      "week": 24,
+      "size": "Bắp ngô",
+      "weight": "600g",
+      "emoji": "🌽",
+      "baby": "Khuôn mặt đã hoàn thiện gần như lúc chào đời. Da bớt trong suốt.",
+      "mom": "Xét nghiệm tiểu đường thai kỳ (từ tuần 24-28).",
+      "advice": "Hạn chế tinh bột, đồ ngọt. Ăn nhiều rau xanh.",
+      "symptoms": [
+        "Chuột rút bắp chân (đặc biệt về đêm)",
+        "Đau lưng dưới",
+        "Ngứa da bụng do căng rạn"
+      ],
+      "toDoList": [
+        "Làm xét nghiệm tiểu đường thai kỳ (tuần 24-28)",
+        "Massage chân, ngâm chân nước ấm",
+        "Không gãi bụng, bôi kem dưỡng ẩm"
+      ],
+      "detail": [
+        "Nếu sinh non ở tuần này, bé đã có cơ hội sống sót nhờ y học hiện đại."
+      ]
+    },
+    {
+      "week": 25,
+      "size": "Củ cải trắng",
+      "weight": "660g",
+      "emoji": "🥬",
+      "baby": "Mỡ dưới da tích tụ giúp bé bớt nhăn nheo và trông bụ bẫm hơn.",
+      "mom": "Tóc mẹ dày và bóng mượt (ít rụng). Bụng to gây khó ngủ.",
+      "advice": "Dùng gối ôm bà bầu để kê bụng và lưng khi ngủ.",
+      "symptoms": [
+        "Chân tay có dấu hiệu phù nhẹ",
+        "Khó thở do tử cung chèn ép cơ hoành",
+        "Ợ nóng và táo bón"
+      ],
+      "toDoList": [
+        "Tiêm phòng uốn ván (mũi 1)",
+        "Dùng gối ôm chữ U cho bà bầu",
+        "Ăn nhiều thực phẩm giàu xơ (khoai lang, đu đủ)"
+      ],
+      "detail": [
+        "Mũi bé bắt đầu hoạt động, dù vẫn ngập trong nước ối."
+      ]
+    },
+    {
+      "week": 26,
+      "size": "Cây xà lách",
+      "weight": "760g",
+      "emoji": "🥬",
+      "baby": "Bé có thể mở mắt! Màu mắt chưa cố định (thường là xanh/xám).",
+      "mom": "Đau sườn do tử cung chèn ép lồng ngực. Khó thở nhẹ.",
+      "advice": "Tiêm phòng uốn ván mũi 1.",
+      "symptoms": [
+        "Chân tay có dấu hiệu phù nhẹ",
+        "Khó thở do tử cung chèn ép cơ hoành",
+        "Ợ nóng và táo bón"
+      ],
+      "toDoList": [
+        "Tiêm phòng uốn ván (mũi 1)",
+        "Dùng gối ôm chữ U cho bà bầu",
+        "Ăn nhiều thực phẩm giàu xơ (khoai lang, đu đủ)"
+      ],
+      "detail": [
+        "Bé hít vào thở ra nước ối nhịp nhàng để luyện phổi."
+      ]
+    },
+    {
+      "week": 27,
+      "size": "Bông cải trắng",
+      "weight": "875g",
+      "emoji": "🥦",
+      "baby": "Não bộ phát triển nếp nhăn. Bé phân biệt được ánh sáng/bóng tối.",
+      "mom": "Chào mừng đến Tam cá nguyệt 3 - Chặng nước rút!",
+      "advice": "Đăng ký hồ sơ sinh tại bệnh viện dự kiến.",
+      "symptoms": [
+        "Chân tay có dấu hiệu phù nhẹ",
+        "Khó thở do tử cung chèn ép cơ hoành",
+        "Ợ nóng và táo bón"
+      ],
+      "toDoList": [
+        "Tiêm phòng uốn ván (mũi 1)",
+        "Dùng gối ôm chữ U cho bà bầu",
+        "Ăn nhiều thực phẩm giàu xơ (khoai lang, đu đủ)"
+      ],
+      "detail": [
+        "Bé có thể mút ngón tay cái để tự trấn an."
+      ]
+    },
+    {
+      "week": 28,
+      "size": "Quả cà tím",
+      "weight": "1kg",
+      "emoji": "🍆",
+      "baby": "Bé biết chớp mắt. Lông mi đã mọc dài. Bé mơ nhiều hơn.",
+      "mom": "Bắt đầu đếm cử động thai hàng ngày (Sáng-Trưa-Tối).",
+      "advice": "Chuẩn bị đồ đi sinh dần là vừa. Giặt ủi quần áo cho bé.",
+      "symptoms": [
+        "Chân tay có dấu hiệu phù nhẹ",
+        "Khó thở do tử cung chèn ép cơ hoành",
+        "Ợ nóng và táo bón"
+      ],
+      "toDoList": [
+        "Tiêm phòng uốn ván (mũi 1)",
+        "Dùng gối ôm chữ U cho bà bầu",
+        "Ăn nhiều thực phẩm giàu xơ (khoai lang, đu đủ)"
+      ],
+      "detail": [
+        "Bé đang xoay đầu để chuẩn bị ngôi thuận (một số bé xoay sớm)."
+      ]
+    },
+    {
+      "week": 29,
+      "size": "Quả bí hồ lô",
+      "weight": "1.2kg",
+      "emoji": "🎃",
+      "baby": "Đầu bé to ra để chứa bộ não đang phát triển siêu tốc.",
+      "mom": "Áp lực lên bàng quang lớn, đi tiểu liên tục. Táo bón nặng hơn.",
+      "advice": "Ăn khoai lang, đu đủ chín, sữa chua để nhuận tràng.",
+      "symptoms": [
+        "Tiết sữa non (màu vàng nhạt)",
+        "Cơn gò giả Braxton Hicks",
+        "Mất ngủ, khó tìm tư thế thoải mái"
+      ],
+      "toDoList": [
+        "Đếm cử động thai (thai máy) mỗi ngày",
+        "Tiêm phòng uốn ván (mũi 2)",
+        "Bắt đầu giặt giũ đồ sơ sinh"
+      ],
+      "detail": [
+        "Xương bé cứng cáp hơn, nhưng xương sọ vẫn mềm để dễ sinh."
+      ]
+    },
+    {
+      "week": 30,
+      "size": "Quả bắp cabbage",
+      "weight": "1.3kg",
+      "emoji": "🥬",
+      "baby": "Lông tơ rụng dần. Tủy xương đảm nhận việc sản xuất hồng cầu.",
+      "mom": "Tâm trạng lo lắng về việc sinh nở. Mất ngủ.",
+      "advice": "Tham gia lớp học tiền sản. Tập thở, tập rặn.",
+      "symptoms": [
+        "Tiết sữa non (màu vàng nhạt)",
+        "Cơn gò giả Braxton Hicks",
+        "Mất ngủ, khó tìm tư thế thoải mái"
+      ],
+      "toDoList": [
+        "Đếm cử động thai (thai máy) mỗi ngày",
+        "Tiêm phòng uốn ván (mũi 2)",
+        "Bắt đầu giặt giũ đồ sơ sinh"
+      ],
+      "detail": [
+        "Thị lực bé phát triển, có thể nhìn thấy vật cách mắt 20-30cm."
+      ]
+    },
+    {
+      "week": 31,
+      "size": "Quả dừa",
+      "weight": "1.5kg",
+      "emoji": "🥥",
+      "baby": "Bé quay đầu sang hai bên. Tay chân mũm mĩm.",
+      "mom": "Ngực tiết sữa non (chất lỏng vàng nhạt).",
+      "advice": "Mua miếng lót thấm sữa. Vệ sinh đầu ti nhẹ nhàng.",
+      "symptoms": [
+        "Tiết sữa non (màu vàng nhạt)",
+        "Cơn gò giả Braxton Hicks",
+        "Mất ngủ, khó tìm tư thế thoải mái"
+      ],
+      "toDoList": [
+        "Đếm cử động thai (thai máy) mỗi ngày",
+        "Tiêm phòng uốn ván (mũi 2)",
+        "Bắt đầu giặt giũ đồ sơ sinh"
+      ],
+      "detail": [
+        "Bé ngủ rất nhiều để tích trữ năng lượng lớn."
+      ]
+    },
+    {
+      "week": 32,
+      "size": "Quả bí đỏ",
+      "weight": "1.7kg",
+      "emoji": "🎃",
+      "baby": "Móng tay mọc dài hết đầu ngón. Da hồng hào, căng mịn.",
+      "mom": "Đau lưng dữ dội. Cơn gò Braxton Hicks xuất hiện nhiều hơn.",
+      "advice": "Tiêm phòng uốn ván mũi 2 (cách mũi 1 ít nhất 1 tháng).",
+      "symptoms": [
+        "Tiết sữa non (màu vàng nhạt)",
+        "Cơn gò giả Braxton Hicks",
+        "Mất ngủ, khó tìm tư thế thoải mái"
+      ],
+      "toDoList": [
+        "Đếm cử động thai (thai máy) mỗi ngày",
+        "Tiêm phòng uốn ván (mũi 2)",
+        "Bắt đầu giặt giũ đồ sơ sinh"
+      ],
+      "detail": [
+        "Bé đã chiếm gần hết không gian tử cung, mẹ sẽ thấy bé ít nhào lộn hơn mà chỉ đạp trườn."
+      ]
+    },
+    {
+      "week": 33,
+      "size": "Quả dứa",
+      "weight": "1.9kg",
+      "emoji": "🍍",
+      "baby": "Xương sọ chưa khép kín (thóp) để các mảnh xương chồng lên nhau khi sinh.",
+      "mom": "Cẩn thận dấu hiệu tiền sản giật (phù nề, đau đầu, mờ mắt).",
+      "advice": "Theo dõi huyết áp thường xuyên.",
+      "symptoms": [
+        "Đi tiểu liên tục do bé chèn ép bàng quang",
+        "Sa bụng (bé tụt xuống khung chậu)",
+        "Đau khớp xương chậu"
+      ],
+      "toDoList": [
+        "Chuẩn bị giỏ đồ đi sinh",
+        "Chốt bệnh viện sinh và làm hồ sơ sinh",
+        "Khám thai mỗi 1-2 tuần/lần"
+      ],
+      "detail": [
+        "Hệ miễn dịch của bé đang nhận kháng thể từ mẹ."
+      ]
+    },
+    {
+      "week": 34,
+      "size": "Quả dưa lưới",
+      "weight": "2.1kg",
+      "emoji": "🍈",
+      "baby": "Tinh hoàn bé trai đã xuống bìu. Hệ thần kinh hoàn thiện.",
+      "mom": "Mắt có thể bị mờ tạm thời do khô hoặc thay đổi nội tiết.",
+      "advice": "Nghỉ ngơi tối đa. Không làm việc nặng.",
+      "symptoms": [
+        "Đi tiểu liên tục do bé chèn ép bàng quang",
+        "Sa bụng (bé tụt xuống khung chậu)",
+        "Đau khớp xương chậu"
+      ],
+      "toDoList": [
+        "Chuẩn bị giỏ đồ đi sinh",
+        "Chốt bệnh viện sinh và làm hồ sơ sinh",
+        "Khám thai mỗi 1-2 tuần/lần"
+      ],
+      "detail": [
+        "Lớp sáp bảo vệ da (gây) dày lên."
+      ]
+    },
+    {
+      "week": 35,
+      "size": "Quả dưa lê",
+      "weight": "2.4kg",
+      "emoji": "🍈",
+      "baby": "Thận đã phát triển hoàn toàn. Gan bắt đầu xử lý chất thải.",
+      "mom": "Khó thở giảm bớt do bé tụt xuống (sa bụng), nhưng đi tiểu nhiều hơn.",
+      "advice": "Kiểm tra lại giỏ đồ đi sinh. Sạc đầy pin điện thoại.",
+      "symptoms": [
+        "Đi tiểu liên tục do bé chèn ép bàng quang",
+        "Sa bụng (bé tụt xuống khung chậu)",
+        "Đau khớp xương chậu"
+      ],
+      "toDoList": [
+        "Chuẩn bị giỏ đồ đi sinh",
+        "Chốt bệnh viện sinh và làm hồ sơ sinh",
+        "Khám thai mỗi 1-2 tuần/lần"
+      ],
+      "detail": [
+        "99% bé sinh ra ở tuần này có thể sống khỏe mạnh không cần chăm sóc đặc biệt."
+      ]
+    },
+    {
+      "week": 36,
+      "size": "Quả đu đủ",
+      "weight": "2.6kg",
+      "emoji": "🥭",
+      "baby": "Bé rụng lông tơ, nuốt vào bụng tạo thành phân su.",
+      "mom": "Khám thai mỗi tuần 1 lần từ bây giờ. Chạy máy Monitor.",
+      "advice": "Lưu số taxi/xe cấp cứu. Dặn dò người thân túc trực.",
+      "symptoms": [
+        "Đi tiểu liên tục do bé chèn ép bàng quang",
+        "Sa bụng (bé tụt xuống khung chậu)",
+        "Đau khớp xương chậu"
+      ],
+      "toDoList": [
+        "Chuẩn bị giỏ đồ đi sinh",
+        "Chốt bệnh viện sinh và làm hồ sơ sinh",
+        "Khám thai mỗi 1-2 tuần/lần"
+      ],
+      "detail": [
+        "Má bé phúng phính nhờ lớp mỡ tích tụ."
+      ]
+    },
+    {
+      "week": 37,
+      "size": "Bó rau cải",
+      "weight": "2.9kg",
+      "emoji": "🥬",
+      "baby": "THAI ĐỦ THÁNG! Bé có thể chào đời an toàn bất cứ lúc nào.",
+      "mom": "Dịch âm đạo ra nhiều hơn (nút nhầy cổ tử cung có thể bong).",
+      "advice": "Theo dõi cơn gò, ra nhớt hồng, vỡ ối.",
+      "symptoms": [
+        "Ra dịch nhầy âm đạo (có thể lẫn máu)",
+        "Cơn gò chuyển dạ thật sự",
+        "Vỡ ối rỉ ối"
+      ],
+      "toDoList": [
+        "Lưu số điện thoại cấp cứu/taxi",
+        "Luôn có người nhà túc trực",
+        "Thư giãn, tập hít thở chờ chuyển dạ"
+      ],
+      "detail": [
+        "Bé đang tập dượt các phản xạ: mút, nắm, xoay người."
+      ]
+    },
+    {
+      "week": 38,
+      "size": "Quả dưa hấu nhỏ",
+      "weight": "3.1kg",
+      "emoji": "🍉",
+      "baby": "Các cơ quan đã sẵn sàng hoạt động độc lập ngoài bụng mẹ.",
+      "mom": "Cảm giác nôn nao, hồi hộp chờ đợi.",
+      "advice": "Thư giãn, nghe nhạc, đi bộ nhẹ nhàng để dễ sinh.",
+      "symptoms": [
+        "Ra dịch nhầy âm đạo (có thể lẫn máu)",
+        "Cơn gò chuyển dạ thật sự",
+        "Vỡ ối rỉ ối"
+      ],
+      "toDoList": [
+        "Lưu số điện thoại cấp cứu/taxi",
+        "Luôn có người nhà túc trực",
+        "Thư giãn, tập hít thở chờ chuyển dạ"
+      ],
+      "detail": [
+        "Màu mắt của bé lúc này thường là màu xám hoặc xanh thẫm, sẽ đổi sau khi sinh."
+      ]
+    },
+    {
+      "week": 39,
+      "size": "Quả bí ngô",
+      "weight": "3.3kg",
+      "emoji": "🎃",
+      "baby": "Da bé bong tróc lớp da cũ để thay da mới hồng hào.",
+      "mom": "Cổ tử cung bắt đầu xóa và mở.",
+      "advice": "Đừng đi đâu xa. Luôn có người bên cạnh.",
+      "symptoms": [
+        "Ra dịch nhầy âm đạo (có thể lẫn máu)",
+        "Cơn gò chuyển dạ thật sự",
+        "Vỡ ối rỉ ối"
+      ],
+      "toDoList": [
+        "Lưu số điện thoại cấp cứu/taxi",
+        "Luôn có người nhà túc trực",
+        "Thư giãn, tập hít thở chờ chuyển dạ"
+      ],
+      "detail": [
+        "Dây rốn dài khoảng 50-60cm."
+      ]
+    },
+    {
+      "week": 40,
+      "size": "Quả dưa hấu lớn",
+      "weight": "3.5kg",
+      "emoji": "🍉",
+      "baby": "Happy Birthday! Bé đã sẵn sàng chào thế giới.",
+      "mom": "Đau bụng chuyển dạ thật sự: Đau dồn dập, đều đặn.",
+      "advice": "Hít thở sâu. Tin vào bản thân. Mẹ làm được!",
+      "symptoms": [
+        "Ra dịch nhầy âm đạo (có thể lẫn máu)",
+        "Cơn gò chuyển dạ thật sự",
+        "Vỡ ối rỉ ối"
+      ],
+      "toDoList": [
+        "Lưu số điện thoại cấp cứu/taxi",
+        "Luôn có người nhà túc trực",
+        "Thư giãn, tập hít thở chờ chuyển dạ"
+      ],
+      "detail": [
+        "Chỉ 5% bé sinh đúng ngày dự sinh. Đừng lo nếu bé chưa chịu ra nhé."
+      ]
+    },
+    {
+      "week": 41,
+      "size": "Quả mít",
+      "weight": "3.7kg",
+      "emoji": "🍈",
+      "baby": "Bé hơi 'lì' một chút thôi. Da có thể hơi khô.",
+      "mom": "Bác sĩ sẽ kiểm tra nước ối và nhịp tim thường xuyên.",
+      "advice": "Có thể cần kích thích chuyển dạ.",
+      "symptoms": [
+        "Lo lắng, hồi hộp chờ sinh",
+        "Khó di chuyển",
+        "Bụng căng cứng"
+      ],
+      "toDoList": [
+        "Thường xuyên đo biểu đồ tim thai (Monitor)",
+        "Tuân thủ chỉ định giục sinh hoặc mổ nếu cần",
+        "Chuẩn bị tinh thần gặp bé"
+      ],
+      "detail": [
+        "Quá ngày dự sinh không hiếm gặp."
+      ]
+    },
+    {
+      "week": 42,
+      "size": "Quả bí đao khổng lồ",
+      "weight": "4kg",
+      "emoji": "🍈",
+      "baby": "Bé cần ra ngoài ngay!",
+      "mom": "Bác sĩ sẽ chỉ định mổ hoặc giục sinh để đảm bảo an toàn.",
+      "advice": "Chuẩn bị đón con yêu thôi!",
+      "symptoms": [
+        "Lo lắng, hồi hộp chờ sinh",
+        "Khó di chuyển",
+        "Bụng căng cứng"
+      ],
+      "toDoList": [
+        "Thường xuyên đo biểu đồ tim thai (Monitor)",
+        "Tuân thủ chỉ định giục sinh hoặc mổ nếu cần",
+        "Chuẩn bị tinh thần gặp bé"
+      ],
+      "detail": [
+        "Giai đoạn thai già tháng, cần can thiệp y tế."
+      ]
+    }
+  ],
+  "foods": [
+    {
+      "name": "Rau ngót",
+      "status": "limit",
+      "desc": "Chứa Papaverin gây co thắt tử cung. Hạn chế 3 tháng đầu.",
+      "cat": "rau",
+      "calories": 40
+    },
+    {
+      "name": "Mướp đắng (Khổ qua)",
+      "status": "limit",
+      "desc": "Vị đắng gây co bóp dạ dày/tử cung. Ăn ít.",
+      "cat": "rau",
+      "calories": 35
+    },
+    {
+      "name": "Măng tươi",
+      "status": "avoid",
+      "desc": "Chứa độc tố xyanua. Phải luộc kỹ nhiều lần. Tốt nhất nên kiêng.",
+      "cat": "rau",
+      "calories": 40
+    },
+    {
+      "name": "Súp lơ xanh",
+      "status": "safe",
+      "desc": "Siêu thực phẩm! Giàu Axit Folic và Canxi.",
+      "cat": "rau",
+      "calories": 50
+    },
+    {
+      "name": "Rau bina (Chân vịt)",
+      "status": "safe",
+      "desc": "Nhiều sắt và vitamin. Rất tốt.",
+      "cat": "rau",
+      "calories": 45
+    },
+    {
+      "name": "Khoai lang",
+      "status": "safe",
+      "desc": "Giàu chất xơ, giảm táo bón thai kỳ cực tốt.",
+      "cat": "rau",
+      "calories": 120
+    },
+    {
+      "name": "Cà rốt",
+      "status": "safe",
+      "desc": "Giàu Vitamin A giúp mắt bé sáng. Nấu chín kỹ.",
+      "cat": "rau",
+      "calories": 40
+    },
+    {
+      "name": "Mướp hương",
+      "status": "safe",
+      "desc": "Giàu vitamin, khoáng chất, thanh nhiệt giải độc lành tính.",
+      "cat": "rau",
+      "calories": 20
+    },
+    {
+      "name": "Rau muống",
+      "status": "safe",
+      "desc": "Giàu sắt và chất xơ. Lưu ý rửa thật sạch và nấu chín kỹ.",
+      "cat": "rau",
+      "calories": 30
+    },
+    {
+      "name": "Rau mồng tơi",
+      "status": "safe",
+      "desc": "Giàu chất nhầy, hỗ trợ nhuận tràng và giảm táo bón thai kỳ.",
+      "cat": "rau",
+      "calories": 20
+    },
+    {
+      "name": "Rau cải ngọt",
+      "status": "safe",
+      "desc": "Giàu vitamin C, kali, hỗ trợ hệ tiêu hóa hoạt động tốt.",
+      "cat": "rau",
+      "calories": 25
+    },
+    {
+      "name": "Khoai tây",
+      "status": "safe",
+      "desc": "Giàu kali, chất xơ. Tránh ăn các củ đã mọc mầm.",
+      "cat": "rau",
+      "calories": 80
+    },
+    {
+      "name": "Dứa (Thơm)",
+      "status": "limit",
+      "desc": "Chứa Bromelain làm mềm tử cung. Kiêng 3 tháng đầu.",
+      "cat": "qua",
+      "calories": 50
+    },
+    {
+      "name": "Đu đủ xanh",
+      "status": "avoid",
+      "desc": "Nhựa đu đủ xanh gây co thắt tử cung mạnh. Đu đủ chín thì RẤT TỐT (nhuận tràng).",
+      "cat": "qua",
+      "calories": 40
+    },
+    {
+      "name": "Nhãn / Vải",
+      "status": "limit",
+      "desc": "Tính nóng, nhiều đường. Dễ gây táo bón hoặc tăng đường huyết.",
+      "cat": "qua",
+      "calories": 70
+    },
+    {
+      "name": "Nước dừa",
+      "status": "limit",
+      "desc": "Tính hàn. Kiêng 3 tháng đầu. Rất tốt từ tháng thứ 4 giúp sạch nước ối.",
+      "cat": "qua",
+      "calories": 60
+    },
+    {
+      "name": "Bơ",
+      "status": "safe",
+      "desc": "Vàng mười! Giàu Omega-3 và chất béo tốt phát triển não bộ bé.",
+      "cat": "qua",
+      "calories": 160
+    },
+    {
+      "name": "Chuối",
+      "status": "safe",
+      "desc": "Giàu Kali, giúp mẹ bầu giảm chuột rút ban đêm hiệu quả.",
+      "cat": "qua",
+      "calories": 90
+    },
+    {
+      "name": "Cam / Quýt",
+      "status": "safe",
+      "desc": "Nhiều Vitamin C, tăng đề kháng, hỗ trợ mẹ hấp thu Sắt.",
+      "cat": "qua",
+      "calories": 70
+    },
+    {
+      "name": "Lựu",
+      "status": "safe",
+      "desc": "Giàu dưỡng chất, tốt cho tim mạch và sự phát triển não của bé.",
+      "cat": "qua",
+      "calories": 80
+    },
+    {
+      "name": "Quả na (Mãng cầu ta)",
+      "status": "safe",
+      "desc": "Giàu vitamin C, vitamin B6 và chất xơ, hỗ trợ miễn dịch tốt.",
+      "cat": "qua",
+      "calories": 90
+    },
+    {
+      "name": "Việt quất",
+      "status": "safe",
+      "desc": "Giàu chất chống oxy hóa, vitamin C và chất xơ tốt cho thai kỳ.",
+      "cat": "qua",
+      "calories": 60
+    },
+    {
+      "name": "Dâu tây",
+      "status": "safe",
+      "desc": "Giàu vitamin C, axit folic và kali. Lưu ý rửa thật sạch trước khi ăn.",
+      "cat": "qua",
+      "calories": 35
+    },
+    {
+      "name": "Dưa hấu",
+      "status": "safe",
+      "desc": "Cấp nước tốt, chứa nhiều lycopene. Tránh ăn quá nhiều nếu bị tiểu đường.",
+      "cat": "qua",
+      "calories": 30
+    },
+    {
+      "name": "Măng cụt",
+      "status": "safe",
+      "desc": "Chứa xanthone chống viêm tốt, thanh nhiệt cơ thể hiệu quả.",
+      "cat": "qua",
+      "calories": 70
+    },
+    {
+      "name": "Sầu riêng",
+      "status": "limit",
+      "desc": "Nhiều dinh dưỡng nhưng tính cực nóng và nhiều đường. Chỉ ăn lượng nhỏ.",
+      "cat": "qua",
+      "calories": 150
+    },
+    {
+      "name": "Gan động vật",
+      "status": "limit",
+      "desc": "Chứa quá nhiều Vitamin A liều cao dễ gây dị tật. Chỉ nên ăn tối đa 1 lần/tuần.",
+      "cat": "thit",
+      "calories": 150
+    },
+    {
+      "name": "Cá thu/ngừ/kiếm",
+      "status": "limit",
+      "desc": "Nguy cơ nhiễm thủy ngân cao. Tránh ăn thường xuyên.",
+      "cat": "thit",
+      "calories": 200
+    },
+    {
+      "name": "Cá hồi",
+      "status": "safe",
+      "desc": "Giàu DHA nhất. Nên ăn 2 bữa/tuần và phải nấu chín kỹ.",
+      "cat": "thit",
+      "calories": 200
+    },
+    {
+      "name": "Trứng gà",
+      "status": "safe",
+      "desc": "Nguồn protein hoàn hảo. Phải nấu chín hoàn toàn (tránh ăn trứng lòng đào).",
+      "cat": "thit",
+      "calories": 70
+    },
+    {
+      "name": "Sashimi/Sushi sống",
+      "status": "avoid",
+      "desc": "Nguy cơ nhiễm khuẩn và ký sinh trùng cao. Cấm tuyệt đối.",
+      "cat": "thit",
+      "calories": 150
+    },
+    {
+      "name": "Thịt bò",
+      "status": "safe",
+      "desc": "Cung cấp sắt dồi dào, ngừa thiếu máu thai kỳ. Phải nấu chín kỹ.",
+      "cat": "thit",
+      "calories": 250
+    },
+    {
+      "name": "Thịt heo (lợn)",
+      "status": "safe",
+      "desc": "Giàu protein, vitamin nhóm B. Phải nấu chín kỹ hoàn toàn.",
+      "cat": "thit",
+      "calories": 240
+    },
+    {
+      "name": "Thịt gà",
+      "status": "safe",
+      "desc": "Nguồn đạm nạc chất lượng cao, dễ tiêu hóa. Nấu chín kỹ.",
+      "cat": "thit",
+      "calories": 180
+    },
+    {
+      "name": "Tôm",
+      "status": "safe",
+      "desc": "Giàu canxi, protein, kẽm và sắt cho cả mẹ và bé.",
+      "cat": "thit",
+      "calories": 100
+    },
+    {
+      "name": "Mực",
+      "status": "safe",
+      "desc": "Giàu protein, đồng, vitamin B12. Phải chế biến chín kỹ.",
+      "cat": "thit",
+      "calories": 120
+    },
+    {
+      "name": "Sữa chua",
+      "status": "safe",
+      "desc": "Bổ sung Canxi và lợi khuẩn tốt cho hệ tiêu hóa.",
+      "cat": "khac",
+      "calories": 100
+    },
+    {
+      "name": "Cà phê",
+      "status": "limit",
+      "desc": "Hạn chế tối đa 200mg caffeine/ngày (khoảng 1 ly nhỏ).",
+      "cat": "khac",
+      "calories": 120
+    },
+    {
+      "name": "Rượu bia",
+      "status": "avoid",
+      "desc": "Cấm tuyệt đối vì gây nguy cơ hội chứng rượu bào thai (FAS).",
+      "cat": "khac",
+      "calories": 150
+    },
+    {
+      "name": "Đậu phụ (Đậu hũ)",
+      "status": "safe",
+      "desc": "Nguồn protein thực vật, canxi lành tính dồi dào.",
+      "cat": "khac",
+      "calories": 80
+    },
+    {
+      "name": "Sữa tươi tiệt trùng",
+      "status": "safe",
+      "desc": "Bổ sung canxi, vitamin D. Chọn loại ĐÃ TIỆT TRÙNG.",
+      "cat": "khac",
+      "calories": 65
+    },
+    {
+      "name": "Sữa hạt",
+      "status": "safe",
+      "desc": "Bổ sung canxi, protein thực vật và các chất béo tốt.",
+      "cat": "khac",
+      "calories": 60
+    },
+    {
+      "name": "Yến sào",
+      "status": "safe",
+      "desc": "Bồi bổ cơ thể, tăng đề kháng, đẹp da cho mẹ bầu.",
+      "cat": "khac",
+      "calories": 50
+    },
+    {
+      "name": "Bánh mì nguyên cám",
+      "status": "safe",
+      "desc": "Chất xơ cao, hỗ trợ kiểm soát đường huyết hiệu quả.",
+      "cat": "khac",
+      "calories": 260
+    },
+    {
+      "name": "Trứng vịt lộn",
+      "status": "limit",
+      "desc": "Rất giàu dinh dưỡng nhưng chứa nhiều cholesterol. Tối đa 2 quả/tuần.",
+      "cat": "khac",
+      "calories": 180
+    }
+  ],
+  "precautions": [
+    {
+      "category": "folk",
+      "title": "Đi đám ma / Tang lễ",
+      "status": "limit",
+      "statusText": "Hạn chế",
+      "folkBelief": "Người xưa cho rằng bà bầu đi đám ma dễ bị nhiễm \"hơi lạnh\", vong theo làm động thai.",
+      "scienceExplain": "Môi trường tang lễ u uất ảnh hưởng tâm lý của mẹ. \"Hơi lạnh\" thực chất là sự tích tụ vi khuẩn, mầm bệnh từ thi thể hoặc khu vực kém thông thoáng, có thể lây bệnh cho mẹ bầu có đề kháng yếu.",
+      "color": "#64748b"
+    },
+    {
+      "category": "folk",
+      "title": "Đi đám cưới / Hỷ sự",
+      "status": "safe",
+      "statusText": "Đi được",
+      "folkBelief": "Quan niệm cũ sợ mẹ bầu đi đám cưới sẽ \"mất duyên\" của cô dâu chú rể hoặc rước xui xẻo.",
+      "scienceExplain": "Hoàn toàn không có cơ sở khoa học. Đi đám cưới giúp tinh thần mẹ bầu vui vẻ hơn. Chỉ cần tránh đứng gần loa đài âm lượng quá lớn, đi lại cẩn thận tránh vấp ngã và không uống rượu bia.",
+      "color": "#be123c"
+    },
+    {
+      "category": "folk",
+      "title": "Chụp ảnh khi mang thai",
+      "status": "safe",
+      "statusText": "An toàn",
+      "folkBelief": "Sợ chụp ảnh bầu sẽ làm em bé sinh ra mất duyên, cướp đi sinh khí của con.",
+      "scienceExplain": "Hoàn toàn sai lầm. Chụp ảnh lưu niệm giúp mẹ bầu lưu lại khoảnh khắc hạnh phúc thai kỳ, có tác động tích cực đến tinh thần. Nên chọn studio thoáng mát, tránh tạo dáng quá mệt mỏi.",
+      "color": "#0284c7"
+    },
+    {
+      "category": "folk",
+      "title": "Sắm đồ sơ sinh quá sớm (Trước 7 tháng)",
+      "status": "limit",
+      "statusText": "Nên sắm từ tuần 30",
+      "folkBelief": "Mẹo dân gian kiêng mua đồ sơ sinh sớm vì sợ bé \"đòi ra ngoài\" sớm (sinh non).",
+      "scienceExplain": "Thực chất chỉ vì 3 tháng đầu thai kỳ chưa thực sự ổn định. Sắm đồ từ tuần 30 trở đi là lý tưởng nhất, giúp bố mẹ chủ động chuẩn bị giặt giũ phơi phóng tươm tất trước khi sinh.",
+      "color": "#f59e0b"
+    },
+    {
+      "category": "food",
+      "title": "Thực phẩm tươi sống, tái chín",
+      "status": "ban",
+      "statusText": "Tuyệt đối kiêng",
+      "description": "Sushi, thịt tái, trứng chần, gỏi cá, nem chua... chứa nhiều loại ký sinh trùng và vi khuẩn nguy hiểm (Listeria, Salmonella, Toxoplasma) có thể gây ngộ độc cấp tính, sảy thai hoặc thai chết lưu.",
+      "color": "#ef4444"
+    },
+    {
+      "category": "food",
+      "title": "Cá biển lớn chứa hàm lượng thủy ngân cao",
+      "status": "limit",
+      "statusText": "Hạn chế ăn",
+      "description": "Cá thu vua, cá kiếm, cá kình, cá ngừ mắt to... là các động vật ăn mồi tích tụ lượng lớn thủy ngân hữu cơ. Thủy ngân này có thể xuyên qua nhau thai gây tổn thương vĩnh viễn cho não bộ thai nhi.",
+      "color": "#d97706"
+    },
+    {
+      "category": "food",
+      "title": "Rượu bia & Đồ uống cồn",
+      "status": "ban",
+      "statusText": "Tuyệt đối kiêng",
+      "description": "Chất cồn đi trực tiếp vào máu thai nhi qua nhau thai, gây ra Hội chứng suy thai do cồn (FAS), chậm phát triển trí tuệ, dị tật tim và các cơ quan nội tạng của bé.",
+      "color": "#ef4444"
+    },
+    {
+      "category": "food",
+      "title": "Rau ngót, ngải cứu, đu đủ xanh",
+      "status": "ban",
+      "statusText": "Kiêng 3 tháng đầu",
+      "description": "Đu đủ xanh chứa nhiều mủ nhựa (latex) gây co thắt tử cung mạnh. Rau ngót chứa Papaverin kích thích cơ trơn tử cung co bóp, tăng nguy cơ dọa sảy thai trong giai đoạn đầu thai kỳ.",
+      "color": "#ef4444"
+    },
+    {
+      "category": "food",
+      "title": "Cà phê & Đồ uống chứa Caffeine",
+      "status": "limit",
+      "statusText": "Dưới 200mg/ngày",
+      "description": "Caffeine hàm lượng cao làm co mạch máu tử cung, giảm lượng máu nuôi thai nhi. Mẹ chỉ nên uống tối đa 1 tách cà phê loãng mỗi ngày (tương đương dưới 200mg caffeine).",
+      "color": "#d97706"
+    },
+    {
+      "category": "activity",
+      "title": "Mang vác vật nặng & Leo trèo cao",
+      "status": "ban",
+      "statusText": "Tuyệt đối tránh",
+      "description": "Việc mang vác nặng hay cố sức rướn cao gây tăng áp lực đột ngột lên cơ bụng và khớp chậu dưới. Trọng tâm cơ thể thay đổi khi mang thai cũng làm mẹ bầu dễ mất thăng bằng gây trượt ngã nguy hiểm.",
+      "color": "#ef4444"
+    },
+    {
+      "category": "activity",
+      "title": "Tắm nước quá nóng / Xông hơi",
+      "status": "ban",
+      "statusText": "Tuyệt đối tránh",
+      "description": "Nhiệt độ cơ thể mẹ tăng trên 38.5°C trong phòng xông hơi hay bồn tắm nóng có thể phá hủy quá trình phân chia tế bào thần kinh, gây dị tật ống thần kinh của bé (đặc biệt nguy hiểm 3 tháng đầu).",
+      "color": "#ef4444"
+    },
+    {
+      "category": "activity",
+      "title": "Với tay lên cao / Cúi gập bụng",
+      "status": "limit",
+      "statusText": "Hạn chế rướn",
+      "description": "Động tác rướn quá cao hoặc cúi gập lưng đột ngột làm căng giãn dây chằng tử cung gây đau tức bụng dưới. Khi cần lấy đồ thấp, mẹ nên ngồi xổm xuống từ từ thay vì cúi gập lưng.",
+      "color": "#d97706"
+    },
+    {
+      "category": "activity",
+      "title": "Đứng hoặc ngồi một chỗ quá lâu",
+      "status": "limit",
+      "statusText": "Hạn chế",
+      "description": "Khiến máu dồn xuống hai chân gây sưng phù nề tĩnh mạch chi dưới, dễ dẫn đến tê chuột rút và trĩ. Mẹ nên đi lại nhẹ nhàng, vươn vai vận động sau mỗi 45 phút ngồi làm việc.",
+      "color": "#d97706"
+    },
+    {
+      "category": "beauty",
+      "title": "Sử dụng mỹ phẩm chứa Retinol (Vitamin A)",
+      "status": "ban",
+      "statusText": "Tuyệt đối tránh",
+      "description": "Retinol và các dẫn xuất Vitamin A liều cao thường có trong kem chống lão hóa, trị mụn. Chúng có khả năng thẩm thấu mạnh qua da đi vào máu gây nguy cơ cao dị tật bẩm sinh hệ thần kinh ở thai nhi.",
+      "color": "#ef4444"
+    },
+    {
+      "category": "beauty",
+      "title": "Nhuộm tóc, uốn ép tóc hóa chất",
+      "status": "limit",
+      "statusText": "Kiêng 3 tháng đầu",
+      "description": "Da đầu mẹ bầu hấp thụ hóa chất uốn nhuộm và hít khí amoniac độc hại bay hơi có thể gây hại cho sự phân chia tế bào của thai nhi. Từ tháng thứ 4 trở đi, mẹ có thể sử dụng các dòng thuốc nhuộm hữu cơ (organic).",
+      "color": "#d97706"
+    },
+    {
+      "category": "beauty",
+      "title": "Sơn móng tay chứa hóa chất độc hại",
+      "status": "limit",
+      "statusText": "Nên chọn sơn hữu cơ",
+      "description": "Các loại sơn móng thông thường chứa bộ ba độc hại: Dibutyl phthalate, Toluene, Formaldehyde gây hại đường hô hấp. Mẹ bầu nên chọn dòng sơn móng hữu cơ dán nhãn \"3-Free\" hoặc \"5-Free\" an toàn.",
+      "color": "#d97706"
+    }
+  ],
+  "milestones": [
+    {
+      "week": 8,
+      "title": "Khám thai lần đầu",
+      "desc": "Siêu âm xác định 'tổ ấm' của bé và nghe nhịp tim đầu tiên.",
+      "icon": "heart",
+      "medDetails": {
+        "timeWindow": "Tuần thứ 6 - 8 (ngay sau khi chậm kinh 1-2 tuần).",
+        "tests": [
+          "Siêu âm 2D xác định vị trí làm tổ và tình trạng thai.",
+          "Xét nghiệm máu cơ bản (nhóm máu, yếu tố Rh, HBV, HIV, Giang mai, kháng thể Rubella).",
+          "Xét nghiệm nước tiểu tổng phân tích để đánh giá dấu hiệu viêm nhiễm hệ tiết niệu."
+        ],
+        "screenings": [
+          "Phát hiện sớm thai ngoài tử cung hoặc thai lưu.",
+          "Xác định tim thai đầu tiên và số lượng phôi thai.",
+          "Tính ngày dự sinh chính xác dựa vào kích thước chiều dài đầu mông thai nhi (CRL)."
+        ],
+        "preparation": "Uống nhiều nước trước khi siêu âm khoảng 30-45 phút và nhịn tiểu để làm căng bàng quang (giúp siêu âm qua ngả bụng hiển thị hình ảnh thai nhi rõ ràng hơn)."
+      }
+    },
+    {
+      "week": 12,
+      "title": "Đo độ mờ da gáy",
+      "desc": "Thời điểm vàng để sàng lọc dị tật (Double Test/NIPT). Đừng bỏ lỡ!",
+      "icon": "scan",
+      "medDetails": {
+        "timeWindow": "Tuần thứ 11 đến 13 tuần 6 ngày (bắt buộc khi chiều dài đầu mông CRL đạt 45mm đến 84mm). Ngoài mốc này, da gáy sẽ xẹp và chỉ số đo không còn ý nghĩa y khoa.",
+        "tests": [
+          "Siêu âm đo khoảng sáng sau gáy (độ mờ da gáy - NT).",
+          "Xét nghiệm máu Double Test sàng lọc sinh hóa (PAPP-A và Free Beta-hCG).",
+          "Xét nghiệm NIPT (Sàng lọc trước sinh không xâm lấn qua máu mẹ từ tuần thứ 9 - độ chính xác cực cao >99%)."
+        ],
+        "screenings": [
+          "Tầm soát nguy cơ bất thường số lượng nhiễm sắc thể gây hội chứng Down (Trisomy 21), Edwards (Trisomy 18), Patau (Trisomy 13).",
+          "Tầm soát dị tật cấu trúc lớn sớm (thoát vị cơ hoành, dị tật tim lớn, vô sọ)."
+        ],
+        "preparation": "Mẹ có thể ăn uống hoàn toàn bình thường trước khi khám. Xét nghiệm Double Test và NIPT đều không yêu cầu nhịn ăn sáng."
+      }
+    },
+    {
+      "week": 16,
+      "title": "Siêu âm hình thái sớm",
+      "desc": "Kiểm tra tay chân, sứt môi, hở hàm ếch. Có thể biết trai hay gái rồi nhé!",
+      "icon": "pulse",
+      "medDetails": {
+        "timeWindow": "Tuần thứ 16 đến 18.",
+        "tests": [
+          "Siêu âm khảo sát hình thái học sớm của thai nhi.",
+          "Xét nghiệm Triple Test (chỉ làm nếu mẹ bầu bỏ lỡ mốc làm Double Test/NIPT ở quý 1).",
+          "Đo huyết áp và kiểm tra cân nặng của mẹ bầu."
+        ],
+        "screenings": [
+          "Khảo sát các cơ quan sơ khởi: vòm sọ, cột sống, tay chân (đủ ngón), tim phổi cơ bản.",
+          "Tầm soát nguy cơ dị tật ống thần kinh (nứt đốt sống, vô sọ)."
+        ],
+        "preparation": "Mang đầy đủ kết quả siêu âm và xét nghiệm ở quý 1 để bác sĩ đối chiếu và đánh giá tốc độ phát triển."
+      }
+    },
+    {
+      "week": 22,
+      "title": "Siêu âm 4D hình thái",
+      "desc": "Soát kỹ từng cơ quan nội tạng: tim, phổi, thận, não. Quan trọng nhất thai kỳ.",
+      "icon": "baby",
+      "medDetails": {
+        "timeWindow": "Tuần thứ 20 đến 24 (tốt nhất là ở tuần 22).",
+        "tests": [
+          "Siêu âm 4D chi tiết cấu trúc (Anomalies Scan) rà soát từng bộ phận từ đỉnh đầu tới gót chân.",
+          "Đo chiều dài cổ tử cung qua siêu âm đầu dò để đánh giá nguy cơ sinh non.",
+          "Xét nghiệm nước tiểu kiểm tra protein niệu."
+        ],
+        "screenings": [
+          "Phát hiện sứt môi, hở hàm ếch, sứt má, dị dạng cấu trúc tai/mắt.",
+          "Phát hiện dị tật tim bẩm sinh phức tạp (thông liên thất, thông liên nhĩ, thiểu sản tim, hẹp động mạch).",
+          "Tầm soát bất thường hệ thần kinh trung ương (giãn não thất, não úng thủy, bất sản chai) và bất thường cấu trúc thận, ruột."
+        ],
+        "preparation": "Nên ăn nhẹ trước khi siêu âm. Nếu bé ngủ/không chịu đổi tư thế, mẹ hãy uống một chút nước lạnh hoặc đi bộ nhẹ để đánh thức bé, hỗ trợ bác sĩ chụp được các góc hình rõ nét nhất."
+      }
+    },
+    {
+      "week": 26,
+      "title": "Tiêm uốn ván & Tiểu đường",
+      "desc": "Uống nước đường 'thần thánh' để kiểm tra tiểu đường thai kỳ.",
+      "icon": "syringe",
+      "medDetails": {
+        "timeWindow": "Tuần thứ 24 đến 28.",
+        "tests": [
+          "Nghiệm pháp dung nạp glucose đường uống (OGTT): lấy máu lúc đói, uống 75g glucose, lấy máu sau 1 giờ và sau 2 giờ.",
+          "Tiêm vắc-xin phòng uốn ván (VAT) mũi 1 (đối với thai sản đầu) hoặc mũi nhắc lại.",
+          "Xét nghiệm công thức máu kiểm tra huyết sắc tố."
+        ],
+        "screenings": [
+          "Tầm soát đái tháo đường thai kỳ (Gestational Diabetes) - nguyên nhân hàng đầu gây tiền sản giật, đa ối, sinh khó do thai to, hạ đường huyết sơ sinh."
+        ],
+        "preparation": "Mẹ bắt buộc phải nhịn ăn hoàn toàn (kể cả uống sữa hay nhai kẹo, chỉ được nhấp một ít nước lọc khi quá khát) từ 8 đến 12 tiếng trước buổi sáng xét nghiệm. Hãy mang theo đồ ăn nhẹ để ăn ngay sau khi hoàn thành 3 lần lấy máu."
+      }
+    },
+    {
+      "week": 32,
+      "title": "Kiểm tra ngôi thai",
+      "desc": "Xem bé đã quay đầu chưa? Đánh giá cân nặng để tiên lượng sinh thường/mổ.",
+      "icon": "weight",
+      "medDetails": {
+        "timeWindow": "Tuần thứ 30 đến 32.",
+        "tests": [
+          "Siêu âm Doppler màu đánh giá dòng máu qua động mạch rốn, động mạch não giữa của bé và động mạch tử cung mẹ.",
+          "Đo huyết áp, kiểm tra nhịp tim mẹ bầu.",
+          "Xét nghiệm nước tiểu định kỳ."
+        ],
+        "screenings": [
+          "Xác định ngôi thai (ngôi đầu, ngôi ngược, ngôi ngang) để định hướng phương pháp sinh.",
+          "Tầm soát suy tuần hoàn rau thai hoặc thai chậm phát triển trong tử cung (IUGR).",
+          "Đánh giá lượng nước ối (tầm soát thiểu ối/đa ối) và độ trưởng thành bánh nhau."
+        ],
+        "preparation": "Ghi nhớ và tập đếm cử động thai (thai máy) ít nhất 2-3 lần mỗi ngày để tự theo dõi sức khỏe của bé."
+      }
+    },
+    {
+      "week": 36,
+      "title": "Làm hồ sơ sinh",
+      "desc": "Xét nghiệm liên cầu khuẩn (GBS). Chạy máy Monitor nghe tim thai.",
+      "icon": "file",
+      "medDetails": {
+        "timeWindow": "Tuần thứ 35 đến 37.",
+        "tests": [
+          "Xét nghiệm quệt âm đạo và trực tràng tìm vi khuẩn Liên cầu nhóm B (GBS).",
+          "Đo tim thai và cơn co tử cung bằng máy Monitor sản khoa (Non-Stress Test - NST) khoảng 20-30 phút.",
+          "Xét nghiệm máu tổng quát làm hồ sơ sinh chuẩn bị nhập viện (đông máu, công thức máu, viêm gan B, HIV)."
+        ],
+        "screenings": [
+          "Tầm soát vi khuẩn GBS - nguyên nhân hàng đầu gây viêm phổi, nhiễm trùng huyết và viêm màng não đe dọa tính mạng trẻ sơ sinh khi sinh thường qua ngả âm đạo.",
+          "Đánh giá trữ lượng oxy và sức khỏe tim thai cuối thai kỳ."
+        ],
+        "preparation": "Vệ sinh vùng kín sạch sẽ trước khi đi khám. Mang theo sổ theo dõi thai kỳ từ những tuần đầu tiên để làm thủ tục hồ sơ sinh tại bệnh viện."
+      }
+    },
+    {
+      "week": 38,
+      "title": "Khám hàng tuần",
+      "desc": "Gặp bác sĩ thường xuyên hơn để theo dõi dấu hiệu chuyển dạ.",
+      "icon": "clock",
+      "medDetails": {
+        "timeWindow": "Tuần thứ 38 đến 39 (khám định kỳ 1 tuần/lần).",
+        "tests": [
+          "Khám trong đánh giá ngôi thai bọt cổ tử cung, độ mở và độ xóa cổ tử cung.",
+          "Đo Monitor sản khoa kiểm tra tim thai và xuất hiện cơn co tử cung sinh lý.",
+          "Siêu âm kiểm tra chỉ số nước ối (AFI)."
+        ],
+        "screenings": [
+          "Phát hiện suy thai cấp hoặc cạn ối âm thầm cuối thai kỳ.",
+          "Đánh giá tương xứng giữa khung chậu mẹ và kích thước thai nhi để chẩn đoán khả năng sinh thường."
+        ],
+        "preparation": "Giữ tinh thần thoải mái, chuẩn bị sẵn giỏ đồ đi sinh (tã, bỉm, giấy tờ cá nhân, bảo hiểm). Chú ý đếm cử động thai thường xuyên."
+      }
+    },
+    {
+      "week": 39,
+      "title": "Sẵn sàng nhập viện",
+      "desc": "Tâm lý thoải mái, đồ đạc sẵn sàng. Bé có thể gõ cửa bất cứ lúc nào.",
+      "icon": "bag",
+      "medDetails": {
+        "timeWindow": "Tuần thứ 39 đến 40.",
+        "tests": [
+          "Đo tim thai bằng máy Monitor.",
+          "Khám cổ tử cung đánh giá chỉ số Bishop."
+        ],
+        "screenings": [
+          "Phát hiện sớm tình trạng suy bánh nhau (bánh nhau già hóa độ 3) ảnh hưởng cung cấp oxy cho bé."
+        ],
+        "preparation": "Theo dõi sát các cơn đau bụng co tử cung đều đặn (dưới 10 phút/cơn), ra nhớt hồng hoặc rỉ ối. Khi có các dấu hiệu này cần nhập viện ngay."
+      }
+    },
+    {
+      "week": 40,
+      "title": "Về đích",
+      "desc": "Chào mừng thiên thần nhỏ! Mẹ đã làm rất tốt.",
+      "icon": "party",
+      "medDetails": {
+        "timeWindow": "Tuần thứ 40 trở đi (quá ngày dự sinh).",
+        "tests": [
+          "Đo Monitor sản khoa (thường làm hàng ngày hoặc cách ngày).",
+          "Siêu âm kiểm tra chỉ số nước ối (AFI) và Doppler dây rốn."
+        ],
+        "screenings": [
+          "Tầm soát suy bánh nhau cấp tính, cạn ối và hội chứng hít phân su do thai nhi thải phân su vào buồng ối khi bị ngạt."
+        ],
+        "preparation": "Nếu quá ngày dự sinh 5-7 ngày mà chưa chuyển dạ tự nhiên, bác sĩ sẽ khuyên mẹ nhập viện chủ động khởi phát chuyển dạ hoặc mổ lấy thai để bảo đảm an toàn tuyệt đối cho em bé."
+      }
+    }
+  ],
+  "quotes": [
+    "Vũ trụ không có nhiều kì quan, nhưng kì quan tuyệt diệu nhất là trái tim người mẹ.",
+    "Bàn tay đưa nôi là bàn tay thống trị cả thế giới.",
+    "Tình yêu của người mẹ dành cho con không giống bất kỳ điều gì khác trên thế giới. Nó không biết đến luật lệ hay sự thương hại.",
+    "Mọi hạnh phúc trên đời này đều bắt đầu từ nụ cười của con.",
+    "Con là món quà tuyệt vời nhất mà cuộc đời đã ban tặng cho mẹ.",
+    "Trong mắt con, mẹ là cả thế giới. Trong mắt mẹ, con là cả cuộc đời.",
+    "Không có tình yêu nào vĩ đại và vô điều kiện như tình yêu của mẹ dành cho con.",
+    "Mẹ là người có thể thay thế bất kỳ ai khác, nhưng không ai có thể thay thế được mẹ.",
+    "Làm mẹ không phải là một công việc, đó là một đặc ân tuyệt vời của cuộc sống.",
+    "Hạnh phúc của người mẹ là được nhìn thấy con lớn khôn khỏe mạnh mỗi ngày.",
+    "Nụ cười của con là liều thuốc chữa lành mọi mệt mỏi trong cuộc sống của mẹ.",
+    "Mẹ có thể chưa hoàn hảo, nhưng mẹ luôn yêu con theo cách hoàn hảo nhất.",
+    "Bông hoa đẹp nhất trên thế giới này chính là nụ cười của con yêu.",
+    "Khi con chào đời, mẹ cũng được sinh ra một lần nữa với tư cách là một người mẹ.",
+    "Không có gì ngọt ngào bằng tiếng gọi 'Mẹ ơi' của con trẻ.",
+    "Tình yêu của mẹ là nguồn năng lượng cho phép một người bình thường làm nên những điều phi thường.",
+    "Dù con có lớn khôn thế nào, trong lòng mẹ con vẫn mãi là đứa con bé bỏng.",
+    "Trái tim người mẹ là trường học của đứa con.",
+    "Mẹ là người nâng đỡ con khi con vấp ngã và là người ăn mừng chiến thắng của con nồng nhiệt nhất.",
+    "Có con là điều kỳ diệu nhất mà cuộc sống đã mang lại cho cha mẹ.",
+    "Tình mẫu tử là sợi dây liên kết thiêng liêng nhất, không bao giờ có thể bị chia cắt.",
+    "Chỉ khi làm mẹ, người ta mới hiểu thế nào là yêu thương vô điều kiện.",
+    "Mẹ là bến đỗ bình yên nhất sau những giông bão của cuộc đời.",
+    "Những giọt nước mắt của mẹ có thể làm dịu đi mọi nỗi đau của con.",
+    "Con là động lực lớn nhất để mẹ phấn đấu trở thành phiên bản tốt hơn của chính mình.",
+    "Gia đình là nơi cuộc sống bắt đầu và tình yêu không bao giờ kết thúc.",
+    "Đi khắp thế gian không ai tốt bằng mẹ, gánh nặng cuộc đời không ai khổ bằng cha.",
+    "Cha mẹ là những người duy nhất yêu thương bạn mà không cần điều kiện.",
+    "Tình yêu của cha mẹ dành cho con cái là vĩnh cửu, vượt qua mọi giới hạn thời gian.",
+    "Gia đình không phải là một điều quan trọng, nó là tất cả mọi thứ.",
+    "Cha là chỗ dựa vững chãi, mẹ là dòng nước mát lành nuôi dưỡng tâm hồn con.",
+    "Nhà không cần quá lớn, chỉ cần trong đó có đủ tình yêu thương của cha mẹ và tiếng cười của con trẻ.",
+    "Sự hy sinh của cha mẹ là bệ phóng cho những ước mơ của con cái bay cao.",
+    "Tình yêu của cha rộng lớn như núi non, tình yêu của mẹ bao la như biển cả.",
+    "Gia đình là trường học đầu tiên và cha mẹ là những người thầy đầu tiên của con.",
+    "Dù thế giới ngoài kia có quay lưng với bạn, gia đình vẫn luôn mở rộng vòng tay đón bạn trở về.",
+    "Hạnh phúc nhất là khi nhìn thấy cha mẹ khỏe mạnh và vui cười mỗi ngày.",
+    "Hãy yêu thương cha mẹ khi còn có thể, vì chúng ta không bao giờ biết họ sẽ ở bên ta bao lâu.",
+    "Công lao của cha mẹ tựa như trời biển, cả đời con cũng không thể đáp đền hết.",
+    "Nhà là nơi bão dừng sau cánh cửa, nơi có cha mẹ đứng chờ con về.",
+    "Tình cảm gia đình là liều thuốc tốt nhất cho mọi vết thương lòng.",
+    "Không có sự giáo dục nào tốt hơn tấm gương phản chiếu từ tình yêu thương của cha mẹ.",
+    "Gia đình là nơi bạn được là chính mình nhất và được yêu thương nhiều nhất.",
+    "Lòng biết ơn đối với cha mẹ là cội nguồn của mọi đức hạnh.",
+    "Cha mẹ cho con hình hài, cuộc đời cho con bài học, nhưng gia đình cho con tình yêu.",
+    "Nước biển mênh mông không đong đầy tình mẹ, mây trời lồng lộng không phủ kín công cha.",
+    "Sự bình yên lớn nhất của đời người là biết cha mẹ ở quê nhà vẫn bình an.",
+    "Hãy đối xử tốt với cha mẹ, vì họ đã dành cả thanh xuân để đổi lấy tương lai của bạn.",
+    "Gia đình là điểm tựa vững chắc nhất để con tự tin vững bước vào đời.",
+    "Tình yêu thương của cha mẹ là ánh sáng soi đường cho con trong những đêm tối tăm.",
+    "Hãy sống như một đóa hoa, rực rỡ và ngát hương theo cách của riêng mình.",
+    "Cuộc sống không phải là chờ đợi giông bão đi qua, mà là học cách nhảy múa dưới cơn mưa.",
+    "Mỗi ngày mới là một cơ hội để bạn viết nên một chương mới cho cuộc đời mình.",
+    "Hãy biết ơn những gì bạn đang có; bạn sẽ nhận được nhiều hơn.",
+    "Sự kiên nhẫn và thời gian có thể làm được nhiều điều hơn là sức mạnh hay sự giận dữ.",
+    "Đừng so sánh cuộc đời mình với người khác, vì mỗi loài hoa đều có thời điểm nở rộ riêng.",
+    "Cuộc sống rất ngắn ngủi, hãy tập trung vào những điều thực sự quan trọng và mang lại hạnh phúc.",
+    "Cách tốt nhất để dự đoán tương lai là tự mình tạo ra nó.",
+    "Mỗi khó khăn đi qua đều để lại cho ta một bài học quý giá và sự trưởng thành.",
+    "Hãy tử tế với tất cả những người bạn gặp, vì ai cũng đang chiến đấu với một cuộc chiến của riêng họ.",
+    "Hạnh phúc không phải là điểm đến, mà là một hành trình ta đang đi.",
+    "Hãy luôn giữ nụ cười trên môi, vì cuộc sống là một điều tuyệt đẹp và có rất nhiều điều để mỉm cười.",
+    "Thành công không phải là chìa khóa mở cánh cửa hạnh phúc. Hạnh phúc mới là chìa khóa dẫn đến thành công.",
+    "Đừng để những tiếc nuối của ngày hôm qua làm lu mờ vẻ đẹp của ngày hôm nay.",
+    "Sống trọn vẹn từng khoảnh khắc, vì thời gian trôi đi sẽ không bao giờ trở lại.",
+    "Một thái độ tích cực có thể thay đổi hoàn toàn cục diện của một ngày tồi tệ.",
+    "Hãy lắng nghe tiếng nói bên trong tâm hồn bạn và dũng cảm đi theo con đường mình chọn.",
+    "Món quà lớn nhất bạn có thể trao cho ai đó là sự hiện diện và sự lắng nghe chân thành của bạn.",
+    "Sự bình yên trong tâm hồn là tài sản vô giá nhất của một con người.",
+    "Hãy gieo hạt giống yêu thương mỗi ngày, bạn sẽ thu hoạch được một vườn hoa hạnh phúc.",
+    "Cuộc sống là một bức tranh vẽ tuyệt đẹp, hãy dùng những gam màu tươi sáng nhất để tô điểm nó.",
+    "Đừng sợ thất bại, hãy sợ việc đứng yên một chỗ và không dám thử sức.",
+    "Mỗi người xuất hiện trong cuộc đời bạn đều có một lý do, hoặc là để trao yêu thương, hoặc là dạy bạn bài học.",
+    "Hãy học cách buông bỏ những điều không thể thay đổi để đón nhận những điều tốt đẹp hơn đang tới.",
+    "Chỉ cần bạn không bỏ cuộc, mỗi bước đi dù nhỏ cũng đưa bạn đến gần hơn với ước mơ.",
+    "Có một sinh linh nhỏ bé đang lớn lên bên dưới trái tim mẹ, đó là điều kỳ diệu thiêng liêng nhất.",
+    "Chín tháng mười ngày mang nặng đẻ đau là hành trình chứng minh sự vĩ đại của người phụ nữ.",
+    "Mỗi nhịp đập nhẹ nhàng của con trong bụng mẹ là một lời thì thầm: 'Con yêu mẹ nhiều lắm'.",
+    "Mẹ đang bảo vệ một thiên thần nhỏ, và thiên thần đó cũng đang sưởi ấm tâm hồn mẹ.",
+    "Làm mẹ là hành trình học hỏi, trưởng thành và yêu thương không ngừng nghỉ.",
+    "Cơ thể của người mẹ là ngôi đền thiêng liêng nhất nuôi dưỡng mầm sống tương lai.",
+    "Dù mệt mỏi hay đau đớn, chỉ cần nghĩ đến ngày được bế con trên tay, mẹ lại có thêm sức mạnh phi thường.",
+    "Hãy tận hưởng những ngày tháng thiêng liêng này, vì con yêu đang cùng mẹ trải qua những khoảnh khắc duy nhất.",
+    "Một sinh linh bé nhỏ có thể lấp đầy khoảng trống lớn nhất trong trái tim người mẹ.",
+    "Mẹ đang cùng con bước đi trên hành trình kỳ diệu của sự sống.",
+    "Con yêu ơi, cả thế giới đang chờ đợi sự xuất hiện rực rỡ của con.",
+    "Làm mẹ là khi bạn phát hiện ra những nguồn sức mạnh mà bạn chưa từng biết mình sở hữu.",
+    "Hãy kiên nhẫn với chính mình, mẹ bầu nhé! Bạn đang làm một công việc tuyệt vời nhất thế gian.",
+    "Từng tuần thai trôi qua là từng bước con đến gần hơn với vòng tay ấm áp của gia đình.",
+    "Tình yêu của mẹ dành cho con đã bắt đầu từ trước khi mẹ nhìn thấy khuôn mặt con.",
+    "Mỗi vết rạn da trên bụng mẹ đều là một huy chương danh dự của tình mẫu tử thiêng liêng.",
+    "Hãy thở sâu, nghỉ ngơi và cảm nhận tình yêu thương bao la đang bao bọc lấy hai mẹ con.",
+    "Em bé là minh chứng sống động nhất cho tình yêu đẹp đẽ của cha và mẹ.",
+    "Mẹ bầu hạnh phúc sẽ sinh ra những em bé vui vẻ. Hãy luôn giữ nụ cười mẹ nhé!",
+    "Hành trình nuôi dưỡng một sinh linh mới là bài ca đẹp nhất của tạo hóa.",
+    "Mẹ sẵn sàng đánh đổi tất cả chỉ để đổi lấy sự bình an và khỏe mạnh của con yêu.",
+    "Con là kết tinh của tình yêu, niềm hy vọng và những lời cầu nguyện chân thành nhất của cha mẹ.",
+    "Hãy lắng nghe tiếng con máy trong bụng và mỉm cười, vì hai mẹ con đang trò chuyện bằng ngôn ngữ trái tim.",
+    "Chào mừng con đến với thế giới đầy màu sắc này, ba mẹ đã sẵn sàng yêu thương con bằng cả cuộc đời.",
+    "Hành trình làm mẹ là hành trình thiêng liêng nhất, chúc mẹ bầu luôn tràn đầy năng lượng tích cực và hạnh phúc!"
+  ],
+  "babyMilestones": [
+    {
+      "month": 0,
+      "title": "Giai đoạn Sơ sinh (0 - 1 tháng)",
+      "headline": "Bé làm quen với thế giới ngoài bụng mẹ & thiết lập nhịp sinh học",
+      "motorGross": [
+        "Các phản xạ tự nhiên: phản xạ giật mình (Moro), phản xạ tìm vú và mút ngón tay.",
+        "Cổ còn yếu, đầu gập nhẹ khi bế đứng, cần nâng đỡ cổ tuyệt đối.",
+        "Tay chân co giật nhẹ tự nhiên theo tư thế thai nhi."
+      ],
+      "motorFine": [
+        "Bàn tay thường nắm chặt thành nắm đấm.",
+        "Phản xạ nắm bắt (Palmar grasp): Tự động nắm chặt ngón tay người lớn khi chạm vào lòng bàn tay bé."
+      ],
+      "sensoryCognitive": [
+        "Thị giác: Nhìn rõ nhất ở khoảng cách 20 - 30cm (bằng khoảng cách từ bầu ngực mẹ đến mắt mẹ khi bú).",
+        "Nhận ra giọng nói và mùi hương sữa của mẹ rất nhạy bén.",
+        "Thích nhìn các hình ảnh tương phản cao màu đen - trắng."
+      ],
+      "socialLanguage": [
+        "Khóc là công cụ giao tiếp duy nhất để báo hiệu đói, ướt tã, buồn ngủ hoặc cần âu yếm.",
+        "Có thể ngừng khóc khi nghe giọng nói quen thuộc hoặc được ôm da kề da."
+      ],
+      "easyRoutine": {
+        "name": "EASY 3 (Bắt đầu làm quen)",
+        "wakeWindow": "45 - 60 phút",
+        "napCount": "4 - 5 giấc ngủ ngày",
+        "nightSleep": "Thức dậy bú mỗi 2.5 - 3 tiếng",
+        "description": "Ăn ngay sau khi ngủ dậy, thức chơi nhẹ nhàng và quấn kén ngủ lại. Chưa phân biệt ngày đêm rõ ràng."
+      },
+      "feedingSleep": "Bú mẹ theo nhu cầu (8 - 12 cữ/ngày), tổng thời gian ngủ 16 - 18 tiếng/ngày.",
+      "playTips": [
+        "Thực hiện 'Da kề da' (Kangaroo care) ít nhất 30 - 60 phút mỗi ngày.",
+        "Cho bé xem flashcard đen trắng ở cự ly 25cm.",
+        "Tập Tummy Time (nằm sấp) trên ngực bố mẹ 1-2 phút mỗi lần sau khi ợ hơi."
+      ],
+      "redFlags": [
+        "Không có phản xạ bú hoặc mút yếu, ngủ li bì không thức dậy đòi bú.",
+        "Toàn thân mềm nhũn hoặc cơ cứng đờ liên tục.",
+        "Vàng da đậm lan xuống ngực, bụng hoặc mắt lờ đờ."
+      ]
+    },
+    {
+      "month": 1,
+      "title": "Tháng thứ 1: Tương tác đầu đời",
+      "headline": "Bé bắt đầu nhận thức xung quanh và ngẩng đầu khi nằm sấp",
+      "motorGross": [
+        "Khi nằm sấp có thể ngẩng đầu lên góc 45 độ trong vài giây.",
+        "Chuyển động của tay chân bớt giật cục, bắt đầu vung tay nhẹ nhàng hơn."
+      ],
+      "motorFine": [
+        "Bàn tay bắt đầu mở hé lỏng lẻo hơn thay vì luôn siết chặt.",
+        "Đưa tay về phía miệng hoặc mút ngón tay để tự xoa dịu."
+      ],
+      "sensoryCognitive": [
+        "Dõi mắt theo đồ vật di chuyển chậm trong phạm vi tầm nhìn ngắn.",
+        "Nhận biết được ánh sáng và bóng tối rõ rệt hơn."
+      ],
+      "socialLanguage": [
+        "Xuất hiện những 'nụ cười phản xạ' khi ngủ hoặc khi no bụng.",
+        "Bắt đầu phát ra âm thanh 'gừ gừ', 'ê' nhẹ trong cổ họng khi khoan khoái."
+      ],
+      "easyRoutine": {
+        "name": "EASY 3",
+        "wakeWindow": "60 - 75 phút",
+        "napCount": "4 giấc ngày",
+        "nightSleep": "Ngủ giấc dài đầu tiên 3 - 4 tiếng",
+        "description": "Phân biệt ngày đêm: Ban ngày giữ phòng sáng và có âm thanh sinh hoạt; Ban đêm giữ phòng tối, yên tĩnh, cho bú nhanh và đặt ngủ lại."
+      },
+      "feedingSleep": "Bú khoảng 60 - 90ml mỗi cữ (nếu bú bình) hoặc mỗi 2.5 - 3h (bú mẹ). Ngủ 15 - 17 tiếng/ngày.",
+      "playTips": [
+        "Tập Tummy time trên thảm 3 - 5 phút/ngày.",
+        "Trò chuyện mặt đối mặt với bé, bắt chước các biểu cảm của bé.",
+        "Mở nhạc thai giáo hoặc hát ru êm dịu."
+      ],
+      "redFlags": [
+        "Không phản ứng với tiếng động mạnh bất ngờ (không giật mình).",
+        "Mắt không dõi theo khuôn mặt mẹ ở cự ly gần.",
+        "Không thể ngẩng đầu dù chỉ một chút khi nằm sấp."
+      ]
+    },
+    {
+      "month": 2,
+      "title": "Tháng thứ 2: Nụ cười xã hội",
+      "headline": "Bé biết cười đáp lại và bắt đầu hóng chuyện ríu rít",
+      "motorGross": [
+        "Giữ đầu vững hơn khi được bế dựng đứng.",
+        "Nằm sấp có thể nâng đầu và ngực lên bằng cánh tay trong thời gian lâu hơn."
+      ],
+      "motorFine": [
+        "Bàn tay mở phần lớn thời gian, biết chụm hai tay lại gần nhau.",
+        "Cố gắng với tay chạm vào xúc xắc hoặc đồ chơi treo nôi."
+      ],
+      "sensoryCognitive": [
+        "Phân biệt được màu sắc cơ bản (đỏ, vàng, cam).",
+        "Mắt theo dõi đồ vật di chuyển 180 độ từ trái sang phải."
+      ],
+      "socialLanguage": [
+        "Nụ cười xã hội (Social Smile): Mỉm cười có ý thức khi nhìn thấy bố mẹ hoặc nghe giọng nói thân thuộc.",
+        "Phát ra các nguyên âm 'o', 'a', 'ê' và biết ngừng lại đợi mẹ trả lời."
+      ],
+      "easyRoutine": {
+        "name": "EASY 3 hoặc EASY 3.5",
+        "wakeWindow": "75 - 90 phút",
+        "napCount": "3 giấc dài + 1 giấc ngắn chiều",
+        "nightSleep": "Bắt đầu có giấc ngủ đêm liền 4 - 5 tiếng",
+        "description": "Chu kỳ 3 - 3.5 tiếng: Ăn (E) - Hoạt động (A) - Ngủ (S) - Thời gian cho mẹ (Y)."
+      },
+      "feedingSleep": "Bú 90 - 120ml/cữ, bú 6 - 8 cữ/ngày. Tổng thời gian ngủ 14 - 16 tiếng/ngày.",
+      "playTips": [
+        "Nói chuyện đối thoại với bé: 'Bé của mẹ hôm nay vui thế?', đợi bé 'ê a' rồi đáp lời.",
+        "Treo đồ chơi chuyển động màu sắc cách mặt bé 30cm.",
+        "Massage toàn thân cho bé sau khi tắm giúp thư giãn cơ thể."
+      ],
+      "redFlags": [
+        "Chưa biết mỉm cười đáp lại khuôn mặt mẹ.",
+        "Không dõi theo vật chuyển động trước mặt.",
+        "Bàn tay luôn nắm chặt ngón cái bên trong không xòe ra."
+      ]
+    },
+    {
+      "month": 3,
+      "title": "Tháng thứ 3: Khám phá đôi bàn tay",
+      "headline": "Cổ bé cứng cáp, bắt đầu lẫy và ngắm nhìn đôi tay say mê",
+      "motorGross": [
+        "Nằm sấp chống cùi chỏ nâng cao đầu 90 độ vững vàng.",
+        "Bắt đầu lật nghiêng người, một số bé bắt đầu lật sấp thành công.",
+        "Chân đạp mạnh mẽ, thích thú khi được đỡ đứng trên đùi mẹ."
+      ],
+      "motorFine": [
+        "Đưa cả hai bàn tay vào miệng gặm khám phá.",
+        "Cầm nắm lục lạc trong vài giây và lắc nhẹ."
+      ],
+      "sensoryCognitive": [
+        "Nhìn nhận thế giới đa chiều, nhận ra người quen từ xa 1-2 mét.",
+        "Xoay đầu dứt khoát về hướng có phát ra âm thanh."
+      ],
+      "socialLanguage": [
+        "Cười thành tiếng khanh khách (chuckle/giggle).",
+        "Tập 'thổi bong bóng nước bọt' và phát âm ríu rít liên tục."
+      ],
+      "easyRoutine": {
+        "name": "EASY 3.5 hoặc EASY 4",
+        "wakeWindow": "90 - 105 phút",
+        "napCount": "3 giấc ngày (2 giấc 1.5 - 2h + 1 giấc ngắn 45p)",
+        "nightSleep": "Giấc đêm dài 6 - 8 tiếng không cần bú",
+        "description": "Bé thức lâu hơn, tập trung chơi tương tác vận động nhiều hơn trước khi vào giấc ngủ."
+      },
+      "feedingSleep": "Bú 120 - 150ml/cữ, 5 - 6 cữ/ngày. Ngủ 14 - 15 tiếng/ngày.",
+      "playTips": [
+        "Cho bé cầm các loại lục lạc có âm thanh xúc xắc vui tai.",
+        "Đặt gương an toàn trước mặt bé khi nằm sấp để bé ngắm mình.",
+        "Tập lật nhẹ nhàng bằng cách kéo nhẹ chân hoặc đồ chơi thu hút."
+      ],
+      "redFlags": [
+        "Đầu vẫn ngửa ra sau hoặc rũ xuống khi bế đứng.",
+        "Không với tay nắm đồ vật hoặc không biết đưa tay vào miệng.",
+        "Mắt lé hoặc không tập trung nhìn vào vật thể chuyển động."
+      ]
+    },
+    {
+      "month": 4,
+      "title": "Tháng thứ 4: Bước ngoặt 4 tháng",
+      "headline": "Wonder Week 19 - Khủng hoảng giấc ngủ 4 tháng & bắt đầu với đồ chơi",
+      "motorGross": [
+        "Lật ngửa thành lật sấp thành thạo và thích thú nằm sấp quan sát.",
+        "Khi nằm ngửa, biết nhấc cao hai chân và cầm lấy bàn chân mình."
+      ],
+      "motorFine": [
+        "Dùng cả hai bàn tay chụp lấy đồ chơi chính xác.",
+        "Chuyển đồ chơi từ tay này sang tay kia trong giây lát."
+      ],
+      "sensoryCognitive": [
+        "Nhận ra bình sữa hoặc bầu ngực mẹ và tỏ vẻ háo hức đòi ăn.",
+        "Hiểu nguyên nhân - kết quả đơn giản: Lắc lục lạc thì phát ra tiếng kêu."
+      ],
+      "socialLanguage": [
+        "Cười to sảng khoái khi được cù léc hoặc chơi trò 'ú òa' đơn giản.",
+        "Bắt đầu thể hiện sự cáu kỉnh hoặc phản đối khi bị lấy mất đồ chơi."
+      ],
+      "easyRoutine": {
+        "name": "EASY 4",
+        "wakeWindow": "105 - 120 phút (1.5 - 2 giờ)",
+        "napCount": "3 giấc ngày",
+        "nightSleep": "Dễ thức giấc ban đêm do cấu trúc giấc ngủ chuyển sang chu kỳ người lớn (Sleep Regression)",
+        "description": "Duy trì trình tự ngủ nhất quán (tắm, massage, đọc truyện, ti giả/tiếng ồn trắng) để giúp bé vượt qua khủng hoảng ngủ."
+      },
+      "feedingSleep": "Bú 120 - 180ml/cữ, 5 cữ/ngày. Tổng ngủ 14 - 15 tiếng/ngày.",
+      "playTips": [
+        "Chơi trò 'Ú òa' với khăn voan mỏng.",
+        "Cho bé cắn gặm nướu an toàn làm mát vì bé chuẩn bị sưng nướu mọc răng.",
+        "Đọc sách vải sột soạt có nhiều chất liệu khác nhau."
+      ],
+      "redFlags": [
+        "Không quay đầu tìm nguồn âm thanh quen thuộc.",
+        "Chưa biết lật hoặc không thể chống tay nâng ngực khi nằm sấp.",
+        "Không cười hoặc không giao tiếp bằng ánh mắt."
+      ]
+    },
+    {
+      "month": 5,
+      "title": "Tháng thứ 5: Khám phá vị giác & cơ thể",
+      "headline": "Bé thích nhấc chân ngậm ngón chân và sẵn sàng cho giai đoạn ăn dặm",
+      "motorGross": [
+        "Lật qua lại sấp - ngửa rất nhanh nhẹn.",
+        "Bắt đầu có phản xạ trườn hoặc xoay tròn 360 độ trên bụng.",
+        "Có thể ngồi với sự hỗ trợ của gối hoặc ngồi dựa lưng vào lòng mẹ."
+      ],
+      "motorFine": [
+        "Nắm chặt đồ vật trong lòng bàn tay chắc chắn hơn.",
+        "Bắt đầu biết dùng ngón tay cào bốc đồ vật nhỏ."
+      ],
+      "sensoryCognitive": [
+        "Nhìn thấy các vật nhỏ cách xa vài mét.",
+        "Thích nhìn hình ảnh phản chiếu trong gương và mỉm cười với 'bạn nhỏ' trong gương."
+      ],
+      "socialLanguage": [
+        "Phát ra các phụ âm kép: 'ba-ba', 'ma-ma', 'da-da' nhưng chưa gán nghĩa cụ thể.",
+        "Nhận biết được giọng điệu vui vẻ hay giận dữ của bố mẹ."
+      ],
+      "easyRoutine": {
+        "name": "EASY 4",
+        "wakeWindow": "2 - 2.25 giờ",
+        "napCount": "3 giấc ngày (giấc 1: 1.5h, giấc 2: 1.5h, giấc 3: 30-45p)",
+        "nightSleep": "Ngủ đêm 10 - 11 tiếng",
+        "description": "Lịch sinh hoạt ổn định, bé thức chơi tỉnh táo hơn và khám phá môi trường xung quanh."
+      },
+      "feedingSleep": "Bú 150 - 200ml/cữ, 4 - 5 cữ/ngày. Mẹ bắt đầu tìm hiểu phương pháp ăn dặm (BLW, truyền thống, kiểu Nhật).",
+      "playTips": [
+        "Cho bé ngồi tựa lưng có nâng đỡ để kích thích cơ thắt lưng.",
+        "Cho bé cầm nắm đồ chơi nhiều hình dạng và bề mặt gồ ghề khác nhau.",
+        "Hát bài hát kèm vỗ tay và làm động tác theo nhạc."
+      ],
+      "redFlags": [
+        "Không với đồ chơi khi đưa ra trước mặt.",
+        "Không thể giữ đầu ổn định khi ngồi dựa.",
+        "Không tạo ra bất kỳ âm thanh ê a nào."
+      ]
+    },
+    {
+      "month": 6,
+      "title": "Tháng thứ 6: Mốc ăn dặm & Ngồi chững",
+      "headline": "Cột mốc tròn nửa năm! Bắt đầu thế giới ẩm thực mới và ngồi vững",
+      "motorGross": [
+        "Ngồi vững khi có điểm tựa hoặc tự ngồi chống hai tay về phía trước (Tripod sit).",
+        "Biết chống hai bàn tay và đầu gối nhấp nhổm chuẩn bị bò.",
+        "Khi được bế đứng, nhún nhảy hai chân liên tục."
+      ],
+      "motorFine": [
+        "Chuyển đồ vật giữa hai tay rất mượt mà.",
+        "Bắt đầu dùng các ngón tay để nhặt mẩu thức ăn mềm (Pincer grasp sơ khai)."
+      ],
+      "sensoryCognitive": [
+        "Nhận biết tên của chính mình: quay đầu lại ngay khi mẹ gọi tên.",
+        "Hiểu khái niệm 'sự tồn tại của đồ vật' (Object Permanence): Biết đồ chơi giấu dưới khăn vẫn còn đó."
+      ],
+      "socialLanguage": [
+        "Phân biệt rõ ràng người lạ và người quen, có thể sợ người lạ (Stranger Anxiety).",
+        "Giao tiếp bằng cử chỉ: dang hai tay đòi bế."
+      ],
+      "easyRoutine": {
+        "name": "EASY 2-3-4 (Bắt đầu cắt giấc ngủ ngày thứ 3)",
+        "wakeWindow": "2 - 2.5 giờ sáng, 3 giờ chiều",
+        "napCount": "2 giấc ngày dài",
+        "nightSleep": "Ngủ đêm 11 tiếng",
+        "description": "Chuyển dần sang lịch 2 giấc ngày khi bé bỏ giấc ngắn buổi chiều muộn."
+      },
+      "feedingSleep": "ĂN DẶM CHÍNH THỨC: Bắt đầu 1 bữa ăn dặm/ngày (cháo rây, củ quả hấp mềm, bột ăn dặm). Sữa vẫn là nguồn dinh dưỡng chính (tối thiểu 700 - 800ml/ngày).",
+      "playTips": [
+        "Cho bé ngồi vào ghế ăn dặm (High Chair) để tập thói quen ăn uống khoa học.",
+        "Chơi trò giấu đồ chơi dưới cốc hoặc khăn để bé tự lật tìm.",
+        "Bắt đầu đọc truyện tranh khổ lớn có tranh vẽ sinh động."
+      ],
+      "redFlags": [
+        "Không thể ngồi dù có hỗ trợ.",
+        "Không phản ứng khi được gọi tên.",
+        "Không thể đưa đồ ăn hoặc đồ vật vào miệng."
+      ]
+    },
+    {
+      "month": 7,
+      "title": "Tháng thứ 7: Bò & Mọc răng",
+      "headline": "Bé trườn khắp nhà, chiếc răng đầu tiên nhú lên",
+      "motorGross": [
+        "Trườn bụng nhanh như tên bắn hoặc bắt đầu bò 4 chi (bò bằng đầu gối và hai tay).",
+        "Tự chuyển tư thế từ nằm sấp sang ngồi một cách độc lập."
+      ],
+      "motorFine": [
+        "Gõ hai món đồ chơi vào nhau tạo âm thanh.",
+        "Cầm nắm thức ăn dạng thanh dài (Finger food) và tự cắn gặm."
+      ],
+      "sensoryCognitive": [
+        "Thích khám phá không gian: chui gầm bàn, tìm ngóc ngách.",
+        "Tìm kiếm món đồ chơi bị rơi xuống đất."
+      ],
+      "socialLanguage": [
+        "Bắt chước âm thanh người lớn tạo ra: tặc lưỡi, thổi phù phù.",
+        "Bày tỏ cảm xúc vui, giận, phấn khích rõ ràng bằng nét mặt và âm thanh."
+      ],
+      "easyRoutine": {
+        "name": "EASY 2-3-4",
+        "wakeWindow": "2.5 - 3 giờ",
+        "napCount": "2 giấc (sáng 1.5h, chiều 1.5h)",
+        "nightSleep": "Ngủ đêm 11 tiếng",
+        "description": "Lịch sinh hoạt cực kỳ chuẩn mực, bé cần được dặm thêm năng lượng từ bữa ăn dặm bổ sung."
+      },
+      "feedingSleep": "Ăn dặm 1 - 2 bữa/ngày. Sữa 700ml/ngày. Chú ý bổ sung sắt từ thịt bò, lòng đỏ trứng, rau lá xanh.",
+      "playTips": [
+        "Tạo chướng ngại vật bằng gối mỏng trên sàn để bé bò vượt qua.",
+        "Dùng bóng lăn trên sàn để bé bò đuổi theo.",
+        "Bảo đảm an toàn nhà cửa: bọc góc bàn nhọn, bịt ổ cắm điện vì bé bắt đầu di chuyển khắp nơi."
+      ],
+      "redFlags": [
+        "Cơ bắp quá cứng hoặc quá mềm yếu, chân không chịu lực khi đặt đứng.",
+        "Không chịu tự với hoặc với đồ vật bằng cả hai tay.",
+        "Không biểu lộ tình cảm gắn bó với người chăm sóc chính."
+      ]
+    },
+    {
+      "month": 8,
+      "title": "Tháng thứ 8: Đứng vịn & Bốc nhón",
+      "headline": "Bé vịn thành giường đứng lên và dùng ngón tay nhặt đồ cực khéo",
+      "motorGross": [
+        "Tự bám vào thành cũi, bàn ghế để đứng lên (Pull-to-stand).",
+        "Ngồi vững như kiềng ba chân mà không cần bất kỳ sự hỗ trợ nào."
+      ],
+      "motorFine": [
+        "Kỹ năng bốc nhón tinh xảo (Pincer Grasp): Nhặt các hạt đậu hoặc mẩu thức ăn nhỏ bằng ngón cái và ngón trỏ.",
+        "Biết vẫy tay chào (bye bye) hoặc vỗ tay hoan hô."
+      ],
+      "sensoryCognitive": [
+        "Hiểu từ 'Không' khi người lớn nói với giọng nghiêm nghị.",
+        "Nhận biết được mục đích của các đồ vật: Lược để chải đầu, cốc để uống nước."
+      ],
+      "socialLanguage": [
+        "Hội chứng lo âu xa cách (Separation Anxiety): Khóc thét khi mẹ rời khỏi phòng.",
+        "Nói các chuỗi âm thanh dài như đang kể chuyện: 'ba-ba-da-da-ma'."
+      ],
+      "easyRoutine": {
+        "name": "EASY 2-3-4",
+        "wakeWindow": "3 - 3.5 giờ",
+        "napCount": "2 giấc ngày",
+        "nightSleep": "Ngủ đêm 10.5 - 11.5 tiếng",
+        "description": "Bé có thể đứng dậy trong cũi khi đến giờ ngủ, mẹ cần kiên nhẫn hướng dẫn bé ngồi xuống ngủ."
+      },
+      "feedingSleep": "Ăn dặm 2 bữa chính/ngày. Thức ăn có độ thô tăng dần (cháo hạt vỡ, thức ăn băm nhỏ mềm). Sữa 600 - 700ml/ngày.",
+      "playTips": [
+        "Chơi trò vỗ tay theo bài hát 'Hoan hô bé giỏi'.",
+        "Cho bé nhặt các mẩu bánh xốp ăn dặm tự tan để luyện ngón tay.",
+        "Chơi trò 'Tạm biệt - Vẫy tay' mỗi khi có người đi làm."
+      ],
+      "redFlags": [
+        "Không thể ngồi vững khi đặt ngồi.",
+        "Không biết chống chân chịu lực khi được đỡ đứng.",
+        "Không bập bẹ các phụ âm như ba, ma, da."
+      ]
+    },
+    {
+      "month": 9,
+      "title": "Tháng thứ 9: Đi men & Giao tiếp có chủ đích",
+      "headline": "Bé bước những bước đi men đầu tiên men theo mép tường, sofa",
+      "motorGross": [
+        "Đi men theo bàn ghế hoặc thành tường (Cruising).",
+        "Tự hạ người từ tư thế đứng xuống ngồi một cách an toàn mà không bị ngã dập mông."
+      ],
+      "motorFine": [
+        "Dùng ngón trỏ chỉ vào đồ vật bé muốn lấy.",
+        "Biết thả đồ vật vào hộp và lấy ra ngoài."
+      ],
+      "sensoryCognitive": [
+        "Tìm kiếm đồ vật bị giấu kín hoàn toàn một cách dễ dàng.",
+        "Thích ném đồ chơi xuống đất để quan sát quỹ đạo rơi."
+      ],
+      "socialLanguage": [
+        "Hiểu các khẩu lệnh đơn giản kèm cử chỉ: 'Đưa cho mẹ nào', 'Lại đây với ba'.",
+        "Bắt chước các âm thanh đơn giản như 'ti-ti', 'măm-măm'."
+      ],
+      "easyRoutine": {
+        "name": "EASY 2-3-4 (Ổn định)",
+        "wakeWindow": "3 - 3.5 giờ",
+        "napCount": "2 giấc (sáng 1.5h, chiều 1h)",
+        "nightSleep": "Ngủ đêm 11 tiếng trọn vẹn",
+        "description": "Ban ngày bé tiêu hao cực nhiều năng lượng do bò và đi men liên tục."
+      },
+      "feedingSleep": "Ăn dặm 2 - 3 bữa/ngày. Sữa khoảng 600ml. Khuyến khích bé tự bốc ăn và tập cầm thìa.",
+      "playTips": [
+        "Cho bé chơi thả khối hình tròn/vuông vào hộp.",
+        "Đọc sách tranh tương tác lật mở (Lift-the-flap books).",
+        "Tạo đường ray an toàn từ ghế sofa đến bàn trà để bé tập đi men."
+      ],
+      "redFlags": [
+        "Không bò hoặc không có bất kỳ hình thức di chuyển nào (lết mông, trườn).",
+        "Không biết dùng ngón tay chỉ trỏ.",
+        "Không nhận biết tên mình khi được gọi."
+      ]
+    },
+    {
+      "month": 10,
+      "title": "Tháng thứ 10: Đứng chững & Hiểu ngôn ngữ",
+      "headline": "Bé có thể buông hai tay đứng chững vài giây và hiểu rất nhiều từ",
+      "motorGross": [
+        "Đứng buông tay trong 3 - 5 giây mà không cần bám vịn.",
+        "Leo trèo lên bậc cầu thang thấp hoặc ghế thấp dưới sự giám sát."
+      ],
+      "motorFine": [
+        "Cầm cốc có quai bằng hai tay để uống nước.",
+        "Xếp chồng 2 khối gỗ lên nhau."
+      ],
+      "sensoryCognitive": [
+        "Nhận biết các bộ phận cơ thể đơn giản: 'Mũi bé đâu?', 'Mắt mẹ đâu?'.",
+        "Hiểu ý nghĩa của hình ảnh trong sách và chỉ đúng hình con chó, con mèo."
+      ],
+      "socialLanguage": [
+        "Nói được từ đơn đầu tiên có nghĩa rõ ràng: 'Ba', 'Mẹ' hoặc 'Măm'.",
+        "Biết gật đầu đồng ý hoặc lắc đầu từ chối."
+      ],
+      "easyRoutine": {
+        "name": "EASY 2-3-4",
+        "wakeWindow": "3.5 - 4 giờ",
+        "napCount": "2 giấc ngày",
+        "nightSleep": "Ngủ đêm 11 tiếng",
+        "description": "Giấc ngủ trưa có thể rút ngắn còn 1 tiếng nếu bé tràn đầy năng lượng."
+      },
+      "feedingSleep": "Ăn 3 bữa chính + 1-2 bữa phụ (trái cây, sữa chua). Sữa 500 - 600ml/ngày. Thức ăn hạt cơm nát, rau củ thái hạt lựu mềm.",
+      "playTips": [
+        "Dạy bé chỉ các bộ phận cơ thể: mắt, mũi, miệng, tai.",
+        "Cho bé xe tập đi gỗ có bánh răng khóa tốc độ (không dùng xe tròn tập đi).",
+        "Khuyến khích bé tập tự xúc thìa dù có rơi vãi."
+      ],
+      "redFlags": [
+        "Không đứng được dù có người đỡ.",
+        "Không biết vẫy tay chào hoặc không bắt chước các cử chỉ đơn giản.",
+        "Không có hứng thú tương tác với người thân."
+      ]
+    },
+    {
+      "month": 11,
+      "title": "Tháng thứ 11: Những bước đi chập chững",
+      "headline": "Bé tự tin đứng vững và chập chững những bước đi đầu tiên",
+      "motorGross": [
+        "Bước được 1 - 2 bước độc lập về phía vòng tay bố mẹ.",
+        "Ngồi xổm nhặt đồ chơi rồi đứng thẳng dậy mà không cần bám víu."
+      ],
+      "motorFine": [
+        "Lật từng trang sách bìa cứng (Board books).",
+        "Tháo nắp hộp hoặc cắm que vào lỗ."
+      ],
+      "sensoryCognitive": [
+        "Bắt chước hành động người lớn: cầm điện thoại áp vào tai, lấy khăn lau bàn.",
+        "Biết thử nghiệm: Thử xoay chìa khóa hoặc bấm công tắc đồ chơi."
+      ],
+      "socialLanguage": [
+        "Nói được 2 - 3 từ đơn rõ ràng.",
+        "Biết thể hiện tình cảm: ôm cổ mẹ, thơm má bố khi được yêu cầu."
+      ],
+      "easyRoutine": {
+        "name": "EASY 3-4 (Chuẩn bị bỏ bớt giấc sáng)",
+        "wakeWindow": "3.5 - 4 giờ",
+        "napCount": "2 giấc (giấc sáng có xu hướng ngắn lại còn 45p)",
+        "nightSleep": "Ngủ đêm 11 tiếng",
+        "description": "Nếu bé khó ngủ giấc sáng, mẹ có thể lùi giờ ngủ trưa xuống và gom thành 1 giấc dài."
+      },
+      "feedingSleep": "3 bữa ăn chính cùng giờ với gia đình. Sữa khoảng 500ml. Ăn được hầu hết các loại thực phẩm mềm.",
+      "playTips": [
+        "Chơi trò gọi điện thoại giả vờ 'A lô!'.",
+        "Xếp tháp vòng tròn theo thứ tự từ lớn đến bé.",
+        "Dắt tay bé đi dạo trong công viên hoặc sân cỏ an toàn."
+      ],
+      "redFlags": [
+        "Không thể bò hoặc không thể đứng vịn.",
+        "Không học được cách dùng cử chỉ như lắc đầu, gật đầu, vẫy tay.",
+        "Mất đi các kỹ năng đã từng làm được trước đây."
+      ]
+    },
+    {
+      "month": 12,
+      "title": "Tròn 1 tuổi: Bước vào thế giới Toddler",
+      "headline": "Mừng sinh nhật 1 tuổi! Bé tự đi vững vàng và trở thành một em bé độc lập",
+      "motorGross": [
+        "Đi bộ độc lập vững vàng, có thể vừa đi vừa ôm gấu bông.",
+        "Biết cúi xuống nhặt đồ mà không bị té ngã."
+      ],
+      "motorFine": [
+        "Cầm bút sáp màu nguệch ngoạc trên giấy.",
+        "Cầm thìa đưa thức ăn vào miệng thành thục hơn."
+      ],
+      "sensoryCognitive": [
+        "Biết phân loại đồ vật theo màu sắc hoặc kích cỡ cơ bản.",
+        "Thực hiện được chỉ dẫn gồm 2 bước: 'Nhặt quả bóng và đưa cho mẹ'."
+      ],
+      "socialLanguage": [
+        "Nói được 3 - 5 từ có nghĩa: 'Bố', 'Mẹ', 'Nước', 'Bế', 'Mèo'.",
+        "Tỏ thái độ quả quyết: biết nói 'Không' kèm lắc đầu dứt khoát."
+      ],
+      "easyRoutine": {
+        "name": "Lịch 1 giấc ngủ trưa (Nap Transition)",
+        "wakeWindow": "4 - 5 giờ",
+        "napCount": "1 giấc trưa dài (1.5 - 2.5 tiếng)",
+        "nightSleep": "Ngủ đêm 11 - 12 tiếng liên tục",
+        "description": "Phần lớn trẻ tròn 1 tuổi chuyển dần sang chế độ 1 giấc ngủ trưa duy nhất sau bữa trưa."
+      },
+      "feedingSleep": "CHUYỂN GIAO: Bé có thể bắt đầu dùng sữa tươi tiệt trùng nguyên kem (sau 1 tuổi). Ăn 3 bữa cơm nát/cháo đặc cùng gia đình + 2 bữa phụ. Sữa 400 - 500ml/ngày.",
+      "playTips": [
+        "Tặng bé xe đẩy tập đi hoặc đồ chơi kéo đẩy phát ra tiếng kêu.",
+        "Tập cho bé tự cởi tất (vớ), cởi mũ để rèn tính tự lập.",
+        "Cho bé vẽ màu nước an toàn bằng ngón tay (Finger painting)."
+      ],
+      "redFlags": [
+        "Chưa biết đứng vịn hoặc không thể đứng chịu lực trên hai chân.",
+        "Không nói được bất kỳ từ đơn có nghĩa nào.",
+        "Không biết chỉ tay vào đồ vật hoặc không giao tiếp bằng ánh mắt."
+      ]
+    },
+    {
+      "month": 18,
+      "title": "18 tháng tuổi: Khám phá & Bùng nổ ngôn ngữ",
+      "headline": "Bé chạy lon ton, nói câu ghép 2 từ và thể hiện cá tính mạnh mẽ",
+      "motorGross": [
+        "Chạy vững vàng, leo cầu thang từng bước có vịn tay vịn.",
+        "Biết đá bóng về phía trước mà không bị ngã."
+      ],
+      "motorFine": [
+        "Xếp chồng được 4 - 6 khối hình hộp.",
+        "Tự cởi áo khoác hoặc giày dép đơn giản."
+      ],
+      "sensoryCognitive": [
+        "Biết giả vờ chơi: Cho búp bê ăn, ru thú bông ngủ.",
+        "Nhận biết được bản thân trong gương là chính mình chứ không phải bạn nhỏ khác."
+      ],
+      "socialLanguage": [
+        "Vốn từ đạt 20 - 50 từ, bắt đầu ghép 2 từ: 'Mẹ bế', 'Đi chơi', 'Uống sữa'.",
+        "Thời kỳ 'Khủng hoảng tuổi lên 2 sơ khai' (Terrible Twos): Thường xuyên ăn vạ hoặc nói 'Không'."
+      ],
+      "easyRoutine": {
+        "name": "Lịch 1 giấc trưa",
+        "wakeWindow": "5 - 6 giờ",
+        "napCount": "1 giấc trưa (12h30 - 14h30)",
+        "nightSleep": "Ngủ đêm 11 tiếng (20h00 - 07h00)",
+        "description": "Lịch sinh hoạt giống hệt trẻ mầm non, tạo tiền đề tốt để bé chuẩn bị đi nhà trẻ."
+      },
+      "feedingSleep": "Ăn cơm mềm cùng cả nhà. Tự xúc ăn thành thạo. Sữa tươi hoặc sữa công thức 400ml/ngày.",
+      "playTips": [
+        "Chơi trò đóng vai giả vờ (bác sĩ, nấu ăn, bán hàng).",
+        "Đọc sách tương tác, chỉ vào tranh và hỏi 'Con gì đây con?'.",
+        "Cho bé ra ngoài công viên chạy nhảy, leo trèo xả năng lượng hàng ngày."
+      ],
+      "redFlags": [
+        "Chưa biết đi độc lập.",
+        "Nói dưới 6 từ đơn, không biết bắt chước từ mới.",
+        "Không chỉ tay để chia sẻ sự chú ý với bố mẹ (ví dụ: thấy máy bay trên trời không chỉ cho mẹ xem)."
+      ]
+    },
+    {
+      "month": 24,
+      "title": "24 tháng tuổi (Tròn 2 tuổi): Em bé tí hon trở thành bạn nhỏ",
+      "headline": "Bé nói câu hoàn chỉnh, nhảy hai chân và tự lập trong sinh hoạt",
+      "motorGross": [
+        "Biết nhảy bật hai chân rời khỏi mặt đất.",
+        "Đi kiễng gót chân, đi lùi và bước lên xuống cầu thang vững chắc."
+      ],
+      "motorFine": [
+        "Vẽ đường thẳng dọc, vòng tròn trên giấy.",
+        "Tự rửa tay và lau khô tay, biết tự cầm cốc uống nước không đổ."
+      ],
+      "sensoryCognitive": [
+        "Phân loại hình khối và màu sắc chính xác (đỏ, xanh, vàng).",
+        "Hoàn thành các bức tranh ghép hình 3 - 4 mảnh đơn giản."
+      ],
+      "socialLanguage": [
+        "Vốn từ 100 - 200 từ, nói câu 3 - 4 từ hoàn chỉnh: 'Con muốn ăn chuối', 'Ba đi làm rồi'.",
+        "Bắt đầu chơi cùng bạn bè (chơi song song - Parallel Play)."
+      ],
+      "easyRoutine": {
+        "name": "Lịch sinh hoạt trẻ mầm non",
+        "wakeWindow": "5 - 6 giờ",
+        "napCount": "1 giấc trưa 1.5 - 2 giờ",
+        "nightSleep": "Ngủ đêm 10.5 - 11.5 tiếng",
+        "description": "Bắt đầu tập bỏ bỉm ban ngày (Potty Training) nếu bé đã có dấu hiệu sẵn sàng."
+      },
+      "feedingSleep": "Ăn cơm hạt như người lớn, ăn đa dạng thực phẩm. Uống sữa 300 - 400ml/ngày.",
+      "playTips": [
+        "Chơi xếp hình Lego hạt lớn (Duplo), nặn đất nặn an toàn.",
+        "Dạy bé tự dọn dẹp đồ chơi vào giỏ sau khi chơi xong.",
+        "Kể chuyện cổ tích trước khi đi ngủ và cùng thảo luận nội dung."
+      ],
+      "redFlags": [
+        "Không nói được câu 2 từ có nghĩa.",
+        "Không biết bắt chước hành động hoặc từ ngữ của người lớn.",
+        "Không thể chạy nhảy hoặc đi không vững, hay té ngã bất thường."
+      ]
+    }
+  ],
+  "whoTables": {
+    "weightBoys": {
+      "0": {
+        "m3": 2.5,
+        "m15": 2.9,
+        "m50": 3.3,
+        "m85": 3.9,
+        "m97": 4.4
+      },
+      "1": {
+        "m3": 3.4,
+        "m15": 3.9,
+        "m50": 4.5,
+        "m85": 5.1,
+        "m97": 5.8
+      },
+      "2": {
+        "m3": 4.3,
+        "m15": 4.9,
+        "m50": 5.6,
+        "m85": 6.3,
+        "m97": 7.1
+      },
+      "3": {
+        "m3": 5,
+        "m15": 5.7,
+        "m50": 6.4,
+        "m85": 7.2,
+        "m97": 8
+      },
+      "4": {
+        "m3": 5.6,
+        "m15": 6.3,
+        "m50": 7,
+        "m85": 7.8,
+        "m97": 8.7
+      },
+      "5": {
+        "m3": 6,
+        "m15": 6.8,
+        "m50": 7.5,
+        "m85": 8.4,
+        "m97": 9.3
+      },
+      "6": {
+        "m3": 6.4,
+        "m15": 7.1,
+        "m50": 7.9,
+        "m85": 8.8,
+        "m97": 9.8
+      },
+      "7": {
+        "m3": 6.7,
+        "m15": 7.4,
+        "m50": 8.3,
+        "m85": 9.2,
+        "m97": 10.3
+      },
+      "8": {
+        "m3": 6.9,
+        "m15": 7.7,
+        "m50": 8.6,
+        "m85": 9.6,
+        "m97": 10.7
+      },
+      "9": {
+        "m3": 7.1,
+        "m15": 8,
+        "m50": 8.9,
+        "m85": 9.9,
+        "m97": 11
+      },
+      "10": {
+        "m3": 7.4,
+        "m15": 8.2,
+        "m50": 9.2,
+        "m85": 10.2,
+        "m97": 11.4
+      },
+      "11": {
+        "m3": 7.6,
+        "m15": 8.4,
+        "m50": 9.4,
+        "m85": 10.5,
+        "m97": 11.7
+      },
+      "12": {
+        "m3": 7.8,
+        "m15": 8.6,
+        "m50": 9.6,
+        "m85": 10.8,
+        "m97": 12
+      },
+      "13": {
+        "m3": 8,
+        "m15": 8.8,
+        "m50": 9.9,
+        "m85": 11,
+        "m97": 12.3
+      },
+      "14": {
+        "m3": 8.2,
+        "m15": 9,
+        "m50": 10.1,
+        "m85": 11.3,
+        "m97": 12.6
+      },
+      "15": {
+        "m3": 8.4,
+        "m15": 9.2,
+        "m50": 10.3,
+        "m85": 11.5,
+        "m97": 12.8
+      },
+      "16": {
+        "m3": 8.5,
+        "m15": 9.4,
+        "m50": 10.5,
+        "m85": 11.7,
+        "m97": 13.1
+      },
+      "17": {
+        "m3": 8.7,
+        "m15": 9.6,
+        "m50": 10.7,
+        "m85": 12,
+        "m97": 13.4
+      },
+      "18": {
+        "m3": 8.9,
+        "m15": 9.8,
+        "m50": 10.9,
+        "m85": 12.2,
+        "m97": 13.6
+      },
+      "19": {
+        "m3": 9,
+        "m15": 10,
+        "m50": 11.1,
+        "m85": 12.5,
+        "m97": 13.9
+      },
+      "20": {
+        "m3": 9.2,
+        "m15": 10.1,
+        "m50": 11.3,
+        "m85": 12.7,
+        "m97": 14.2
+      },
+      "21": {
+        "m3": 9.4,
+        "m15": 10.3,
+        "m50": 11.5,
+        "m85": 12.9,
+        "m97": 14.4
+      },
+      "22": {
+        "m3": 9.5,
+        "m15": 10.5,
+        "m50": 11.8,
+        "m85": 13.2,
+        "m97": 14.7
+      },
+      "23": {
+        "m3": 9.7,
+        "m15": 10.7,
+        "m50": 12,
+        "m85": 13.4,
+        "m97": 15
+      },
+      "24": {
+        "m3": 9.8,
+        "m15": 10.8,
+        "m50": 12.2,
+        "m85": 13.6,
+        "m97": 15.2
+      }
+    },
+    "weightGirls": {
+      "0": {
+        "m3": 2.4,
+        "m15": 2.8,
+        "m50": 3.2,
+        "m85": 3.7,
+        "m97": 4.2
+      },
+      "1": {
+        "m3": 3.2,
+        "m15": 3.6,
+        "m50": 4.2,
+        "m85": 4.8,
+        "m97": 5.5
+      },
+      "2": {
+        "m3": 3.9,
+        "m15": 4.4,
+        "m50": 5.1,
+        "m85": 5.8,
+        "m97": 6.6
+      },
+      "3": {
+        "m3": 4.5,
+        "m15": 5,
+        "m50": 5.8,
+        "m85": 6.6,
+        "m97": 7.5
+      },
+      "4": {
+        "m3": 5,
+        "m15": 5.6,
+        "m50": 6.4,
+        "m85": 7.3,
+        "m97": 8.2
+      },
+      "5": {
+        "m3": 5.4,
+        "m15": 6.1,
+        "m50": 6.9,
+        "m85": 7.8,
+        "m97": 8.8
+      },
+      "6": {
+        "m3": 5.7,
+        "m15": 6.5,
+        "m50": 7.3,
+        "m85": 8.2,
+        "m97": 9.3
+      },
+      "7": {
+        "m3": 6,
+        "m15": 6.8,
+        "m50": 7.6,
+        "m85": 8.6,
+        "m97": 9.8
+      },
+      "8": {
+        "m3": 6.3,
+        "m15": 7,
+        "m50": 7.9,
+        "m85": 9,
+        "m97": 10.2
+      },
+      "9": {
+        "m3": 6.5,
+        "m15": 7.3,
+        "m50": 8.2,
+        "m85": 9.3,
+        "m97": 10.5
+      },
+      "10": {
+        "m3": 6.7,
+        "m15": 7.5,
+        "m50": 8.5,
+        "m85": 9.6,
+        "m97": 10.9
+      },
+      "11": {
+        "m3": 6.9,
+        "m15": 7.7,
+        "m50": 8.7,
+        "m85": 9.9,
+        "m97": 11.2
+      },
+      "12": {
+        "m3": 7,
+        "m15": 7.9,
+        "m50": 8.9,
+        "m85": 10.1,
+        "m97": 11.5
+      },
+      "13": {
+        "m3": 7.2,
+        "m15": 8.1,
+        "m50": 9.2,
+        "m85": 10.4,
+        "m97": 11.8
+      },
+      "14": {
+        "m3": 7.4,
+        "m15": 8.3,
+        "m50": 9.4,
+        "m85": 10.6,
+        "m97": 12
+      },
+      "15": {
+        "m3": 7.6,
+        "m15": 8.5,
+        "m50": 9.6,
+        "m85": 10.9,
+        "m97": 12.3
+      },
+      "16": {
+        "m3": 7.7,
+        "m15": 8.7,
+        "m50": 9.8,
+        "m85": 11.1,
+        "m97": 12.6
+      },
+      "17": {
+        "m3": 7.9,
+        "m15": 8.9,
+        "m50": 10,
+        "m85": 11.4,
+        "m97": 12.9
+      },
+      "18": {
+        "m3": 8.1,
+        "m15": 9.1,
+        "m50": 10.2,
+        "m85": 11.6,
+        "m97": 13.1
+      },
+      "19": {
+        "m3": 8.2,
+        "m15": 9.2,
+        "m50": 10.4,
+        "m85": 11.8,
+        "m97": 13.4
+      },
+      "20": {
+        "m3": 8.4,
+        "m15": 9.4,
+        "m50": 10.6,
+        "m85": 12.1,
+        "m97": 13.7
+      },
+      "21": {
+        "m3": 8.6,
+        "m15": 9.6,
+        "m50": 10.9,
+        "m85": 12.3,
+        "m97": 13.9
+      },
+      "22": {
+        "m3": 8.7,
+        "m15": 9.8,
+        "m50": 11.1,
+        "m85": 12.5,
+        "m97": 14.2
+      },
+      "23": {
+        "m3": 8.9,
+        "m15": 10,
+        "m50": 11.3,
+        "m85": 12.8,
+        "m97": 14.5
+      },
+      "24": {
+        "m3": 9,
+        "m15": 10.2,
+        "m50": 11.5,
+        "m85": 13,
+        "m97": 14.7
+      }
+    },
+    "heightBoys": {
+      "0": {
+        "m3": 46.1,
+        "m15": 48,
+        "m50": 49.9,
+        "m85": 51.8,
+        "m97": 53.7
+      },
+      "1": {
+        "m3": 50.8,
+        "m15": 52.8,
+        "m50": 54.7,
+        "m85": 56.7,
+        "m97": 58.6
+      },
+      "2": {
+        "m3": 54.4,
+        "m15": 56.4,
+        "m50": 58.4,
+        "m85": 60.4,
+        "m97": 62.4
+      },
+      "3": {
+        "m3": 57.3,
+        "m15": 59.4,
+        "m50": 61.4,
+        "m85": 63.5,
+        "m97": 65.5
+      },
+      "4": {
+        "m3": 59.7,
+        "m15": 61.8,
+        "m50": 63.9,
+        "m85": 66,
+        "m97": 68
+      },
+      "5": {
+        "m3": 61.7,
+        "m15": 63.8,
+        "m50": 65.9,
+        "m85": 68,
+        "m97": 70.1
+      },
+      "6": {
+        "m3": 63.3,
+        "m15": 65.5,
+        "m50": 67.6,
+        "m85": 69.8,
+        "m97": 71.9
+      },
+      "7": {
+        "m3": 64.8,
+        "m15": 67,
+        "m50": 69.2,
+        "m85": 71.3,
+        "m97": 73.5
+      },
+      "8": {
+        "m3": 66.2,
+        "m15": 68.4,
+        "m50": 70.6,
+        "m85": 72.8,
+        "m97": 75
+      },
+      "9": {
+        "m3": 67.5,
+        "m15": 69.7,
+        "m50": 72,
+        "m85": 74.2,
+        "m97": 76.5
+      },
+      "10": {
+        "m3": 68.7,
+        "m15": 71,
+        "m50": 73.3,
+        "m85": 75.6,
+        "m97": 77.9
+      },
+      "11": {
+        "m3": 69.9,
+        "m15": 72.2,
+        "m50": 74.5,
+        "m85": 76.9,
+        "m97": 79.2
+      },
+      "12": {
+        "m3": 71,
+        "m15": 73.4,
+        "m50": 75.7,
+        "m85": 78.1,
+        "m97": 80.5
+      },
+      "13": {
+        "m3": 72.1,
+        "m15": 74.5,
+        "m50": 76.9,
+        "m85": 79.3,
+        "m97": 81.8
+      },
+      "14": {
+        "m3": 73.1,
+        "m15": 75.6,
+        "m50": 78,
+        "m85": 80.5,
+        "m97": 83
+      },
+      "15": {
+        "m3": 74.1,
+        "m15": 76.6,
+        "m50": 79.1,
+        "m85": 81.7,
+        "m97": 84.2
+      },
+      "16": {
+        "m3": 75,
+        "m15": 77.6,
+        "m50": 80.2,
+        "m85": 82.8,
+        "m97": 85.4
+      },
+      "17": {
+        "m3": 76,
+        "m15": 78.6,
+        "m50": 81.2,
+        "m85": 83.9,
+        "m97": 86.5
+      },
+      "18": {
+        "m3": 76.9,
+        "m15": 79.6,
+        "m50": 82.3,
+        "m85": 85,
+        "m97": 87.7
+      },
+      "19": {
+        "m3": 77.7,
+        "m15": 80.5,
+        "m50": 83.2,
+        "m85": 86,
+        "m97": 88.8
+      },
+      "20": {
+        "m3": 78.6,
+        "m15": 81.4,
+        "m50": 84.2,
+        "m85": 87,
+        "m97": 89.8
+      },
+      "21": {
+        "m3": 79.4,
+        "m15": 82.3,
+        "m50": 85.1,
+        "m85": 88,
+        "m97": 90.9
+      },
+      "22": {
+        "m3": 80.2,
+        "m15": 83.1,
+        "m50": 86,
+        "m85": 89,
+        "m97": 91.9
+      },
+      "23": {
+        "m3": 81,
+        "m15": 83.9,
+        "m50": 86.9,
+        "m85": 89.9,
+        "m97": 92.9
+      },
+      "24": {
+        "m3": 81.7,
+        "m15": 84.8,
+        "m50": 87.8,
+        "m85": 90.9,
+        "m97": 93.9
+      }
+    },
+    "heightGirls": {
+      "0": {
+        "m3": 45.4,
+        "m15": 47.3,
+        "m50": 49.1,
+        "m85": 51,
+        "m97": 52.9
+      },
+      "1": {
+        "m3": 49.8,
+        "m15": 51.7,
+        "m50": 53.7,
+        "m85": 55.6,
+        "m97": 57.6
+      },
+      "2": {
+        "m3": 53,
+        "m15": 55,
+        "m50": 57.1,
+        "m85": 59.1,
+        "m97": 61.1
+      },
+      "3": {
+        "m3": 55.6,
+        "m15": 57.7,
+        "m50": 59.8,
+        "m85": 61.9,
+        "m97": 64
+      },
+      "4": {
+        "m3": 57.8,
+        "m15": 59.9,
+        "m50": 62.1,
+        "m85": 64.3,
+        "m97": 66.4
+      },
+      "5": {
+        "m3": 59.6,
+        "m15": 61.8,
+        "m50": 64,
+        "m85": 66.2,
+        "m97": 68.5
+      },
+      "6": {
+        "m3": 61.2,
+        "m15": 63.5,
+        "m50": 65.7,
+        "m85": 68,
+        "m97": 70.3
+      },
+      "7": {
+        "m3": 62.7,
+        "m15": 65,
+        "m50": 67.3,
+        "m85": 69.6,
+        "m97": 71.9
+      },
+      "8": {
+        "m3": 64,
+        "m15": 66.4,
+        "m50": 68.7,
+        "m85": 71.1,
+        "m97": 73.5
+      },
+      "9": {
+        "m3": 65.3,
+        "m15": 67.7,
+        "m50": 70.1,
+        "m85": 72.6,
+        "m97": 75
+      },
+      "10": {
+        "m3": 66.5,
+        "m15": 69,
+        "m50": 71.5,
+        "m85": 74,
+        "m97": 76.4
+      },
+      "11": {
+        "m3": 67.7,
+        "m15": 70.2,
+        "m50": 72.8,
+        "m85": 75.3,
+        "m97": 77.8
+      },
+      "12": {
+        "m3": 68.9,
+        "m15": 71.4,
+        "m50": 74,
+        "m85": 76.6,
+        "m97": 79.2
+      },
+      "13": {
+        "m3": 70,
+        "m15": 72.6,
+        "m50": 75.2,
+        "m85": 77.8,
+        "m97": 80.5
+      },
+      "14": {
+        "m3": 71,
+        "m15": 73.7,
+        "m50": 76.4,
+        "m85": 79.1,
+        "m97": 81.7
+      },
+      "15": {
+        "m3": 72,
+        "m15": 74.8,
+        "m50": 77.5,
+        "m85": 80.2,
+        "m97": 83
+      },
+      "16": {
+        "m3": 73,
+        "m15": 75.8,
+        "m50": 78.6,
+        "m85": 81.4,
+        "m97": 84.2
+      },
+      "17": {
+        "m3": 74,
+        "m15": 76.8,
+        "m50": 79.7,
+        "m85": 82.5,
+        "m97": 85.4
+      },
+      "18": {
+        "m3": 74.9,
+        "m15": 77.8,
+        "m50": 80.7,
+        "m85": 83.6,
+        "m97": 86.5
+      },
+      "19": {
+        "m3": 75.8,
+        "m15": 78.8,
+        "m50": 81.7,
+        "m85": 84.7,
+        "m97": 87.6
+      },
+      "20": {
+        "m3": 76.7,
+        "m15": 79.7,
+        "m50": 82.7,
+        "m85": 85.7,
+        "m97": 88.7
+      },
+      "21": {
+        "m3": 77.5,
+        "m15": 80.6,
+        "m50": 83.7,
+        "m85": 86.7,
+        "m97": 89.8
+      },
+      "22": {
+        "m3": 78.4,
+        "m15": 81.5,
+        "m50": 84.6,
+        "m85": 87.7,
+        "m97": 90.8
+      },
+      "23": {
+        "m3": 79.2,
+        "m15": 82.3,
+        "m50": 85.5,
+        "m85": 88.7,
+        "m97": 91.9
+      },
+      "24": {
+        "m3": 80,
+        "m15": 83.2,
+        "m50": 86.4,
+        "m85": 89.6,
+        "m97": 92.9
+      }
+    }
+  },
+  "vaccines": [
+    {
+      "id": "bcg",
+      "name": "Lao (BCG)",
+      "ageGroup": "Sơ sinh",
+      "disease": "Bệnh lao",
+      "description": "Tiêm càng sớm càng tốt trong vòng 30 ngày sau sinh."
+    },
+    {
+      "id": "hepb_0",
+      "name": "Viêm gan B (Sơ sinh)",
+      "ageGroup": "Sơ sinh",
+      "disease": "Viêm gan B",
+      "description": "Tiêm trong vòng 24 giờ đầu sau sinh."
+    },
+    {
+      "id": "6in1_1",
+      "name": "6 trong 1 (Mũi 1)",
+      "ageGroup": "2 tháng",
+      "disease": "Bạch hầu, Ho gà, Uốn ván, Bại liệt, Hib, Viêm gan B",
+      "description": "Phòng ngừa 6 bệnh truyền nhiễm nguy hiểm hàng đầu."
+    },
+    {
+      "id": "pneumo_1",
+      "name": "Phế cầu (Mũi 1 - PCV13)",
+      "ageGroup": "2 tháng",
+      "disease": "Viêm phổi, Viêm màng não do phế cầu khuẩn",
+      "description": "Giúp bé tránh các bệnh viêm tai giữa, nhiễm trùng huyết và viêm phổi nặng."
+    },
+    {
+      "id": "rota_1",
+      "name": "Uống Rota (Mũi 1)",
+      "ageGroup": "2 tháng",
+      "disease": "Tiêu chảy cấp do Rotavirus",
+      "description": "Nhỏ miệng liều đầu tiên."
+    },
+    {
+      "id": "6in1_2",
+      "name": "6 trong 1 (Mũi 2)",
+      "ageGroup": "3 tháng",
+      "disease": "Bạch hầu, Ho gà, Uốn ván, Bại liệt, Hib, Viêm gan B",
+      "description": "Tiêm cách mũi 1 tối thiểu 1 tháng."
+    },
+    {
+      "id": "pneumo_2",
+      "name": "Phế cầu (Mũi 2 - PCV13)",
+      "ageGroup": "3 tháng",
+      "disease": "Viêm phổi, Viêm màng não, Viêm tai giữa do phế cầu",
+      "description": "Mũi tiêm tiếp theo phòng phế cầu khuẩn."
+    },
+    {
+      "id": "rota_2",
+      "name": "Uống Rota (Mũi 2)",
+      "ageGroup": "3 tháng",
+      "disease": "Tiêu chảy cấp do Rotavirus",
+      "description": "Hoàn thành liều uống thứ 2 bảo vệ bé."
+    },
+    {
+      "id": "6in1_3",
+      "name": "6 trong 1 (Mũi 3)",
+      "ageGroup": "4 tháng",
+      "disease": "Bạch hầu, Ho gà, Uốn ván, Bại liệt, Hib, Viêm gan B",
+      "description": "Hoàn thành phác đồ cơ bản 3 mũi tiêm 6in1."
+    },
+    {
+      "id": "pneumo_3",
+      "name": "Phế cầu (Mũi 3 - PCV13)",
+      "ageGroup": "4 tháng",
+      "disease": "Viêm phổi, Viêm màng não, Viêm tai giữa do phế cầu",
+      "description": "Mũi tiêm phế cầu thứ 3 cho trẻ."
+    },
+    {
+      "id": "rota_3",
+      "name": "Uống Rota (Mũi 3 - nếu có)",
+      "ageGroup": "4 tháng",
+      "disease": "Tiêu chảy cấp do Rotavirus",
+      "description": "Nhỏ liều cuối đối với loại vắc xin Rota phác đồ 3 liều."
+    },
+    {
+      "id": "flu_1",
+      "name": "Cúm mùa (Mũi 1)",
+      "ageGroup": "6 tháng",
+      "disease": "Cúm mùa",
+      "description": "Dành cho trẻ từ 6 tháng tuổi trở lên. Cần tiêm 2 mũi trước 12 tháng."
+    },
+    {
+      "id": "mening_1",
+      "name": "Não mô cầu BC (Mũi 1)",
+      "ageGroup": "6 tháng",
+      "disease": "Viêm màng não do não mô cầu khuẩn BC",
+      "description": "Bảo vệ trẻ trước chủng khuẩn não mô cầu nhóm B và C."
+    },
+    {
+      "id": "flu_2",
+      "name": "Cúm mùa (Mũi 2)",
+      "ageGroup": "7 tháng",
+      "disease": "Cúm mùa",
+      "description": "Tiêm sau mũi đầu 1 tháng để tạo miễn dịch tốt."
+    },
+    {
+      "id": "mening_2",
+      "name": "Não mô cầu BC (Mũi 2)",
+      "ageGroup": "7 tháng",
+      "disease": "Viêm màng não do não mô cầu khuẩn BC",
+      "description": "Tiêm nhắc lại cách mũi 1 tối thiểu 1 tháng."
+    },
+    {
+      "id": "measles_1",
+      "name": "Sởi đơn (Mũi 1)",
+      "ageGroup": "9 tháng",
+      "disease": "Bệnh sởi",
+      "description": "Mũi sởi đơn đầu tiên theo lịch Tiêm chủng mở rộng."
+    },
+    {
+      "id": "mening_acyw_1",
+      "name": "Não mô cầu ACYW (Mũi 1)",
+      "ageGroup": "9 tháng",
+      "disease": "Viêm màng não do não mô cầu khuẩn A, C, Y, W-135",
+      "description": "Tiêm liều đầu phòng ngừa 4 nhóm huyết thanh của não mô cầu."
+    },
+    {
+      "id": "je_1",
+      "name": "Viêm não Nhật Bản (Mũi 1)",
+      "ageGroup": "12 tháng",
+      "disease": "Viêm não Nhật Bản",
+      "description": "Sử dụng vắc xin Imojev (sống giảm độc lực) hoặc Jevax."
+    },
+    {
+      "id": "mmr_1",
+      "name": "Sởi - Quai bị - Rubella (MMR Mũi 1)",
+      "ageGroup": "12 tháng",
+      "disease": "Sởi, Quai bị, Rubella",
+      "description": "Tạo miễn dịch tổng hợp vô cùng quan trọng."
+    },
+    {
+      "id": "varicella_1",
+      "name": "Thủy đậu (Mũi 1)",
+      "ageGroup": "12 tháng",
+      "disease": "Bệnh thủy đậu",
+      "description": "Phòng ngừa thủy đậu lây lan."
+    },
+    {
+      "id": "hepa_1",
+      "name": "Viêm gan A (Mũi 1)",
+      "ageGroup": "12 tháng",
+      "disease": "Viêm gan A",
+      "description": "Tiêm bảo vệ gan cho em bé."
+    },
+    {
+      "id": "pneumo_4",
+      "name": "Phế cầu (Mũi 4 nhắc)",
+      "ageGroup": "12 tháng",
+      "disease": "Viêm phổi, Viêm màng não, Viêm tai giữa do phế cầu",
+      "description": "Mũi nhắc lại quan trọng cách mũi 3 ít nhất 6 tháng."
+    },
+    {
+      "id": "mening_acyw_2",
+      "name": "Não mô cầu ACYW (Mũi 2 nhắc)",
+      "ageGroup": "12 tháng",
+      "disease": "Viêm màng não do não mô cầu khuẩn A, C, Y, W-135",
+      "description": "Mũi tiêm nhắc cách mũi 1 ít nhất 3 tháng (đối với trẻ bắt đầu tiêm từ 9 tháng tuổi)."
+    },
+    {
+      "id": "6in1_4",
+      "name": "6 trong 1 (Mũi 4 nhắc)",
+      "ageGroup": "18 tháng",
+      "disease": "Bạch hầu, Ho gà, Uốn ván, Bại liệt, Hib, Viêm gan B",
+      "description": "Mũi nhắc lại rất quan trọng giúp duy trì và kéo dài hiệu lực bảo vệ."
+    },
+    {
+      "id": "hepa_2",
+      "name": "Viêm gan A (Mũi 2)",
+      "ageGroup": "24 tháng",
+      "disease": "Viêm gan A",
+      "description": "Tiêm mũi nhắc lại cách mũi 1 tối thiểu 6 tháng."
+    },
+    {
+      "id": "je_2",
+      "name": "Viêm não Nhật Bản (Mũi 2)",
+      "ageGroup": "24 tháng",
+      "disease": "Viêm não Nhật Bản",
+      "description": "Tiêm nhắc lại sau mũi 1 từ 1 - 2 năm (đối với vắc xin Imojev)."
+    },
+    {
+      "id": "hpv_teen_1",
+      "name": "Ngừa HPV (Mũi 1)",
+      "ageGroup": "9 - 17 tuổi",
+      "disease": "Ung thư cổ tử cung, vòm họng, sùi mào gà do HPV",
+      "description": "Khuyến nghị cho cả nam và nữ từ 9 tuổi trở lên để bảo vệ tối ưu trước khi có quan hệ tình dục."
+    },
+    {
+      "id": "hpv_teen_2",
+      "name": "Ngừa HPV (Mũi 2)",
+      "ageGroup": "9 - 17 tuổi",
+      "disease": "Ung thư cổ tử cung, vòm họng, sùi mào gà do HPV",
+      "description": "Tiêm cách mũi 1 từ 5 đến 12 tháng (áp dụng cho trẻ dưới 15 tuổi)."
+    },
+    {
+      "id": "hpv_teen_3",
+      "name": "Ngừa HPV (Mũi 3)",
+      "ageGroup": "9 - 17 tuổi",
+      "disease": "Ung thư cổ tử cung, vòm họng, sùi mào gà do HPV",
+      "description": "Mũi thứ 3 dành cho phác đồ tiêm từ 15 tuổi trở lên (tiêm cách mũi 2 ít nhất 3 tháng)."
+    },
+    {
+      "id": "tdap_teen",
+      "name": "Bạch hầu - Ho gà - Uốn ván (Tdap nhắc)",
+      "ageGroup": "9 - 17 tuổi",
+      "disease": "Bạch hầu, Ho gà, Uốn ván",
+      "description": "Tiêm nhắc lại 1 liều ở độ tuổi 9 - 15 tuổi để duy trì hệ miễn dịch."
+    },
+    {
+      "id": "mmr_teen",
+      "name": "Sởi - Quai bị - Rubella (MMR Mũi 2)",
+      "ageGroup": "9 - 17 tuổi",
+      "disease": "Sởi, Quai bị, Rubella",
+      "description": "Mũi tiêm nhắc lại củng cố miễn dịch suốt đời (thường tiêm ở lứa tuổi học đường)."
+    },
+    {
+      "id": "varicella_teen",
+      "name": "Thủy đậu (Mũi 2)",
+      "ageGroup": "9 - 17 tuổi",
+      "disease": "Bệnh thủy đậu",
+      "description": "Tiêm nhắc lại cách mũi 1 tối thiểu 3 tháng."
+    },
+    {
+      "id": "mening_acyw_teen",
+      "name": "Não mô cầu ACYW (Mũi nhắc)",
+      "ageGroup": "9 - 17 tuổi",
+      "disease": "Viêm màng não do não mô cầu khuẩn A, C, Y, W-135",
+      "description": "Tiêm 1 liều nhắc duy trì bảo vệ ở tuổi học đường."
+    }
+  ],
+  "stories": [
+    {
+      "id": 1,
+      "title": "Sự tích dưa hấu (Lòng tự lập)",
+      "summary": "Câu chuyện về Mai An Tiêm tự lực cánh sinh ở đảo hoang.",
+      "content": "Ngày xưa, đời Hùng Vương thứ mười yến, có một người con nuôi tên là Mai An Tiêm. An Tiêm là người thông minh, tháo vát lại rất chăm chỉ nên được nhà vua vô cùng yêu mến, thường ban cho nhiều của ngon vật lạ. \n\nTuy nhiên, An Tiêm là người tự trọng, thường nói rằng: \"Của biếu là của lo, của cho là của nợ, chỉ có bàn tay mình làm ra mới bền vững\". Lũ gian thần ghen ghét đem lời này tâu lên vua, nhà vua nổi giận đày An Tiêm cùng gia đình ra một hòn đảo hoang ngoài biển khơi.\n\nỞ đảo hoang, không nản chí, An Tiêm cùng vợ con dựng lều, đào giếng nước, tìm cách trồng trọt. Một ngày nọ, An Tiêm thấy một đàn chim từ phương Tây bay đến ăn quả gì hạt đen lá xanh trên bãi cát. An Tiêm nghĩ thầm: \"Chim ăn được thì người cũng ăn được\". Ông thu thập hạt và trồng thử.\n\nNhờ chăm bón kỹ lưỡng, cây phát triển xanh tốt, ra những quả to màu xanh thẫm. Khi bổ ra, ruột quả đỏ tươi, hạt đen nháy, ăn vào thấy vị ngọt thanh mát, thơm lành. An Tiêm đặt tên cho loại quả này là dưa hấu. Ông khắc tên mình lên quả rồi thả trôi sông, trôi biển. Những chiếc thuyền buôn vớt được dưa hấu ngon liền tìm ra đảo hoang để trao đổi thực phẩm, gạo muối với gia đình ông.\n\nTin đồn về loại quả quý truyền đến tai Hùng Vương, vua nhận ra mình đã sai, liền cho thuyền ra đón gia đình Mai An Tiêm trở về đất liền, khôi phục lại danh dự và chức tước. Từ đó, dưa hấu trở thành loại quả truyền thống của người Việt, tượng trưng cho ý chí tự lập và lòng kiên cường."
+    },
+    {
+      "id": 2,
+      "title": "Rùa và Thỏ (Sự kiên trì)",
+      "summary": "Bài học quý giá về sự kiên trì đánh bại thói kiêu ngạo.",
+      "content": "Một buổi sáng đẹp trời, Thỏ đang đi dạo trong rừng thì gặp Rùa đang lững thững bò. Thỏ vốn tự phụ chạy nhanh, liền lớn tiếng chế giễu: \"Chào anh Rùa chậm chạp! Anh bò như thế kia thì đến bao giờ mới ra khỏi khu rừng này?\"\n\nRùa không giận dữ, bình tĩnh trả lời: \"Anh đừng kiêu ngạo. Nếu anh muốn, chúng ta có thể chạy thi xem ai đến gốc cây cổ thụ ở bên kia sườn đồi trước?\"\n\nThỏ cười phá lên đầy đắc ý và đồng ý ngay lập tức. Cả hai cùng xuất phát. Thỏ phóng như bay một mạch, bỏ xa Rùa. Khi thấy mình đã bỏ cách Rùa quá xa, Thỏ tự nhủ: \"Rùa có bò cả ngày cũng không đuổi kịp ta. Thời tiết đẹp thế này, ta cứ thong thả nằm dưới gốc cây ngủ một giấc cho sướng\". Thế rồi Thỏ nằm ngủ say sưa dưới bóng râm mát rượi.\n\nTrong khi đó, Rùa biết mình chạy chậm nên không ngừng bước. Rùa miệt mài, nhẫn nại bước từng bước một, không một phút nghỉ ngơi. Rùa đi qua chỗ Thỏ đang nằm ngủ ngon lành và tiếp tục tiến về đích.\n\nKhi Thỏ chợt tỉnh giấc thì mặt trời đã xế bóng. Thỏ vội vàng co chân chạy thục mạng hướng về đích. Nhưng đã quá muộn, Rùa đã đặt chân tới đích từ trước đó trong tiếng reo hò cổ vũ của các loài thú trong rừng. Thỏ vô cùng xấu hổ, từ đó không bao giờ dám kiêu ngạo, coi thường người khác nữa."
+    },
+    {
+      "id": 3,
+      "title": "Cây tre trăm đốt (Ở hiền gặp lành)",
+      "summary": "Câu chuyện dân gian quen thuộc về anh Khoai hiền lành.",
+      "content": "Ngày xửa ngày xưa, ở một ngôi làng nọ có anh Khoai hiền lành, khỏe mạnh, đi cày thuê cho lão nhà giàu. Lão nhà giàu muốn anh làm việc không công cho mình nên đã hứa hẹn: \"Con chịu khó cày bừa cho ta trong ba năm. Sau ba năm, ta sẽ gả con gái ta cho\".\n\nAnh Khoai tin lời, làm việc cật lực không quản ngại mưa nắng. Sau ba năm, gia sản của lão nhà giàu càng thêm to lớn. Tuy nhiên, lão không muốn giữ lời hứa mà định gả con gái cho một công tử nhà giàu khác trong làng.\n\nĐể đánh lừa anh Khoai đi nơi khác, lão nói: \"Bây giờ con hãy vào rừng, tìm cho được một cây tre có đủ trăm đốt mang về đây để làm đũa cưới, ta sẽ cho con cưới con gái ta ngay\".\n\nAnh Khoai thật thà vác dao vào rừng sâu tìm kiếm. Anh đi hết đồi này sang thung lũng khác, tìm mãi nhưng cao nhất cũng chỉ có cây tre bốn, năm chục đốt. Anh ngồi bên bụi tre ôm mặt khóc nức nở.\n\nBỗng nhiên, một ông lão râu tóc bạc phơ như tuyết hiện ra hỏi: \"Vì sao con khóc?\" Anh Khoai đem đầu đuôi câu chuyện kể lại. Ông cụ mỉm cười nói: \"Tre trăm đốt thì không có, nhưng con hãy chặt đủ một trăm đốt tre mang về đây, ta sẽ giúp con\".\n\nAnh Khoai làm theo. Khi đã có đủ một trăm đốt tre, ông cụ bảo anh đọc câu thần chú: \"Khắc nhập, khắc nhập\". Lạ kỳ thay, một trăm đốt tre liền dính lại thành một cây tre dài trăm đốt thẳng tắp. Nhưng tre dài quá vác không tiện, ông cụ lại dạy anh câu thần chú: \"Khắc xuất, khắc xuất\". Cây tre lập tức rời ra thành một trăm đốt tre như cũ.\n\nAnh Khoai cảm ơn cụ rồi bó tre gánh về nhà. Về đến nơi, thấy nhà phú ông đang tưng bừng tổ chức đám cưới cho con gái với người khác, anh Khoai hiểu ra mình bị lừa. Anh xếp một trăm đốt tre ra sân rồi đọc: \"Khắc nhập, khắc nhập\". Một cây tre khổng lồ xuất hiện. Phú ông chạy ra giật lấy liền bị hút dính chặt vào cây tre. Gã rể hờ và đám gia nhân xông vào cũng bị dính luôn.\n\nPhú ông khóc lóc van xin, hứa gả con gái ngay lập tức. Anh Khoai liền đọc: \"Khắc xuất, khắc xuất\". Mọi người rời ra, phú ông sợ hãi lập tức giữ lời hứa tổ chức đám cưới cho anh Khoai và con gái mình. Hai vợ chồng sống hạnh phúc trọn đời."
+    },
+    {
+      "id": 4,
+      "title": "Sự tích cây vú sữa (Tình mẫu tử thiêng liêng)",
+      "summary": "Bài học cảm động sâu sắc về tình yêu bao la mẹ dành cho con.",
+      "content": "Ngày xưa, có một cậu bé ham chơi, ngỗ nghịch. Một lần, bị mẹ mắng, cậu kiêu kỳ bỏ nhà ra đi. Cậu đi la cà khắp nơi, ăn xin qua ngày, chẳng nghĩ gì đến người mẹ đang ngày đêm tựa cửa mỏi mắt chờ mong ở nhà.\n\nThời gian trôi qua, cậu bé đói rét, lại bị những đứa trẻ lớn hơn bắt nạt, cậu chợt nhớ đến người mẹ hiền luôn chăm sóc, che chở, chiều chuộng mình mỗi khi vấp ngã. Cậu liền tìm đường trở về nhà.\n\nVề đến nhà, cảnh vật vẫn như xưa, nhưng mẹ cậu đâu rồi? Cậu gọi mẹ khản cả tiếng: \"Mẹ ơi, mẹ ở đâu?\" Cậu ôm một cây xanh có quả to tròn ở góc vườn gào khóc nức nở.\n\nLạ kỳ thay, khi những giọt nước mắt của cậu thấm vào gốc cây, cây bỗng rung rinh, trổ hoa, kết quả rất nhanh. Một quả chín vàng, to tròn căng mọng rơi trúng vào lòng tay cậu. Cậu bé bổ quả ra làm đôi, thấy ruột quả trắng ngần như dòng sữa mẹ ngọt thơm lành phun trào. Cậu bé uống sữa quả ngon ngọt mát lành như sữa mẹ.\n\nCậu nghe như có tiếng nói ấm áp vỗ về xung quanh: \"Ăn quả ngọt hãy nhớ đến bàn tay người cày cấy, người mẹ đã hy sinh\". Cậu bé chợt nhận ra người mẹ tần tảo chờ đợi cậu đã qua đời vì mỏi mòn kiệt sức, hóa thân thành cây xanh này để tiếp tục che chở nuôi nấng cậu. Cậu ôm lấy thân cây ân hận khóc ròng. Từ đó, loại quả thơm ngon ấy được mọi người gọi là quả Vú sữa, tượng trưng cho tình mẫu tử bao la vô bờ bến."
+    },
+    {
+      "id": 5,
+      "title": "Trí khôn của ta đây (Sự nhanh trí thông minh)",
+      "summary": "Câu chuyện dân gian hài hước dạy bé hiểu về sức mạnh của trí khôn con người.",
+      "content": "Một ngày nọ, một con Cọp từ trong rừng đi ra bờ ruộng thì thấy một anh nông dân đang cày ruộng cùng một con Trâu to lớn. Con Trâu chăm chỉ kéo cày nặng nhọc, thỉnh thoảng anh nông dân lại quất roi vào mông trâu xua đuổi.\n\nCọp thấy kỳ lạ, liền đợi lúc trâu được mở cày nghỉ ngơi liền đi lại gần hỏi: \"Này Trâu, anh to khỏe thế kia, sao lại chịu để cho một sinh vật bé nhỏ quất roi xua đuổi như vậy?\"\n\nTrâu thì thầm tai Cọp: \"Người tuy bé nhỏ nhưng họ có trí khôn, tôi phải chịu khuất phục trước trí khôn của họ\".\n\nCọp nghe vậy, liền tìm đến anh nông dân hỏi thẳng: \"Trí khôn của anh đâu, cho ta xem một chút được không?\"\n\nAnh nông dân nhanh trí trả lời: \"Trí khôn ta để ở nhà mất rồi. Để ta chạy về nhà lấy cho ngươi xem. Nhưng ta đi vắng, sợ ngươi ăn mất Trâu của ta, nên ngươi hãy để ta trói vào gốc cây này cho yên tâm đã\".\n\nCọp muốn tận mắt xem trí khôn quá nên đồng ý ngay. Anh nông dân dùng dây thừng trói chặt Cọp vào một gốc cây cổ thụ lớn. Xong xuôi, anh lấy một bó rơm to châm lửa đốt xung quanh Cọp, vừa quất roi vừa hét lớn: \"Trí khôn của ta đây! Trí khôn của ta đây!\"\n\nTrâu thấy cảnh tượng nực cười ấy liền thích thú cười lớn, không may vấp vào đá gãy mất hàng răng trên. Còn Cọp bị lửa đốt cháy sém da thành những vằn đen dọc thân, may mắn dây thừng cháy đứt, Cọp sợ hãi chạy thẳng vào rừng sâu. Từ đó, trâu không có răng trên và cọp thì luôn có các vằn đen dọc thân."
+    },
+    {
+      "id": 6,
+      "title": "Truyện cổ tích Tích Chu (Lòng hiếu thảo)",
+      "summary": "Bài học quý giá nhắc nhở bé luôn yêu thương, hiếu kính ông bà cha mẹ.",
+      "content": "Ngày xưa, có một cậu bé tên là Tích Chu. Bố mẹ mất sớm, Tích Chu sống cùng bà ngoại. Bà thương Tích Chu lắm, suốt ngày làm lụng vất vả để nuôi Tích Chu khôn lớn, ban đêm khi Tích Chu ngủ bà lại thức quạt mát cho cậu. \n\nThế nhưng Tích Chu lớn lên lại chỉ biết ham chơi cùng bạn bè đầu đường cuối phố, bỏ mặc bà một mình thui thủi trong căn nhà lá đơn sơ.\n\nMột ngày nọ, vì làm việc quá sức dưới trời nắng nóng, bà bị sốt cao. Nằm trên giường bệnh nóng ran, bà khát nước quá liền gọi: \"Tích Chu ơi, cho bà ngụm nước suối, bà khát khô cả cổ rồi\". Bà gọi một lần, hai lần, rồi ba lần nhưng Tích Chu vẫn mải chơi đùa với bạn không nghe thấy.\n\nĐến khi Tích Chu đói bụng chạy về nhà tìm cơm ăn thì thấy bà đã hóa thành một chú chim lớn và đang vỗ cánh bay lên trời. Tích Chu hốt hoảng khóc lóc gọi: \"Bà ơi! Bà đừng bỏ cháu đi mà!\". \n\nChim liền cất tiếng: \"Bà khát nước quá không chịu nổi phải hóa thành chim bay đi tìm nước uống đây. Bà không về với Tích Chu được nữa đâu\". Chim vỗ cánh bay xa, Tích Chu òa khóc chạy theo hướng chim bay.\n\nĐi mãi, Tích Chu gặp một cô tiên hiền từ. Cô tiên bảo: \"Nếu cháu muốn bà hóa lại thành người, cháu phải đi lấy nước suối Tiên cho bà uống. Nhưng đường đi đến suối Tiên rất xa xôi, hiểm trở đầy cọp dữ\". \n\nTích Chu không ngần ngại, lập tức trèo đèo lội suối vượt qua muôn vàn nguy hiểm để mang bình nước suối Tiên trở về cho chim uống. Nhấp từng ngụm nước suối mát lành từ tay cháu, chim rùng mình lập tức hóa lại thành người bà nhân hậu. Tích Chu ôm chầm lấy bà khóc nức nở hứa từ nay sẽ ngoan ngoãn chăm sóc bà."
+    },
+    {
+      "id": 7,
+      "title": "Câu chuyện hai anh em (Tình cảm gia đình hòa thuận)",
+      "summary": "Câu chuyện ý nghĩa sâu sắc dạy bé bài học sẻ chia và yêu thương anh chị em ruột thịt.",
+      "content": "Thuở xưa, có hai anh em sống chung một mái nhà tranh, cùng nhau cày cấy chăm chỉ và yêu thương nhau hết lòng. Khi cha mẹ qua đời, người anh cưới vợ và hai anh em quyết định chia đôi mảnh ruộng cha mẹ để lại để tự canh tác riêng.\n\nĐến mùa thu hoạch lúa chín vàng, thóc được gặt và chất thành hai đống bằng nhau ở hai góc ruộng. Đêm hôm đó, người em nằm suy nghĩ: \"Anh mình đã có vợ con, chi tiêu gia đình nhiều hơn mình rất nhiều. Chia lúa bằng nhau thế này thật không công bằng với anh\". Nghĩ vậy, người em lén ra ruộng bê mấy bó lúa từ đống của mình sang đống của anh.\n\nCùng lúc đó ở trong nhà, người anh cũng trăn trở không ngủ được: \"Em mình còn trẻ tuổi, chưa lập gia đình, cần tích lũy nhiều tiền của để lo cho tương lai. Mình là anh, phải giúp đỡ em\". Người anh liền âm thầm đi ra ruộng, bê vài bó lúa từ đống của mình đặt sang đống của em.\n\nSáng hôm sau ra ruộng, hai anh em vô cùng ngạc nhiên khi thấy hai đống lúa vẫn nguyên vẹn bằng nhau như cũ không hề vơi đi. Đêm thứ hai, họ lại tiếp tục hành động như cũ. \n\nVà đến đêm thứ ba, khi mỗi người ôm những bó lúa đi trong bóng tối, họ đã va phải nhau giữa ruộng lúa. Nhìn những bó lúa trên tay đối phương, hai anh em hiểu ra tấm lòng của nhau. Họ đặt lúa xuống đất và ôm lấy nhau khóc vì xúc động. Tình anh em chân thành và lòng nhân hậu của họ đã trở thành tấm gương sáng cho cả vùng học tập."
+    },
+    {
+      "id": 8,
+      "title": "Sự tích Bánh chưng, bánh giầy (Lòng hiếu thảo)",
+      "summary": "Lang Liêu dâng vua cha lễ vật làm từ hạt gạo quê hương thấm đượm lòng hiếu kính.",
+      "content": "Vào đời Hùng Vương thứ sáu, sau khi đánh đuổi giặc Ân xong, nhà vua muốn truyền ngôi cho con. Nhân dịp đầu xuân, vua họp các quan lang lại và truyền lệnh: \"Ai tìm được lễ vật dâng cúng tổ tiên ý nghĩa và vừa ý ta nhất, ta sẽ truyền ngôi cho\".\n        \nCác hoàng tử lập tức sai người đi khắp nơi tìm của ngon vật lạ, sơn hào hải vị. Duy chỉ có hoàng tử thứ mười tám là Lang Liêu là buồn bã. Lang Liêu mất mẹ sớm, gia cảnh nghèo nén nhất trong các anh em, trong nhà chỉ có lúa ngô là nhiều.\n\nMột đêm nọ, Lang Liêu nằm mơ thấy một vị thần hiện ra bảo: \"Trong trời đất, không có gì quý bằng hạt gạo, vì hạt gạo nuôi sống con người. Con hãy lấy gạo nếp làm bánh. Một thứ bánh tròn tượng trưng cho Trời, một thứ bánh vuông tượng trưng cho Đất. Ruột bánh cho nhân thịt, đỗ để tượng trưng cho muông thú và cây cỏ, lấy lá xanh bọc ngoài để thể hiện tình yêu thương đùm bọc của cha mẹ dành cho con\".\n\nTỉnh dậy, Lang Liêu vui mừng làm theo lời thần dạy. Ông chọn những hạt nếp hạt tròn mẩy nhất mang vo sạch, lấy đậu xanh thơm ngon và thịt lợn làm nhân, bọc lá dong xanh mướt bên ngoài rồi luộc chín, gọi là bánh chưng. Ông lại đem xôi nếp giã mịn, nặn thành những chiếc bánh tròn trắng phau, gọi là bánh giầy.\n\nĐến ngày hẹn dâng lễ vật, giữa vô số mâm sơn hào hải vị lộng lẫy, hai loại bánh giản dị của Lang Liêu nổi bật. Vua Hùng nếm thử, tấm tắc khen ngợi vị ngon thơm lành và vô cùng cảm động trước ý nghĩa sâu xa của bánh. Nhà vua lập tức truyền ngôi lại cho Lang Liêu. Từ đó, bánh chưng và bánh giầy trở thành món ăn truyền thống không thể thiếu trong ngày Tết cổ truyền của dân tộc Việt Nam."
+    },
+    {
+      "id": 9,
+      "title": "Sự tích hồ Ba Bể (Lòng nhân ái)",
+      "summary": "Bài học cảm động sâu sắc về tình người cứu giúp lẫn nhau lúc hoạn nạn.",
+      "content": "Ngày xưa, ở vùng Nam Mẫu, tỉnh Bắc Kạn có lễ hội cúng Phật lớn được tổ chức hàng năm. Người dân khắp nơi tấp nập kéo về dự hội cầu phúc. Bỗng nhiên, có một bà lão ăn xin rách rưới, người ngợm lở loét, bốc mùi hôi thối xuất hiện. Bà đi đến đâu cũng thều thào xin ăn nhưng mọi người đều xua đuổi, lánh xa.\n\nKhi bà đi đến ngã ba đường thì gặp hai mẹ con nhà góa nọ đi chợ về. Thấy bà cụ đói rách tội nghiệp, người mẹ động lòng thương hại, đưa bà cụ về nhà mình, nấu cơm nóng cho ăn và nhường giường cho bà cụ nghỉ ngơi.\n\nĐến nửa đêm, hai mẹ con giật mình thức giấc bởi những tiếng động lạ phát ra từ giường bà cụ nằm. Họ nhìn sang thì thấy một con giao long khổng lồ đang nằm cuộn tròn, đầu hướng lên xà nhà phát ra ánh hào quang sáng lòa. Hai mẹ con kinh hãi ôm nhau nín thở, phó mặc cho số phận.\n\nSáng hôm sau tỉnh dậy, con giao long biến mất, bà cụ ăn xin vẫn nằm đó. Trước khi ra đi, bà cụ bảo hai mẹ con: \"Vùng này sắp có thiên tai bão lụt lớn. Ta cho hai mẹ con gói tro này, hãy rắc xung quanh nhà để tránh nạn\". Bà cụ lại đưa thêm hai mảnh vỏ trấu và dặn: \"Hai mảnh vỏ trấu này sẽ giúp hai con cứu người giúp đời\". Dứt lời, bà cụ biến mất.\n\nQuả nhiên, ngay tối hôm đó, khi lễ hội đang diễn ra tưng bừng, một cột nước khổng lồ từ dưới lòng đất phun lên, cuốn trôi toàn bộ nhà cửa, xóm làng. Duy chỉ có ngôi nhà nhỏ của hai mẹ con nhà góa gieo tro xung quanh là nổi lên như một hòn đảo nhỏ giữa dòng nước lũ. Nhớ lời dặn, hai mẹ con thả hai mảnh vỏ trấu xuống nước, vỏ trấu lập tức biến thành hai chiếc thuyền độc mộc lớn giúp họ chèo đi cứu vớt những người dân đang chới với giữa dòng nước. Vùng đất bị sụt lún ngập nước đó ngày nay chính là Hồ Ba Bể nổi tiếng."
+    },
+    {
+      "id": 10,
+      "title": "Thầy bói xem voi (Góc nhìn toàn diện)",
+      "summary": "Câu chuyện ngụ ngôn hài hước khuyên dạy bé tránh nhìn nhận sự việc một cách phiến diện.",
+      "content": "Nhân buổi ế hàng, năm ông thầy bói mù ngồi nói chuyện phiếm với nhau. Nghe người ta bảo có đoàn voi đi qua, cả năm ông đều chưa một lần biết con voi là thế nào, liền chung tiền đưa cho người quản tượng để xin được sờ con voi một chút.\n\nThầy thứ nhất sờ vòi voi, liền phán: \"Tưởng con voi thế nào, hóa ra nó sun sun như con đỉa\".\nThầy thứ hai sờ ngà voi, liền bác lại: \"Không phải! Nó chần chẫn như cái đòn càn\".\nThầy thứ ba sờ tai voi, cãi lại: \"Các ông nói sai cả! Nó bè bè như cái quạt thóc\".\nThầy thứ tư sờ chân voi, phán lớn: \"Không đâu! Nó sừng sững như cái cột đình\".\nThầy thứ năm sờ đuôi voi, nói: \"Các ông đều nhầm cả rồi, nó tun tủn như cái chổi sể cùn\".\n\nNăm ông thầy bói, mỗi người sờ được một bộ phận của con voi rồi ai cũng khăng khăng cho rằng nhận định của mình mới là chính xác nhất. Không ai chịu nhường ai, năm ông cãi lộn om sòm, rồi xông vào thượng cẳng chân hạ cẳng tay, đánh nhau toác đầu chảy máu mà vẫn chưa ai chịu ai.\n\nBài học rút ra từ câu chuyện ngụ ngôn: Sự vật, hiện tượng trong cuộc sống luôn có rất nhiều khía cạnh khác nhau. Muốn hiểu rõ bản chất của một sự việc, chúng ta phải có cái nhìn toàn diện từ nhiều góc độ thay vì chỉ đánh giá một cách phiến diện dựa trên một khía cạnh duy nhất."
+    },
+    {
+      "id": 11,
+      "title": "Sự tích Trầu Cau (Tình nghĩa thủy chung)",
+      "summary": "Câu chuyện cảm động sâu sắc về tình nghĩa vợ chồng son sắt và tình anh em gắn bó thiết tha.",
+      "content": "Ngày xưa, có hai anh em nhà họ Cao giống nhau như đúc, tên là Tân và Lang. Hai anh em vô cùng yêu thương, đùm bọc lẫn nhau. Khi lớn lên, người anh là Tân kết duyên cùng một người con gái hiền dịu, xinh đẹp.\n\nTừ ngày Tân có vợ, hai anh em không còn gần gũi, chia sẻ vui buồn nhiều như trước. Lang cảm thấy tủi thân, nghĩ rằng anh trai từ khi có hạnh phúc riêng đã phai nhạt tình cốt nhục. Một chiều nọ, sau chuyến đi cày mệt nhọc trở về, người vợ nhầm lẫn Lang là chồng mình nên chạy ra ôm trầm lấy. Đúng lúc đó, Tân bước vào. Sự hiểu lầm vô tình khiến Tân nghi ngờ và trở nên lạnh nhạt, xa lánh em trai.\n\nLòng đầy buồn tủi và đau khổ vì bị anh nghi oan, Lang lẳng lặng bỏ nhà ra đi. Anh đi mãi, đi mãi cho đến khi kiệt sức bên bờ một con sông rộng nước chảy xiết. Lang gục xuống khóc thương cho số phận rồi hóa thành một tảng đá vôi xám bên bờ sông.\n\nỞ nhà, không thấy em về, Tân vô cùng hối hận vì sự ích kỷ và nghi kỵ của mình. Anh quyết định lên đường tìm em. Tân đi theo hướng Lang đã đi, vượt qua nhiều rừng rậm hiểm trở cho đến khi tới bờ sông rộng. Thấy tảng đá vôi kỳ lạ, Tân ôm lấy tảng đá khóc thương thảm thiết rồi kiệt sức, hóa thành một cây thân thẳng tắp, không cành, trên đỉnh xòe ra những lá xanh mướt - đó là cây cau.\n\nNgười vợ ở nhà chờ đợi mỏi mòn, thương nhớ chồng khôn nguôi, cũng quyết định lên đường tìm kiếm. Khi đến bờ sông, nhìn thấy tảng đá vôi bên cạnh cây cau thẳng tắp, nàng hiểu ra bi kịch đau lòng. Nàng ôm lấy gốc cây cau khóc ròng rã cho đến hơi thở cuối cùng và hóa thân thành một dây leo quấn quýt, ôm chặt lấy thân cây cau - đó là cây trầu không.\n\nVề sau, khi người dân hái lá trầu quệt một ít vôi bên tảng đá rồi nhai cùng quả cau, thấy có vị cay cay, ngọt bùi và nhổ ra dòng nước đỏ thắm như máu đỏ. Câu chuyện trầu cau từ đó trở thành biểu tượng thiêng liêng cho sự gắn kết, nghĩa tình gia đình thủy chung, son sắt của người Việt."
+    },
+    {
+      "id": 12,
+      "title": "Cậu bé thông minh (Sự thông minh, trí tuệ)",
+      "summary": "Bài học bổ ích kích thích tư duy nhạy bén, sự tự tin và lòng dũng cảm vượt qua thử thách.",
+      "content": "Ngày xưa, có một vị vua anh minh muốn tìm kiếm người tài đức ra giúp nước. Vua sai một viên quan đi khắp các làng quê để tìm người thông minh bằng cách ra những câu hỏi hóc búa.\n\nMột ngày nọ, viên quan đi qua một cánh đồng và gặp hai cha con đang cày ruộng. Viên quan liền dừng ngựa hỏi: \"Này lão kia! Trâu của lão cày một ngày được mấy đường?\"\nNgười cha còn đang lúng túng chưa biết trả lời sao, thì cậu con trai chừng bảy tuổi đã nhanh nhảu hỏi ngược lại viên quan: \"Nếu quan lớn trả lời được ngựa của ngài đi một ngày được mấy bước, tôi sẽ trả lời cho ngài trâu của cha tôi cày một ngày được mấy đường\".\nViên quan vô cùng ngạc nhiên và thán phục trước sự lanh lợi của cậu bé, lập tức ghi chép tên tuổi và trở về tâu lên nhà vua.\n\nĐể thử tài cậu bé một lần nữa, nhà vua ban cho làng của cậu ba thúng gạo nếp và ba con trâu đực, lệnh trong một năm phải nuôi sao cho trâu đẻ thành chín con, nếu không cả làng sẽ bị phạt nặng.\nCả làng vô cùng lo lắng vì trâu đực làm sao đẻ con được. Nhưng cậu bé nói với cha: \"Cha cứ thưa với làng thịt hai con trâu và đồ xôi ăn mừng, còn một con trâu và một thúng gạo nếp để hai cha con làm lộ phí lên kinh đô xin vua giải quyết\".\nĐến kinh đô, cậu bé lẻn vào cung điện rồi khóc om sòm trước mặt nhà vua. Vua hỏi nguyên cớ, cậu bé mếu máo: \"Tâu đức vua, mẹ con mất sớm mà cha con mãi không chịu đẻ em bé cho con chơi cùng\".\nNhà vua phì cười bảo: \"Ngươi thật ngốc, cha ngươi là đàn ông thì làm sao đẻ con được!\"\nCậu bé lập tức đáp lại: \"Dạ thưa đức vua, vậy tại sao ngài lại ra lệnh cho làng con phải nuôi trâu đực đẻ ra trâu con ạ?\"\nVua bật cười khen ngợi cậu bé thông minh và thưởng cho cậu rất nhiều quà cáp.\n\nÍt lâu sau, nước láng giềng muốn sang xâm chiếm bờ cõi, liền cho sứ giả mang sang một vỏ con ốc xoắn rất dài và đố làm sao xỏ được sợi chỉ mềm xuyên qua vỏ ốc. Các đại thần trong triều đều bó tay. Vua lại cho người đi tìm cậu bé.\nKhi nghe câu đố, cậu bé không cần vào cung mà vừa chơi đùa vừa đọc bài đồng dao:\n\"Tang tình tang, tính tình tang\nBắt con kiến càng buộc chỉ ngang lưng\nBên thời thả kiến, bên thời bôi mỡ\nKiến gặp mùi mỡ, kiến bò sang ngay...\"\n\nNhà vua làm theo lời cậu bé: buộc chỉ vào bụng một con kiến càng lớn, bôi một ít mỡ thơm ở đầu kia của vỏ ốc rồi thả kiến vào đầu này. Con kiến ngửi thấy mùi mỡ liền len lỏi bò qua các đường xoắn của vỏ ốc và sang đến đầu kia, kéo theo sợi chỉ thông suốt. Sứ giả nước láng giềng kính phục tài trí của đất nước ta và không dám nghĩ đến chuyện xâm lược nữa. Cậu bé được nhà vua phong làm Trạng nguyên và cho xây dựng dinh thự ngay cạnh hoàng cung để tiện bàn việc đại sự."
+    },
+    {
+      "id": 13,
+      "title": "Sự tích hoa cúc trắng (Lòng hiếu thảo vô bờ)",
+      "summary": "Câu chuyện cảm động giáo dục trẻ biết thương yêu và tận tâm hiếu kính với cha mẹ.",
+      "content": "Ngày xưa, ở một ngôi làng nhỏ ven rừng có hai mẹ con nghèo sống nương tựa vào nhau rất đầm ấm. Người mẹ ngày ngày vào rừng kiếm củi đem bán, còn cô con gái nhỏ hiền thảo chăm lo việc nhà cửa.\n\nMột mùa đông giá lạnh tràn về, người mẹ do làm việc quá sức dưới trời tuyết buốt đã lâm bệnh nặng. Bà sốt cao liên miên, cơ thể yếu dần. Cô bé vô cùng lo lắng, dù chạy vạy khắp nơi tìm thầy thuốc nhưng bệnh tình của mẹ vẫn không hề thuyên giảm.\n\nMột buổi chiều, cô bé ngồi khóc bên vệ đường thì có một cụ già râu tóc bạc phơ đi qua. Thấy cô bé khóc lóc tội nghiệp, cụ dừng lại hỏi han. Nghe xong hoàn cảnh, cụ bảo: \"Cháu hãy đi sâu vào rừng, tìm đến gốc cây cổ thụ lớn nhất. Ở đó có một bông hoa màu trắng rất đẹp. Cháu hãy hái bông hoa đó về. Mỗi cánh của bông hoa sẽ tương ứng với một ngày sống của mẹ cháu\".\n\nCô bé mừng rỡ, cảm ơn cụ già rồi lập tức chạy phăng vào rừng sâu. Mặc cho gai cào rách áo, đá nhọn làm đau bàn chân, cô bé vẫn không ngừng bước. Sau nhiều giờ tìm kiếm, cuối cùng cô cũng tìm thấy bông hoa trắng muốt lấp lánh dưới gốc cây cổ thụ. Cô nhẹ nhàng hái bông hoa lên và cẩn thận đếm số cánh hoa: \"Một, hai, ba, bốn... hai mươi. Ôi! Mẹ chỉ còn sống được hai mươi ngày nữa thôi sao?\"\n\nNghĩ đến việc mẹ sắp phải rời xa mình, cô bé đau đớn vô cùng. Trong lúc tuyệt vọng, cô chợt nảy ra một ý định. Cô nhẹ nhàng dùng tay xé nhỏ mỗi cánh hoa lớn thành nhiều sợi nhỏ dài li ti. Kỳ lạ thay, mỗi sợi nhỏ sau khi xé ra liền biến thành một cánh hoa mới dài và mịn màng. Bông hoa trắng từ hai mươi cánh ban đầu bỗng biến thành một bông hoa có vô vàn cánh nhỏ đan xen, tỏa hương thơm ngát.\n\nCô bé nâng niu bông hoa chạy nhanh về nhà. Vừa bước chân vào cửa, cô thấy mẹ đã khỏe mạnh hẳn lên, da dẻ hồng hào, đang mỉm cười đón cô. Cụ già râu tóc bạc phơ khi nãy chính là một vị tiên đã cảm động trước lòng hiếu thảo vô bờ bến của cô bé và cứu sống người mẹ. \n\nBông hoa có vô vàn cánh nhỏ màu trắng tinh khiết ấy từ đó được gọi là Hoa Cúc Trắng, đại diện cho lòng hiếu thảo thiêng liêng và ước nguyện cha mẹ sống lâu trăm tuổi cùng con cháu."
+    }
+  ],
+  "hospitalBagDefaults": [
+    {
+      "label": "CCCD/CMND (Gốc + 2 Bản sao)",
+      "category": "giay-to"
+    },
+    {
+      "label": "Bảo hiểm y tế (Gốc + 2 Bản sao)",
+      "category": "giay-to"
+    },
+    {
+      "label": "Hồ sơ khám thai (Tất cả siêu âm, xét nghiệm)",
+      "category": "giay-to"
+    },
+    {
+      "label": "Sổ hộ khẩu (Bản sao - tùy viện)",
+      "category": "giay-to"
+    },
+    {
+      "label": "Quần áo mặc xuất viện (1 bộ)",
+      "category": "cho-me"
+    },
+    {
+      "label": "Bỉm người lớn/BVS Mama (1 gói)",
+      "category": "cho-me"
+    },
+    {
+      "label": "Quần lót giấy (5-10 cái)",
+      "category": "cho-me"
+    },
+    {
+      "label": "Tất chân, bông nhét tai",
+      "category": "cho-me"
+    },
+    {
+      "label": "Vật dụng cá nhân (Bàn chải, khăn mặt...)",
+      "category": "cho-me"
+    },
+    {
+      "label": "Máy hút sữa/Cốc hứng sữa",
+      "category": "cho-me"
+    },
+    {
+      "label": "Quần áo sơ sinh (5-7 bộ)",
+      "category": "cho-be"
+    },
+    {
+      "label": "Mũ, bao tay, bao chân (5 bộ)",
+      "category": "cho-be"
+    },
+    {
+      "label": "Khăn sữa nhỏ (20 cái)",
+      "category": "cho-be"
+    },
+    {
+      "label": "Khăn tắm xô lớn (2-3 cái)",
+      "category": "cho-be"
+    },
+    {
+      "label": "Bỉm/Tã dán sơ sinh (1 bịch)",
+      "category": "cho-be"
+    },
+    {
+      "label": "Khăn ướt/Khăn khô đa năng",
+      "category": "cho-be"
+    },
+    {
+      "label": "Nước muối sinh lý, kem chống hăm",
+      "category": "cho-be"
+    },
+    {
+      "label": "Bình sữa, sữa thanh (dự phòng)",
+      "category": "cho-be"
+    },
+    {
+      "label": "Tiền mặt (Tiền lẻ & mệnh giá lớn)",
+      "category": "khac"
+    },
+    {
+      "label": "Sạc điện thoại, sạc dự phòng",
+      "category": "khac"
+    },
+    {
+      "label": "Phích nước nóng (nếu viện không có)",
+      "category": "khac"
+    }
+  ],
+  "newbornGuides": [
+    {
+      "id": "milk_storage",
+      "category": "feeding",
+      "title": "Bảo quản Sữa mẹ chuẩn CDC (Quy tắc số 4)",
+      "badge": "CDC / AAP",
+      "summary": "Hướng dẫn thời gian và nhiệt độ trữ sữa mẹ vắt ra an toàn cho trẻ đủ tháng.",
+      "keyPoints": [
+        "Nhiệt độ phòng (<= 25°C): Tối đa 4 giờ.",
+        "Túi giữ nhiệt có đá gel: Tối đa 24 giờ khi di chuyển.",
+        "Ngăn mát tủ lạnh (<= 4°C): Tối đa 4 ngày (đặt sát thành trong tủ lạnh, không để cánh cửa).",
+        "Ngăn đông (-18°C trở xuống): Tốt nhất trong 6 tháng (tối đa 12 tháng với tủ đông chuyên dụng).",
+        "Sữa rã đông ngăn mát: Dùng trong vòng 24 giờ và tuyệt đối không cấp đông lại.",
+        "Sữa bé bú dở trong bình: Chỉ dùng tiếp tối đa trong 2 giờ sau khi kết thúc cữ."
+      ],
+      "warningSigns": [
+        "Không hâm sữa mẹ bằng lò vi sóng hoặc đun sôi trực tiếp vì làm hỏng kháng thể và gây bỏng không đều.",
+        "Rã đông từ từ trong ngăn mát qua đêm hoặc ngâm bình vào nước ấm <= 40°C."
+      ]
+    },
+    {
+      "id": "stomach_volume",
+      "category": "feeding",
+      "title": "Dung tích dạ dày & Lượng bú trẻ sơ sinh",
+      "badge": "AAP / LLL",
+      "summary": "Hiểu kích thước dạ dày nhỏ bé ngày đầu giúp mẹ tự tin không ép bé bú quá no.",
+      "keyPoints": [
+        "Ngày 1: Cỡ quả sơ-ri (chứa khoảng 5–7 ml mỗi cữ) — sữa non ít nhưng cực giàu kháng thể.",
+        "Ngày 3: Cỡ quả óc chó (22–27 ml mỗi cữ).",
+        "Ngày 7 (1 tuần): Cỡ quả mơ (45–60 ml mỗi cữ).",
+        "1 tháng tuổi: Cỡ quả trứng gà lớn (80–150 ml mỗi cữ).",
+        "Trẻ bú mẹ hoàn toàn: Bú theo nhu cầu, trung bình 8–12 cữ/24 giờ (kể cả ban đêm).",
+        "Trẻ dùng sữa công thức: Khởi đầu 15–30 ml/cữ ngày đầu, tăng dần lên 45–90 ml cuối tuần 1 và ~120 ml mỗi 3–4 giờ lúc 1 tháng."
+      ],
+      "warningSigns": [
+        "Bé ngủ li bì không dậy bú quá 4–5 tiếng trong 2 tuần đầu (khi chưa lấy lại cân nặng lúc sinh).",
+        "Nôn trớ thành vòi liên tục sau mọi cữ bú."
+      ]
+    },
+    {
+      "id": "diaper_stool",
+      "category": "feeding",
+      "title": "Theo dõi Tã ướt & Bảng màu phân trẻ sơ sinh",
+      "badge": "AAP / CDC",
+      "summary": "Số lượng tã ướt và màu sắc phân phản ánh trực tiếp bé có bú đủ sữa và khỏe mạnh hay không.",
+      "keyPoints": [
+        "Ngày 1: Ít nhất 1 tã ướt + 1 phân su (xanh đen đặc dính).",
+        "Ngày 2: Ít nhất 2 tã ướt + 2 phân.",
+        "Ngày 3: Ít nhất 3 tã ướt + phân chuyển dần sang xanh nâu.",
+        "Từ ngày 5 trở đi: Ít nhất 6 tã ướt nặng nước tiểu/24h + >= 3 lần đi ngoài/ngày.",
+        "Phân trưởng thành sau ngày 5: Bú mẹ có màu vàng mù tạt, sệt lợn cợn hạt; bú công thức đặc hơn, màu vàng nâu."
+      ],
+      "warningSigns": [
+        "Phân TRẮNG, XÁM NHẠT hoặc BẠC MÀU ĐẤT SÉT: Dấu hiệu nghi ngờ tắc mật bẩm sinh — cần đi viện khám ngay.",
+        "Phân ĐỎ tươi lẫn máu hoặc ĐEN nhánh trở lại sau tuần đầu: Báo bác sĩ nhi ngay.",
+        "Không có tã ướt trong 6–8 giờ, thóp trũng, môi khô: Dấu hiệu mất nước."
+      ]
+    },
+    {
+      "id": "latch_burp",
+      "category": "feeding",
+      "title": "Khớp ngậm đúng, Vỗ ợ hơi & Trào ngược sinh lý",
+      "badge": "WHO / UNICEF",
+      "summary": "Khớp ngậm sâu giúp kích thích tiết sữa tối đa và chống nứt cổ gà cho mẹ.",
+      "keyPoints": [
+        "Miệng bé mở rộng như ngáp, môi dưới trề ra ngoài, cằm chạm sát bầu ngực mẹ.",
+        "Bé ngậm sâu vào quầng thâm vú (phía dưới nhiều hơn phía trên), không chỉ mút đầu ti.",
+        "Mẹ không bị đau rát kéo dài; nghe tiếng bé nuốt \"ực\" đều đặn và má phồng tròn.",
+        "Vỗ ợ hơi sau cữ bú: Bế bé thẳng đứng tựa vai mẹ hoặc ngồi nghiêng, khum lòng bàn tay vỗ nhẹ lưng từ dưới lên trong 10–15 phút.",
+        "Giữ bé ở tư thế cao đầu 20–30 phút sau bú để hạn chế ọc sữa."
+      ],
+      "warningSigns": [
+        "Bé nôn vọt dịch màu xanh rêu hoặc vàng mật.",
+        "Bé sặc tím tái, ho sù sụ hoặc chậm tăng cân kèm khò khè kéo dài."
+      ]
+    },
+    {
+      "id": "umbilical_cord",
+      "category": "hygiene",
+      "title": "Chăm sóc Rốn trẻ sơ sinh chuẩn EENC",
+      "badge": "WHO / Bộ Y tế",
+      "summary": "Chăm sóc rốn sạch và khô tự nhiên giúp phòng nhiễm trùng rốn và uốn ván sơ sinh.",
+      "keyPoints": [
+        "Rửa tay sạch bằng xà phòng trước khi chạm vào vùng rốn bé.",
+        "Giữ cuống rốn SẠCH và KHÔ THOÁNG tự nhiên; cuống rốn thường tự rụng sau 7–14 ngày.",
+        "Gập mép trên của tã/bỉm xuống dưới rốn để tránh nước tiểu hay phân làm ướt cuống rốn.",
+        "Không băng kín cuống rốn quá chặt.",
+        "Tuyệt đối KHÔNG bôi phấn rôm, lá cây, nghệ, tàn nhang hay dầu gió lên rốn."
+      ],
+      "warningSigns": [
+        "Chân rốn sưng nề, tấy đỏ lan rộng ra vùng da bụng xung quanh.",
+        "Rốn chảy mủ vàng, có mùi hôi thối hoặc chảy máu rỉ rả không cầm.",
+        "Rốn sau 3 tuần vẫn chưa rụng hoặc bé kèm sốt > 38°C."
+      ]
+    },
+    {
+      "id": "jaundice",
+      "category": "safety",
+      "title": "Vàng da sinh lý vs Vàng da bệnh lý",
+      "badge": "WHO / Nhi khoa",
+      "summary": "Nhận diện sớm vàng da tăng Bilirubin nặng để chiếu đèn kịp thời, phòng biến chứng vàng da nhân não.",
+      "keyPoints": [
+        "Vàng da sinh lý: Thường xuất hiện sau 24–48 giờ tuổi, nhẹ vùng mặt và cổ, tự mờ dần sau 7–10 ngày (trẻ đủ tháng).",
+        "Cho bé bú mẹ tích cực 8–12 lần/ngày giúp tăng nhu động ruột đào thải Bilirubin qua phân.",
+        "Quan sát da bé dưới ánh sáng tự nhiên ban ngày, ấn nhẹ ngón tay lên vùng trán, ngực, đùi rồi buông ra để kiểm tra sắc vàng."
+      ],
+      "warningSigns": [
+        "Vàng da xuất hiện RẤT SỚM ngay trong 24 giờ đầu sau sinh.",
+        "Vàng đậm lan nhanh xuống ngực, bụng, cánh tay, đùi, đặc biệt là LÒNG BÀN TAY VÀ LÒNG BÀN CHÂN.",
+        "Vàng da kéo dài quá 14 ngày ở trẻ đủ tháng hoặc kèm phân bạc màu, nước tiểu sẫm.",
+        "Bé li bì khó đánh thức, bỏ bú, khóc thét hoặc ưỡn cổ — ĐƯA CẤP CỨU NGAY."
+      ]
+    },
+    {
+      "id": "safe_sleep",
+      "category": "safety",
+      "title": "Giấc ngủ An toàn phòng Đột tử SIDS",
+      "badge": "AAP Safe Sleep",
+      "summary": "Chuẩn ABC (Alone - Back - Crib) bảo vệ đường thở trẻ sơ sinh trong mọi giấc ngủ ngày và đêm.",
+      "keyPoints": [
+        "Luôn đặt bé NẰM NGỬA hoàn toàn trên lưng trong suốt năm đầu đời (kể cả giấc ngủ ngắn).",
+        "Nệm nằm phải phẳng, chắc chắn, dùng ga bọc vừa khít.",
+        "Nôi/cũi TRỐNG HOÀN TOÀN: không đặt gối cao đầu, gối chặn, thú nhồi bông, chăn dày hay tấm quây nôi mềm.",
+        "Mặc túi ngủ vừa vặn thay cho chăn rời; giữ phòng thoáng mát 24–26°C, tránh ủ quá nóng.",
+        "Không cho bé ngủ chung giường với người lớn đang mệt sâu, sử dụng thuốc an thần, rượu bia hoặc hút thuốc."
+      ],
+      "warningSigns": [
+        "Bé ra mồ hôi đầm đìa sau gáy, thở gấp hoặc đầu nóng bất thường khi ngủ.",
+        "Tuyệt đối không để bé ngủ qua đêm trên ghế rung, nôi võng mềm dễ gập cổ gây ngạt thở."
+      ]
+    },
+    {
+      "id": "bath_skin",
+      "category": "hygiene",
+      "title": "Tắm bé đúng cách & Chăm sóc da sơ sinh",
+      "badge": "Bộ Y tế / Nhi khoa",
+      "summary": "Giữ thân nhiệt ổn định (36.5–37.5°C) và bảo vệ hàng rào da non nớt của bé.",
+      "keyPoints": [
+        "Chuẩn bị nước tắm ấm 37–38°C (dùng nhiệt kế nước hoặc thử bằng mặt trong cổ tay/khuỷu tay thấy ấm dễ chịu).",
+        "Phòng tắm kín gió 26–28°C; thời gian tắm nhanh gọn 5–7 phút, lau khô ngay bằng khăn bông mềm.",
+        "Tắm theo thứ tự từ sạch đến bẩn: lau mặt, mắt, gội đầu (giữ ấm thóp), tắm cổ-nách-bẹn.",
+        "Không tự ý tắm lá trầu, chanh, nước mướp đắng đặc khi da bé đang trầy xước hoặc hăm nặng."
+      ],
+      "warningSigns": [
+        "Thân nhiệt bé hạ < 36.5°C (tay chân lạnh ngắt, môi tái) hoặc sốt >= 38°C.",
+        "Xuất hiện mụn mủ trên da lan rộng hoặc bé quấy khóc dữ dội."
+      ]
+    },
+    {
+      "id": "vitamin_d",
+      "category": "safety",
+      "title": "Bổ sung Vitamin D3 & Phơi nắng an toàn",
+      "badge": "AAP / Dinh dưỡng",
+      "summary": "Phòng còi xương sớm cho trẻ bú mẹ hoàn toàn theo khuyến nghị nhi khoa hiện đại.",
+      "keyPoints": [
+        "Sữa mẹ tuyệt vời nhưng hàm lượng Vitamin D tự nhiên thấp, không đủ đáp ứng nhu cầu hàng ngày của trẻ sơ sinh.",
+        "Khuyến nghị chuẩn: Trẻ bú mẹ hoàn toàn hoặc bú dặm (< 1 lít sữa công thức tăng cường/ngày) nên bổ sung 400 IU Vitamin D3 mỗi ngày từ những ngày đầu sau sinh.",
+        "Hỏi bác sĩ nhi để chọn loại Vitamin D3 nhỏ giọt (400 IU/giọt) và kiểm tra đúng vạch liều trước khi nhỏ cho bé.",
+        "Không phơi nắng trực tiếp cho trẻ dưới 6 tháng tuổi để tránh bỏng rát da và tổn thương võng mạc bởi tia UV."
+      ],
+      "warningSigns": [
+        "Đọc kỹ nồng độ ghi trên nhãn lọ thuốc nhỏ giọt để tránh dùng quá liều.",
+        "Bé rụng tóc vành khăn kèm đổ mồ hôi nhiều, chậm lật/bò dù đã bổ sung — cần khám kiểm tra thêm."
+      ]
+    },
+    {
+      "id": "mother_recovery",
+      "category": "mother",
+      "title": "Hậu sản 6 tuần vàng: Phục hồi thể chất mẹ",
+      "badge": "WHO Postnatal",
+      "summary": "Theo dõi sản dịch, vết thương tầng sinh môn/vết mổ đẻ và dấu hiệu nguy hiểm sau sinh.",
+      "keyPoints": [
+        "Sản dịch bình thường giảm dần lượng và đổi màu từ đỏ sẫm (3–4 ngày đầu) → hồng nâu → vàng trắng trong 4–6 tuần.",
+        "Vệ sinh vùng kín bằng nước ấm sạch, thấm khô nhẹ nhàng, thay băng vệ sinh mỗi 3–4 giờ.",
+        "Đi lại nhẹ nhàng sớm trong nhà (sau sinh thường 6–12h, sau sinh mổ 24h theo y lệnh) giúp phòng tắc mạch chi dưới và táo bón.",
+        "Tái khám hậu sản đúng hẹn sau sinh 6 tuần."
+      ],
+      "warningSigns": [
+        "Ra máu âm đạo ồ ạt (thấm đẫm > 1 băng vệ sinh dày trong 1 giờ liên tiếp suốt 2 giờ) hoặc ra máu cục to — Băng huyết muộn.",
+        "Mẹ sốt >= 38°C, ớn lạnh, sản dịch có mùi hôi thối hoặc vết mổ sưng tấy chảy dịch.",
+        "Đau đầu dữ dội, nhìn mờ, đau thượng vị hoặc huyết áp >= 140/90 mmHg (nguy cơ tiền sản giật sau sinh).",
+        "Một bên bắp chân sưng to, nóng đỏ và đau nhức (nguy cơ huyết khối tĩnh mạch sâu)."
+      ]
+    },
+    {
+      "id": "mother_nutrition",
+      "category": "mother",
+      "title": "Dinh dưỡng Lợi sữa & Nước uống cho Mẹ sau sinh",
+      "badge": "WHO / Viện Dinh dưỡng",
+      "summary": "Ăn đa dạng, đủ năng lượng và uống đủ nước giúp tạo nguồn sữa mẹ chất lượng cao.",
+      "keyPoints": [
+        "Mẹ cho con bú cần thêm khoảng +450 đến +500 kcal/ngày so với mức bình thường (tổng ~2.200–2.500 kcal/ngày).",
+        "Uống đủ 2.5–3 lít chất lỏng/ngày (nước lọc ấm, sữa, canh rau) — chuẩn bị sẵn bình nước bên cạnh mỗi khi cho bé bú.",
+        "Không kiêng khem quá mức (chỉ ăn cơm trắng thịt kho tiêu khô): hãy ăn đủ thịt nạc, cá giàu DHA (cá hồi, cá thu nhỏ), trứng, sữa, rau xanh đậm, trái cây.",
+        "Duy trì uống viên Sắt/Acid Folic hoặc vitamin tổng hợp cho mẹ sau sinh theo chỉ định bác sĩ (thường ít nhất 3 tháng đầu sau sinh)."
+      ],
+      "warningSigns": [
+        "Tránh hoàn toàn rượu bia và khói thuốc lá thụ động (giảm tiết sữa và ảnh hưởng thần kinh bé).",
+        "Giới hạn caffeine <= 200–300 mg/ngày (tối đa ~1 tách cà phê nhỏ) để bé không khó ngủ bứt rứt."
+      ]
+    },
+    {
+      "id": "mother_mental",
+      "category": "mother",
+      "title": "Chăm sóc Tinh thần Mẹ & Nhận diện Trầm cảm sau sinh",
+      "badge": "WHO / Sức khỏe tâm thần",
+      "summary": "Baby Blues tự qua sau 2 tuần, nhưng Trầm cảm sau sinh cần được gia đình sẻ chia và bác sĩ hỗ trợ.",
+      "keyPoints": [
+        "\"Baby Blues\" (buồn vu vơ, dễ khóc, nhạy cảm) gặp ở ~50–80% sản phụ trong 3–10 ngày đầu do sụt giảm hormone và thiếu ngủ — thường tự ổn định sau 2 tuần.",
+        "Ưu tiên giấc ngủ ngắn: Ngủ bất cứ khi nào bé ngủ; nhờ chồng hoặc người thân trông bé 1–2 cữ để mẹ chợp mắt liền mạch >= 4 giờ.",
+        "Chia sẻ việc thay tã, vỗ ợ hơi, rửa bình sữa với bạn đời qua tính năng Đồng bộ Gia đình."
+      ],
+      "warningSigns": [
+        "Cảm giác buồn bã trống rỗng, mất hứng thú, tự trách bản thân hoặc mất ngủ nặng KÉO DÀI QUÁ 2 TUẦN.",
+        "Hoảng loạn lo âu tột độ hoặc có suy nghĩ làm hại bản thân / em bé — LIÊN HỆ BÁC SĨ HOẶC NGƯỜI THÂN NGAY LẬP TỨC."
+      ]
+    }
+  ]
+}
