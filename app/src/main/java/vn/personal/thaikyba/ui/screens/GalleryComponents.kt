@@ -7,6 +7,8 @@ import android.net.Uri
 import android.util.LruCache
 import android.view.ViewGroup
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -14,10 +16,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -82,10 +86,12 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -127,6 +133,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import vn.personal.thaikyba.data.AlbumPhoto
 import vn.personal.thaikyba.data.AlbumVideo
@@ -193,12 +200,20 @@ fun SamsungGalleryPane(
 
     // Viewer & Dialogs
     var viewerInitialId by remember { mutableStateOf<String?>(null) }
-    var playingVideo by remember { mutableStateOf<AlbumVideo?>(null) }
     var pendingVideoDelete by remember { mutableStateOf<AlbumVideo?>(null) }
     var pendingPhotoUri by remember { mutableStateOf<Uri?>(null) }
     var uploadCat by remember { mutableStateOf("sieu-am") }
     var uploadNote by remember { mutableStateOf("") }
     var showAddVideoDialog by remember { mutableStateOf(false) }
+
+    val openExternalVideo: (AlbumVideo) -> Unit = { vid ->
+        val target = vid.url.ifBlank {
+            if (vid.youtubeId.isNotBlank()) "https://www.youtube.com/watch?v=${vid.youtubeId}" else ""
+        }
+        if (target.isNotBlank()) {
+            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(target))) }
+        }
+    }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
@@ -268,43 +283,98 @@ fun SamsungGalleryPane(
                 } else {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        SingleChoiceSegmentedButtonRow(modifier = Modifier.weight(1f)) {
-                            SegmentedButton(
-                                selected = galleryMode == 0,
-                                onClick = { galleryMode = 0 },
-                                shape = SegmentedButtonDefaults.itemShape(0, 3)
+                        // Symmetrical 3-segment pill bar (equal widths, no cramped checkmark)
+                        Surface(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(46.dp),
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = BorderStroke(1.dp, semantic.hairlineBorder)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Ảnh (${state.photos.size})", maxLines = 1)
-                            }
-                            SegmentedButton(
-                                selected = galleryMode == 1,
-                                onClick = { galleryMode = 1 },
-                                shape = SegmentedButtonDefaults.itemShape(1, 3)
-                            ) {
-                                Text("Album", maxLines = 1)
-                            }
-                            SegmentedButton(
-                                selected = galleryMode == 2,
-                                onClick = { galleryMode = 2 },
-                                shape = SegmentedButtonDefaults.itemShape(2, 3)
-                            ) {
-                                Text("Video (${state.videos.size})", maxLines = 1)
+                                val tabs = listOf(
+                                    Triple(0, "Ảnh", state.photos.size),
+                                    Triple(1, "Album", null),
+                                    Triple(2, "Video", state.videos.size)
+                                )
+                                tabs.forEach { (idx, label, count) ->
+                                    val selected = galleryMode == idx
+                                    val pillBg by animateColorAsState(
+                                        targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                        animationSpec = tween(180),
+                                        label = "GalleryTabBg"
+                                    )
+                                    val pillFg by animateColorAsState(
+                                        targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        animationSpec = tween(180),
+                                        label = "GalleryTabFg"
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxSize()
+                                            .clip(CircleShape)
+                                            .background(pillBg)
+                                            .clickable { galleryMode = idx },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Text(
+                                                text = label,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                                                color = pillFg,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            if (count != null) {
+                                                Surface(
+                                                    shape = CircleShape,
+                                                    color = if (selected) Color.White.copy(alpha = 0.24f) else MaterialTheme.colorScheme.surfaceContainerHighest
+                                                ) {
+                                                    Text(
+                                                        text = count.toString(),
+                                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        maxLines = 1
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
-                        FilledTonalButton(
+
+                        // Perfectly aligned 46.dp circular primary '+' button
+                        FilledIconButton(
                             onClick = {
                                 if (galleryMode == 2) showAddVideoDialog = true
                                 else picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                             },
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                            shape = RoundedCornerShape(14.dp)
+                            modifier = Modifier.size(46.dp),
+                            shape = CircleShape,
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            )
                         ) {
-                            Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(3.dp))
-                            Text("Thêm", maxLines = 1)
+                            Icon(Icons.Outlined.Add, contentDescription = "Thêm", modifier = Modifier.size(22.dp))
                         }
                     }
                 }
@@ -312,31 +382,74 @@ fun SamsungGalleryPane(
 
             when (galleryMode) {
                 0 -> {
-                    // Filter Chips + Grid Density Toggle (Samsung 3-col / 4-col toggle)
+                    // Balanced pastel category pills + aligned 36.dp grid density toggle
                     item {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             LazyRow(
                                 modifier = Modifier.weight(1f),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 items(PHOTO_CATEGORY_LABELS) { (k, lbl) ->
-                                    FilterChip(
-                                        selected = catFilter == k,
-                                        onClick = { catFilter = k },
-                                        label = { Text(lbl) }
+                                    val selected = catFilter == k
+                                    val chipBg by animateColorAsState(
+                                        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                                        animationSpec = tween(160),
+                                        label = "CatChipBg"
                                     )
+                                    val chipFg by animateColorAsState(
+                                        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        animationSpec = tween(160),
+                                        label = "CatChipFg"
+                                    )
+                                    Surface(
+                                        modifier = Modifier
+                                            .height(36.dp)
+                                            .clip(CircleShape)
+                                            .clickable { catFilter = k },
+                                        shape = CircleShape,
+                                        color = chipBg,
+                                        border = BorderStroke(
+                                            width = 1.dp,
+                                            color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f) else semantic.hairlineBorder
+                                        )
+                                    ) {
+                                        Box(
+                                            modifier = Modifier.padding(horizontal = 14.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = lbl,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                                                color = chipFg,
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
                                 }
                             }
-                            IconButton(onClick = { denseGrid = !denseGrid }) {
-                                Icon(
-                                    imageVector = if (!denseGrid) Icons.Outlined.GridView else Icons.Outlined.GridOn,
-                                    contentDescription = "Đổi số cột lưới ảnh",
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
+                            Surface(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .clickable { denseGrid = !denseGrid },
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                border = BorderStroke(1.dp, semantic.hairlineBorder)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = if (!denseGrid) Icons.Outlined.GridView else Icons.Outlined.GridOn,
+                                        contentDescription = "Đổi số cột lưới ảnh",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -362,7 +475,7 @@ fun SamsungGalleryPane(
                                     )
                                     Text("Chưa có ảnh", style = MaterialTheme.typography.titleMedium)
                                     Text(
-                                        "Nhấn + Thêm để lưu ảnh mới.",
+                                        "Nhấn + để lưu ảnh mới.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -587,15 +700,8 @@ fun SamsungGalleryPane(
                             VideoPosterCard(
                                 video = vid,
                                 hairline = semantic.hairlineBorder,
-                                onPlay = { playingVideo = vid },
-                                onOpenExternal = {
-                                    val target = vid.url.ifBlank {
-                                        if (vid.youtubeId.isNotBlank()) "https://www.youtube.com/watch?v=${vid.youtubeId}" else ""
-                                    }
-                                    if (target.isNotBlank()) {
-                                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(target))) }
-                                    }
-                                },
+                                onPlay = { openExternalVideo(vid) },
+                                onOpenExternal = { openExternalVideo(vid) },
                                 onDelete = { pendingVideoDelete = vid }
                             )
                         }
@@ -613,15 +719,8 @@ fun SamsungGalleryPane(
                                         VideoPosterCard(
                                             video = vid,
                                             hairline = semantic.hairlineBorder,
-                                            onPlay = { playingVideo = vid },
-                                            onOpenExternal = {
-                                                val target = vid.url.ifBlank {
-                                                    if (vid.youtubeId.isNotBlank()) "https://www.youtube.com/watch?v=${vid.youtubeId}" else ""
-                                                }
-                                                if (target.isNotBlank()) {
-                                                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(target))) }
-                                                }
-                                            },
+                                            onPlay = { openExternalVideo(vid) },
+                                            onOpenExternal = { openExternalVideo(vid) },
                                             onDelete = { pendingVideoDelete = vid }
                                         )
                                     }
@@ -660,23 +759,6 @@ fun SamsungGalleryPane(
                     putExtra(Intent.EXTRA_TEXT, shareText)
                 }
                 runCatching { context.startActivity(Intent.createChooser(intent, "Chia sẻ kỷ niệm")) }
-            }
-        )
-    }
-
-    // IN-APP VIDEO PLAYER MODAL
-    val activeVideo = playingVideo
-    if (activeVideo != null) {
-        InAppVideoPlayerDialog(
-            video = activeVideo,
-            onDismiss = { playingVideo = null },
-            onOpenExternal = {
-                val target = activeVideo.url.ifBlank {
-                    if (activeVideo.youtubeId.isNotBlank()) "https://www.youtube.com/watch?v=${activeVideo.youtubeId}" else ""
-                }
-                if (target.isNotBlank()) {
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(target))) }
-                }
             }
         )
     }
@@ -1359,6 +1441,13 @@ fun InAppVideoPlayerDialog(
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var isLoading by remember { mutableStateOf(true) }
 
+    LaunchedEffect(ytId) {
+        if (ytId.isNotBlank()) {
+            delay(4000L)
+            isLoading = false
+        }
+    }
+
     DisposableEffect(Unit) {
         onDispose {
             webViewRef?.apply {
@@ -1444,6 +1533,16 @@ fun InAppVideoPlayerDialog(
                                 webViewClient = object : WebViewClient() {
                                     override fun onPageFinished(view: WebView?, url: String?) {
                                         isLoading = false
+                                    }
+
+                                    override fun onReceivedError(
+                                        view: WebView?,
+                                        request: WebResourceRequest?,
+                                        error: WebResourceError?
+                                    ) {
+                                        if (request?.isForMainFrame == true) {
+                                            isLoading = false
+                                        }
                                     }
                                 }
                                 val html = """

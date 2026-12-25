@@ -316,5 +316,10 @@ data class VisitNote(
     val dateLabel: String,
     val weekNumber: Int,
     val title: String,
-    val note: String
+    val note: String,
+    val timeLabel: String = "",
+    val location: String = "",
+    val doctorName: String = "",
+    val costVnd: Long = 0L,
+    val visitIsoDate: String = ""
 )

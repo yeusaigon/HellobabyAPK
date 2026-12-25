@@ -6,7 +6,23 @@
 
 ---
 
-## Tính năng nổi bật (v2.3.0 — Codebase v10)
+## Tính năng nổi bật (v2.4.0 — Codebase v11)
+
+- **Màn hình khởi động thương hiệu (kiểu Facebook Launch Screen):** Tích hợp `androidx.core:core-splashscreen` đồng bộ màu nền Sáng/Tối không nháy trắng, kết hợp `HelloBabySplashOverlay` chuyển cảnh mượt với logo **Hello Baby** mỗi lần mở app (chỉ chạy 1 lần khi cold start, không lặp lại khi xoay màn hình).
+- **Tái cấu trúc Menu 3 gạch 6 mục rõ ràng (`MainActivity.kt`):**
+  - **Hôm nay:** Tổng quan, avatar lớn duy nhất, lối tắt 1 chạm và tổng hợp chi khám & mua sắm.
+  - **Theo dõi (`TrackingHubScreen.kt`):** Đã bỏ hoàn toàn tab **Ăn / Ngủ / Tã** — *Thai kỳ* (Thai máy, Huyết áp / Đường, Đồ đi sinh) · *Nuôi con* (WHO & Cân mẹ, Tiêm chủng, Huyết áp / Đường).
+  - **Sổ khám & Chi tiêu (`FinanceVisitsScreen.kt`):** Gộp riêng **Sổ khám** (Ngày, Giờ, Địa điểm, Lý do, Bác sĩ, Dặn dò & Chi phí VNĐ + 10 mốc khám thai) và **Chi tiêu** (tổng cộng gộp **Khám bệnh + Mua sắm**), đồng bộ `users/{uid}/visits`.
+  - **Cẩm nang (`KnowledgeHubScreen.kt`):** 35 ảnh minh họa offline, 15 mốc tháng tuổi, 14 thao tác sơ cứu, 10 bệnh thường gặp.
+  - **Kỷ niệm (`FamilyHubScreen.kt`):** Toàn màn hình cho Album kiểu Samsung Gallery & Video.
+  - **Cài đặt & Đồng bộ (`SettingsScreen.kt`, `AuthAndSyncPane.kt`):** Gồm 2 tab **Hồ sơ & Giao diện** và **Tài khoản & Đồng bộ Vợ–Chồng**.
+- **Tinh giản giao diện Nuôi con & Nút dấu `+` gọn sạch:**
+  - Bỏ mục **Nước lợi sữa** khỏi trang chủ *Hôm nay* ở chế độ *Nuôi con*.
+  - Bỏ chữ thừa `"Thêm"` trong nút tròn nổi `+` (chỉ giữ biểu tượng `+` trực quan) cùng các nút `+` trong *Album/Video*, *Sổ khám & Chi tiêu* và *Giỏ đồ đi sinh*.
+- **Vá lỗi & tối ưu độ mượt:**
+  - Mở video trực tiếp bằng ứng dụng YouTube / trình duyệt mặc định khi bấm vào thẻ video (ở cả *Album/Video* và *Cẩm nang*).
+  - Sửa lối tắt *Cảnh báo đỏ Mẹ & Bé* chế độ *Nuôi con* mở đúng tab **Cảnh báo & Kiêng kỵ** (tab `4`), cập nhật đúng số lượng chuyên đề (`14`), sửa phụ đề trùng ở ô *Đường huyết*.
+  - Bổ sung bắt lỗi `onReceivedError` + timeout an toàn 4 giây cho trình phát video YouTube trong app, tối ưu `remember` cho `babyAge` & `PathEffect`, xóa 2 tài nguyên icon cũ thừa để `UnusedResources = 0`.
 
 - **Giao diện Marshmallow & Candy Pastel (`DESIGN.md`, `Theme.kt`):**
   - Bảng màu pastel kẹo bông dịu mắt (`#FFF9FB` / `#F7FFFC`), bo góc tròn mềm mại (`22–28.dp`), họa tiết mây/ngôi sao (`CandyCloudBackdrop`), vòng hào quang cầu vồng quanh Avatar và chế độ tối **Đêm Sao Ru Bé** dịu mắt cho các cữ bú đêm.
@@ -16,7 +32,7 @@
   - Phân tầng kích thước `ScreenWidthTier` (`COMPACT_PHONE < 360dp`, `PHONE`, `TABLET 600–839dp`, `LARGE_TABLET >= 840dp`).
   - Tự động bố trí lưới **2x2 / 1x4** cho nút thao tác nhanh, **3–6 cột** ảnh, **2–4 cột** album, **1–2 cột** video, biểu mẫu căn giữa chuẩn rộng và `PermanentNavigationDrawer` cố định trên màn hình lớn `>= 840dp`.
 - **Trang chủ gọn thoáng (`MainActivity.kt`, `TodayScreen.kt`):**
-  - Điều hướng bằng **Menu 3 gạch**; ẩn nút chuyển chế độ ngoài trang chủ (chỉ đặt trong *Menu 3 gạch* và *Cài đặt*); gỡ Avatar trùng ở TopBar để giữ **1 Avatar trung tâm cỡ lớn (`78.dp` / `86.dp` tablet)** kèm nút tròn **`+ Thêm`** (`CircleShape`, `58.dp`).
+  - Điều hướng bằng **Menu 3 gạch**; ẩn nút chuyển chế độ ngoài trang chủ (chỉ đặt trong *Menu 3 gạch* và *Cài đặt*); gỡ Avatar trùng ở TopBar để giữ **1 Avatar trung tâm cỡ lớn (`78.dp` / `86.dp` tablet)** kèm nút tròn nổi **`+`** (`CircleShape`, `56.dp`).
 - **Album Ảnh kiểu Samsung Gallery & Trình phát Video trong app (`GalleryComponents.kt`):**
   - **Vuốt ngang liên tục mượt mà:** Fix xung đột cử chỉ để vuốt 1 ngón qua toàn bộ ảnh ở mức `1x` (`beyondViewportPageCount = 1`), hỗ trợ zoom 2 ngón/chạm đúp, thanh **Filmstrip**, chú thích rõ ràng, chọn nhiều để chuyển Album hoặc xóa hàng loạt.
   - **Video:** Đồng bộ tiêu đề từ `title` / `note` Web, tải thumbnail YouTube (`hqdefault.jpg`) và mở trình phát trực tiếp trong app.

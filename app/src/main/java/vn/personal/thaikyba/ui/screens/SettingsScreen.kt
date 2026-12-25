@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -39,6 +41,7 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -46,25 +49,30 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import vn.personal.thaikyba.data.AppThemeMode
 import vn.personal.thaikyba.data.GitHubUpdateChecker
 import vn.personal.thaikyba.data.PregnancyCalculator
@@ -97,8 +105,95 @@ private enum class ProtectedSection(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
+    state: ThaiKyUiState,
+    widthTier: ScreenWidthTier,
+    appVersionLabel: String,
+    onSelectTab: (Int) -> Unit,
+    onToggleMode: () -> Unit,
+    onSetThemeMode: (AppThemeMode) -> Unit,
+    onSetDynamicColor: (Boolean) -> Unit,
+    onUpdateModeAvatar: (Uri, Boolean) -> Unit,
+    onSaveMotherByWeek: (String, Int) -> Unit,
+    onSaveMotherMedical: (String, String, String, String, String) -> Unit,
+    onSaveBabyProfile: (String, String, String, Double, Double) -> Unit,
+    onCheckUpdates: () -> Unit,
+    onOpenUpdateDialog: () -> Unit,
+    onGoogleIdToken: (String) -> Unit,
+    onEmailAuth: (String, String, Boolean) -> Unit,
+    onAuthError: (String) -> Unit,
+    onSaveFamilySync: (String, String, String) -> Unit,
+    onSignOut: () -> Unit
+) {
+    val tabTitles = listOf("Hồ sơ & Giao diện", "Tài khoản & Đồng bộ")
+    val pagerState = rememberPagerState(initialPage = state.settingsTab.coerceIn(0, 1)) { 2 }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(state.settingsTab) {
+        val target = state.settingsTab.coerceIn(0, 1)
+        if (pagerState.currentPage != target) {
+            pagerState.animateScrollToPage(target)
+        }
+    }
+    LaunchedEffect(pagerState.currentPage) {
+        if (state.settingsTab != pagerState.currentPage) {
+            onSelectTab(pagerState.currentPage)
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        SecondaryTabRow(
+            selectedTabIndex = pagerState.currentPage,
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            tabTitles.forEachIndexed { index, title ->
+                Tab(
+                    selected = pagerState.currentPage == index,
+                    onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
+                    text = {
+                        Text(
+                            text = title,
+                            fontWeight = if (pagerState.currentPage == index) FontWeight.ExtraBold else FontWeight.SemiBold
+                        )
+                    }
+                )
+            }
+        }
+
+        HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+            when (page) {
+                0 -> SettingsProfilePane(
+                    state = state,
+                    widthTier = widthTier,
+                    appVersionLabel = appVersionLabel,
+                    onToggleMode = onToggleMode,
+                    onSetThemeMode = onSetThemeMode,
+                    onSetDynamicColor = onSetDynamicColor,
+                    onUpdateModeAvatar = onUpdateModeAvatar,
+                    onSaveMotherByWeek = onSaveMotherByWeek,
+                    onSaveMotherMedical = onSaveMotherMedical,
+                    onSaveBabyProfile = onSaveBabyProfile,
+                    onCheckUpdates = onCheckUpdates,
+                    onOpenUpdateDialog = onOpenUpdateDialog
+                )
+                else -> AuthAndSyncPane(
+                    state = state,
+                    widthTier = widthTier,
+                    onGoogleIdToken = onGoogleIdToken,
+                    onEmailAuth = onEmailAuth,
+                    onAuthError = onAuthError,
+                    onSaveFamilySync = onSaveFamilySync,
+                    onSignOut = onSignOut
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsProfilePane(
     state: ThaiKyUiState,
     widthTier: ScreenWidthTier,
     appVersionLabel: String,

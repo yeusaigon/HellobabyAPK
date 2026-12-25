@@ -1,0 +1,13 @@
+<resources>
+    <style name="Theme.ThaiKyBa" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.ThaiKyBa.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#14111D</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo_icon</item>
+        <item name="windowSplashScreenIconBackgroundColor">#211C31</item>
+        <item name="postSplashScreenTheme">@style/Theme.ThaiKyBa</item>
+    </style>
+</resources>

@@ -45,18 +45,20 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.AutoStories
-import androidx.compose.material.icons.filled.FamilyRestroom
+import androidx.compose.material.icons.filled.Collections
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material.icons.outlined.FamilyRestroom
+import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
@@ -93,6 +95,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -109,6 +112,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.pm.PackageInfoCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import vn.personal.thaikyba.data.AppThemeMode
@@ -118,6 +122,8 @@ import vn.personal.thaikyba.ui.MainHub
 import vn.personal.thaikyba.ui.ThaiKyUiState
 import vn.personal.thaikyba.ui.ThaiKyViewModel
 import vn.personal.thaikyba.ui.screens.FamilyHubScreen
+import vn.personal.thaikyba.ui.screens.FinanceVisitsScreen
+import vn.personal.thaikyba.ui.screens.HelloBabySplashOverlay
 import vn.personal.thaikyba.ui.screens.KnowledgeHubScreen
 import vn.personal.thaikyba.ui.screens.QuickLogBottomSheet
 import vn.personal.thaikyba.ui.screens.QuickLogKind
@@ -136,6 +142,7 @@ import vn.personal.thaikyba.ui.theme.luminousHeroBrush
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
@@ -170,6 +177,7 @@ fun HelloBabyNativeApp(
         AppThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
     var quickLogRequest by remember { mutableStateOf<QuickLogRequest?>(null) }
+    var splashDone by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -177,8 +185,14 @@ fun HelloBabyNativeApp(
     val appVersionLabel = remember(activity) {
         runCatching {
             val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
-            "v${info.versionName ?: "2.3.0"} (build ${PackageInfoCompat.getLongVersionCode(info)})"
-        }.getOrDefault("v2.3.0 (build 10)")
+            "v${info.versionName ?: "2.4.0"} (build ${PackageInfoCompat.getLongVersionCode(info)})"
+        }.getOrDefault("v2.4.0 (build 11)")
+    }
+    val appVersionShort = remember(activity) {
+        runCatching {
+            val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
+            "v${info.versionName ?: "2.4.0"}"
+        }.getOrDefault("v2.4.0")
     }
 
     LaunchedEffect(isDark) {
@@ -213,10 +227,11 @@ fun HelloBabyNativeApp(
     val destinations = remember {
         listOf(
             DrawerDestination(MainHub.TODAY, "Hôm nay", "Tổng quan", Icons.Filled.Home, Icons.Outlined.Home),
-            DrawerDestination(MainHub.TRACKING, "Theo dõi", "Chỉ số & lịch", Icons.Filled.Assessment, Icons.Outlined.Assessment),
+            DrawerDestination(MainHub.TRACKING, "Theo dõi", "Chỉ số sức khỏe & lịch", Icons.Filled.Assessment, Icons.Outlined.Assessment),
+            DrawerDestination(MainHub.FINANCE, "Sổ khám & Chi tiêu", "Khám bệnh & mua sắm", Icons.Filled.ReceiptLong, Icons.Outlined.ReceiptLong),
             DrawerDestination(MainHub.KNOWLEDGE, "Cẩm nang", "Kiến thức Mẹ & Bé", Icons.Filled.AutoStories, Icons.Outlined.AutoStories),
-            DrawerDestination(MainHub.FAMILY, "Kỷ niệm & Gia đình", "Album, Video & Đồng bộ", Icons.Filled.FamilyRestroom, Icons.Outlined.FamilyRestroom),
-            DrawerDestination(MainHub.SETTINGS, "Cài đặt & Hồ sơ", "Avatar, Y tế & Giao diện", Icons.Filled.Settings, Icons.Outlined.Settings)
+            DrawerDestination(MainHub.FAMILY, "Kỷ niệm", "Album ảnh & Video", Icons.Filled.Collections, Icons.Outlined.Collections),
+            DrawerDestination(MainHub.SETTINGS, "Cài đặt & Đồng bộ", "Hồ sơ, Giao diện & Tài khoản", Icons.Filled.Settings, Icons.Outlined.Settings)
         )
     }
 
@@ -225,81 +240,90 @@ fun HelloBabyNativeApp(
         dynamicColor = state.dynamicColorEnabled,
         isPostpartum = isPostpartum
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val widthTier = computeScreenWidthTier(maxWidth)
-            val isPermanentNav = widthTier == ScreenWidthTier.LARGE_TABLET
+        Box(modifier = Modifier.fillMaxSize()) {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val widthTier = computeScreenWidthTier(maxWidth)
+                val isPermanentNav = widthTier == ScreenWidthTier.LARGE_TABLET
 
-            if (isPermanentNav) {
-                PermanentNavigationDrawer(
-                    drawerContent = {
-                        PermanentDrawerSheet(
-                            modifier = Modifier.width(284.dp),
-                            drawerContainerColor = MaterialTheme.colorScheme.background
-                        ) {
-                            HelloBabyDrawerBody(
-                                state = state,
-                                destinations = destinations,
-                                appVersionLabel = appVersionLabel,
-                                onNavigate = vm::navigateHub,
-                                onToggleMode = vm::toggleMode,
-                                onCheckUpdateShortcut = {
-                                    vm.checkForUpdates(manual = true)
-                                    vm.openSettings()
-                                }
-                            )
+                if (isPermanentNav) {
+                    PermanentNavigationDrawer(
+                        drawerContent = {
+                            PermanentDrawerSheet(
+                                modifier = Modifier.width(284.dp),
+                                drawerContainerColor = MaterialTheme.colorScheme.background
+                            ) {
+                                HelloBabyDrawerBody(
+                                    state = state,
+                                    destinations = destinations,
+                                    appVersionLabel = appVersionLabel,
+                                    onNavigate = vm::navigateHub,
+                                    onToggleMode = vm::toggleMode,
+                                    onCheckUpdateShortcut = {
+                                        vm.checkForUpdates(manual = true)
+                                        vm.openSettings()
+                                    }
+                                )
+                            }
                         }
+                    ) {
+                        MainScaffoldContent(
+                            state = state,
+                            widthTier = widthTier,
+                            destinations = destinations,
+                            appVersionLabel = appVersionLabel,
+                            snackbarHostState = snackbarHostState,
+                            showMenuButton = false,
+                            onOpenMenu = {},
+                            onOpenQuickLog = { kind, edit -> quickLogRequest = QuickLogRequest(kind, edit) },
+                            vm = vm
+                        )
                     }
-                ) {
-                    MainScaffoldContent(
-                        state = state,
-                        widthTier = widthTier,
-                        destinations = destinations,
-                        appVersionLabel = appVersionLabel,
-                        snackbarHostState = snackbarHostState,
-                        showMenuButton = false,
-                        onOpenMenu = {},
-                        onOpenQuickLog = { kind, edit -> quickLogRequest = QuickLogRequest(kind, edit) },
-                        vm = vm
-                    )
-                }
-            } else {
-                ModalNavigationDrawer(
-                    drawerState = drawerState,
-                    drawerContent = {
-                        ModalDrawerSheet(
-                            modifier = Modifier.width(296.dp),
-                            drawerContainerColor = MaterialTheme.colorScheme.background
-                        ) {
-                            HelloBabyDrawerBody(
-                                state = state,
-                                destinations = destinations,
-                                appVersionLabel = appVersionLabel,
-                                onNavigate = {
-                                    vm.navigateHub(it)
-                                    scope.launch { drawerState.close() }
-                                },
-                                onToggleMode = vm::toggleMode,
-                                onCheckUpdateShortcut = {
-                                    vm.checkForUpdates(manual = true)
-                                    vm.openSettings()
-                                    scope.launch { drawerState.close() }
-                                }
-                            )
+                } else {
+                    ModalNavigationDrawer(
+                        drawerState = drawerState,
+                        drawerContent = {
+                            ModalDrawerSheet(
+                                modifier = Modifier.width(296.dp),
+                                drawerContainerColor = MaterialTheme.colorScheme.background
+                            ) {
+                                HelloBabyDrawerBody(
+                                    state = state,
+                                    destinations = destinations,
+                                    appVersionLabel = appVersionLabel,
+                                    onNavigate = {
+                                        vm.navigateHub(it)
+                                        scope.launch { drawerState.close() }
+                                    },
+                                    onToggleMode = vm::toggleMode,
+                                    onCheckUpdateShortcut = {
+                                        vm.checkForUpdates(manual = true)
+                                        vm.openSettings()
+                                        scope.launch { drawerState.close() }
+                                    }
+                                )
+                            }
                         }
+                    ) {
+                        MainScaffoldContent(
+                            state = state,
+                            widthTier = widthTier,
+                            destinations = destinations,
+                            appVersionLabel = appVersionLabel,
+                            snackbarHostState = snackbarHostState,
+                            showMenuButton = true,
+                            onOpenMenu = { scope.launch { drawerState.open() } },
+                            onOpenQuickLog = { kind, edit -> quickLogRequest = QuickLogRequest(kind, edit) },
+                            vm = vm
+                        )
                     }
-                ) {
-                    MainScaffoldContent(
-                        state = state,
-                        widthTier = widthTier,
-                        destinations = destinations,
-                        appVersionLabel = appVersionLabel,
-                        snackbarHostState = snackbarHostState,
-                        showMenuButton = true,
-                        onOpenMenu = { scope.launch { drawerState.open() } },
-                        onOpenQuickLog = { kind, edit -> quickLogRequest = QuickLogRequest(kind, edit) },
-                        vm = vm
-                    )
                 }
+            }
+
+            if (!splashDone) {
+                HelloBabySplashOverlay(
+                    versionShort = appVersionShort,
+                    onFinished = { splashDone = true }
+                )
             }
         }
     }
@@ -636,7 +660,7 @@ private fun MainScaffoldContent(
                         Surface(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .bouncyClick { vm.openFamilyTab(2) },
+                                .bouncyClick { vm.openSettingsTab(1) },
                             shape = CircleShape,
                             color = if (state.cloudSynced) semantic.mintContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                             border = BorderStroke(1.dp, semantic.hairlineBorder)
@@ -660,7 +684,7 @@ private fun MainScaffoldContent(
                     interactionSource = fabInteraction,
                     modifier = Modifier
                         .navigationBarsPadding()
-                        .size(58.dp)
+                        .size(56.dp)
                         .graphicsLayer {
                             scaleX = fabScale
                             scaleY = fabScale
@@ -670,18 +694,11 @@ private fun MainScaffoldContent(
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 5.dp)
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(Icons.Outlined.Add, contentDescription = "Thêm", modifier = Modifier.size(20.dp))
-                        Text(
-                            text = "Thêm",
-                            fontSize = 10.sp,
-                            lineHeight = 11.sp,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = "Ghi nhanh",
+                        modifier = Modifier.size(28.dp)
+                    )
                 }
             }
         }
@@ -706,15 +723,14 @@ private fun MainScaffoldContent(
                         onOpenSettings = vm::openSettings,
                         onOpenWeekGuide = vm::openGuideForWeek,
                         onOpenTrackingTab = vm::openTrackingTab,
+                        onOpenFinanceTab = vm::openFinanceTab,
                         onOpenKnowledgeTab = vm::openKnowledgeTab,
-                        onOpenFamilyTab = vm::openFamilyTab,
                         onOpenQuickLog = { kind, edit -> onOpenQuickLog(kind, edit) },
                         onQuickBottle = vm::quickLogBottle,
                         onQuickDiaper = vm::quickLogDiaper,
                         onStartLiveTimer = vm::startLiveTimer,
                         onStopLiveTimer = vm::stopAndSaveLiveTimer,
-                        onCancelLiveTimer = vm::cancelLiveTimer,
-                        onUpdateWater = vm::updateWater
+                        onCancelLiveTimer = vm::cancelLiveTimer
                     )
 
                     MainHub.TRACKING -> TrackingHubScreen(
@@ -726,14 +742,21 @@ private fun MainScaffoldContent(
                         onFinishKick = vm::finishAndSaveKickSession,
                         onCancelKick = vm::cancelKickSession,
                         onDeleteKick = vm::deleteKickSession,
-                        onToggleMilestone = vm::toggleMilestoneDone,
-                        onAddVisitNote = vm::addVisitNote,
-                        onDeleteVisitNote = vm::deleteVisitNote,
                         onDeleteVital = vm::deleteHealthVital,
                         onToggleBagItem = vm::toggleHospitalBag,
                         onAddBagItem = vm::addHospitalBag,
-                        onDeleteJournal = vm::deleteBabyJournalEntry,
                         onToggleVaccine = vm::toggleVaccine
+                    )
+
+                    MainHub.FINANCE -> FinanceVisitsScreen(
+                        state = state,
+                        widthTier = widthTier,
+                        onSelectTab = vm::setFinanceTab,
+                        onOpenQuickLog = { kind, edit -> onOpenQuickLog(kind, edit) },
+                        onAddVisitNote = vm::addVisitNote,
+                        onDeleteVisitNote = vm::deleteVisitNote,
+                        onToggleMilestone = vm::toggleMilestoneDone,
+                        onDeleteFinance = vm::deleteFinanceTx
                     )
 
                     MainHub.KNOWLEDGE -> KnowledgeHubScreen(
@@ -748,27 +771,20 @@ private fun MainScaffoldContent(
                     MainHub.FAMILY -> FamilyHubScreen(
                         state = state,
                         widthTier = widthTier,
-                        onSelectTab = vm::setFamilyTab,
-                        onOpenQuickLog = { kind, edit -> onOpenQuickLog(kind, edit) },
                         onAddPhotoUri = vm::addPhotoFromUri,
                         onUpdatePhotoNote = vm::updatePhotoNote,
                         onUpdatePhotosCategory = vm::updatePhotosCategory,
                         onDeletePhoto = vm::deletePhoto,
                         onDeletePhotosBatch = vm::deletePhotosBatch,
                         onAddVideo = vm::addVideoByUrl,
-                        onDeleteVideo = vm::deleteVideo,
-                        onDeleteFinance = vm::deleteFinanceTx,
-                        onGoogleIdToken = vm::signInWithGoogleIdToken,
-                        onEmailAuth = vm::signInWithEmail,
-                        onAuthError = vm::reportAuthError,
-                        onSaveFamilySync = vm::saveFamilySyncConfig,
-                        onSignOut = vm::signOut
+                        onDeleteVideo = vm::deleteVideo
                     )
 
                     MainHub.SETTINGS -> SettingsScreen(
                         state = state,
                         widthTier = widthTier,
                         appVersionLabel = appVersionLabel,
+                        onSelectTab = vm::setSettingsTab,
                         onToggleMode = vm::toggleMode,
                         onSetThemeMode = vm::setThemeMode,
                         onSetDynamicColor = vm::setDynamicColor,
@@ -777,7 +793,12 @@ private fun MainScaffoldContent(
                         onSaveMotherMedical = vm::updateMotherMedicalProfile,
                         onSaveBabyProfile = vm::updateBabyProfile,
                         onCheckUpdates = { vm.checkForUpdates(manual = true) },
-                        onOpenUpdateDialog = vm::openUpdateDialog
+                        onOpenUpdateDialog = vm::openUpdateDialog,
+                        onGoogleIdToken = vm::signInWithGoogleIdToken,
+                        onEmailAuth = vm::signInWithEmail,
+                        onAuthError = vm::reportAuthError,
+                        onSaveFamilySync = vm::saveFamilySyncConfig,
+                        onSignOut = vm::signOut
                     )
                 }
             }

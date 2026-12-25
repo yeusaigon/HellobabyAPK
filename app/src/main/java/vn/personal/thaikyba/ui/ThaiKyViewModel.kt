@@ -61,16 +61,18 @@ import kotlin.math.roundToInt
 enum class MainHub {
     TODAY,     // Hôm nay
     TRACKING,  // Theo dõi (HorizontalPager)
+    FINANCE,   // Sổ khám & Chi tiêu (gộp lịch sử khám bệnh + chi tiêu mua sắm)
     KNOWLEDGE, // Cẩm nang (Global SearchBar + Sơ sinh / 42 tuần / Dinh dưỡng / Thai giáo)
-    FAMILY,    // Kỷ niệm & Gia đình (Samsung Gallery, Video, Tài chính, Đồng bộ)
+    FAMILY,    // Kỷ niệm & Đồng bộ (Samsung Gallery, Video, Tài khoản & Đồng bộ)
     SETTINGS   // Cài đặt & Hồ sơ (Tách riêng, 2 Avatar chế độ, khóa bảo vệ Y tế/CCCD)
 }
 
 data class ThaiKyUiState(
     val activeHub: MainHub = MainHub.TODAY,
     val trackingTab: Int = 0,
+    val financeTab: Int = 0,
     val knowledgeTab: Int = 0,
-    val familyTab: Int = 0,
+    val settingsTab: Int = 0,
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val dynamicColorEnabled: Boolean = false,
     val profile: PregnancyProfile = PregnancyProfile(),
@@ -386,6 +388,14 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(trackingTab = tabIndex.coerceIn(0, 3)) }
     }
 
+    fun openFinanceTab(tabIndex: Int) {
+        _uiState.update { it.copy(activeHub = MainHub.FINANCE, financeTab = tabIndex.coerceIn(0, 1)) }
+    }
+
+    fun setFinanceTab(tabIndex: Int) {
+        _uiState.update { it.copy(financeTab = tabIndex.coerceIn(0, 1)) }
+    }
+
     fun openKnowledgeTab(tabIndex: Int) {
         _uiState.update { it.copy(activeHub = MainHub.KNOWLEDGE, knowledgeTab = tabIndex.coerceIn(0, 4)) }
     }
@@ -394,16 +404,16 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(knowledgeTab = tabIndex.coerceIn(0, 4)) }
     }
 
-    fun openFamilyTab(tabIndex: Int) {
-        _uiState.update { it.copy(activeHub = MainHub.FAMILY, familyTab = tabIndex.coerceIn(0, 2)) }
+    fun openSettingsTab(tabIndex: Int) {
+        _uiState.update { it.copy(activeHub = MainHub.SETTINGS, settingsTab = tabIndex.coerceIn(0, 1)) }
     }
 
-    fun setFamilyTab(tabIndex: Int) {
-        _uiState.update { it.copy(familyTab = tabIndex.coerceIn(0, 2)) }
+    fun setSettingsTab(tabIndex: Int) {
+        _uiState.update { it.copy(settingsTab = tabIndex.coerceIn(0, 1)) }
     }
 
     fun openSettings() {
-        _uiState.update { it.copy(activeHub = MainHub.SETTINGS) }
+        _uiState.update { it.copy(activeHub = MainHub.SETTINGS, settingsTab = 0) }
     }
 
     fun openGuideForWeek(week: Int) {
@@ -1212,31 +1222,90 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(completedMilestones = current) }
     }
 
-    fun addVisitNote(weekNumber: Int, title: String, note: String) {
+    fun addVisitNote(
+        weekNumber: Int,
+        title: String,
+        note: String,
+        isoDate: String = "",
+        timeLabel: String = "",
+        location: String = "",
+        doctorName: String = "",
+        costVnd: Long = 0L
+    ) {
         val cleanTitle = title.trim()
         val cleanNote = note.trim()
-        if (cleanTitle.isBlank() && cleanNote.isBlank()) return
-        val resolvedTitle = cleanTitle.ifBlank { "Ghi chú khám tuần $weekNumber" }
+        val cleanLocation = location.trim()
+        val cleanDoctor = doctorName.trim()
+        val cleanTime = timeLabel.trim()
+        val safeCost = costVnd.coerceAtLeast(0L)
+        if (cleanTitle.isBlank() && cleanNote.isBlank() && cleanLocation.isBlank()) return
+
+        val isPostpartum = _uiState.value.profile.appMode == "postpartum"
+        val resolvedWeek = if (isPostpartum) weekNumber.coerceIn(0, 42) else weekNumber.coerceIn(1, 42)
+        val parsedDate = runCatching { LocalDate.parse(isoDate.trim().take(10)) }.getOrDefault(LocalDate.now())
+        val resolvedIso = parsedDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
+        val resolvedLabel = parsedDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+        val resolvedTitle = cleanTitle.ifBlank {
+            cleanLocation.ifBlank {
+                if (isPostpartum) "Phiếu khám mẹ & bé" else "Ghi chú khám tuần $resolvedWeek"
+            }
+        }
+        val resolvedTime = cleanTime.ifBlank { LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")) }
+
         val item = VisitNote(
             id = "visit_${System.currentTimeMillis()}",
-            dateLabel = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
-            weekNumber = weekNumber.coerceIn(1, 42),
+            dateLabel = resolvedLabel,
+            weekNumber = resolvedWeek,
             title = resolvedTitle,
-            note = cleanNote
+            note = cleanNote,
+            timeLabel = resolvedTime,
+            location = cleanLocation,
+            doctorName = cleanDoctor,
+            costVnd = safeCost,
+            visitIsoDate = resolvedIso
         )
-        val updated = listOf(item) + _uiState.value.visitNotes
+        val updated = (listOf(item) + _uiState.value.visitNotes)
+            .sortedByDescending { "${it.visitIsoDate.ifBlank { "0000-00-00" }}_${it.timeLabel}" }
         store.saveVisitNotes(updated)
-        _uiState.update { it.copy(visitNotes = updated) }
+        val updatedTotalCost = updated.sumOf { it.costVnd }
+        _uiState.update {
+            it.copy(
+                visitNotes = updated,
+                profile = it.profile.copy(examCostVnd = updatedTotalCost),
+                snackbarMessage = "Đã lưu phiếu khám",
+                snackbarEventId = it.snackbarEventId + 1,
+                lastCreatedJournalId = null
+            )
+        }
         val uid = _uiState.value.authUid
         if (uid != null) {
-            viewModelScope.launch { runCatching { firebaseRepo.addVisitNote(uid, item.weekNumber, resolvedTitle, cleanNote) } }
+            viewModelScope.launch {
+                runCatching {
+                    firebaseRepo.addVisitNote(
+                        uid = uid,
+                        weekNumber = item.weekNumber,
+                        title = resolvedTitle,
+                        note = cleanNote,
+                        isoDate = resolvedIso,
+                        timeLabel = resolvedTime,
+                        location = cleanLocation,
+                        doctorName = cleanDoctor,
+                        costVnd = safeCost
+                    )
+                }
+            }
         }
     }
 
     fun deleteVisitNote(id: String) {
         val updated = _uiState.value.visitNotes.filterNot { it.id == id }
         store.saveVisitNotes(updated)
-        _uiState.update { it.copy(visitNotes = updated) }
+        _uiState.update {
+            it.copy(
+                visitNotes = updated,
+                profile = it.profile.copy(examCostVnd = updated.sumOf { v -> v.costVnd })
+            )
+        }
         val uid = _uiState.value.authUid
         if (uid != null) {
             viewModelScope.launch { runCatching { firebaseRepo.softDeleteVisitNote(uid, id) } }

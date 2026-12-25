@@ -42,16 +42,13 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.LocalDrink
 import androidx.compose.material.icons.outlined.MedicalServices
-import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -101,15 +98,14 @@ fun TodayScreen(
     onOpenSettings: () -> Unit,
     onOpenWeekGuide: (Int) -> Unit,
     onOpenTrackingTab: (Int) -> Unit,
+    onOpenFinanceTab: (Int) -> Unit,
     onOpenKnowledgeTab: (Int) -> Unit,
-    onOpenFamilyTab: (Int) -> Unit,
     onOpenQuickLog: (QuickLogKind, GrowthEntry?) -> Unit,
     onQuickBottle: (Int) -> Unit,
     onQuickDiaper: () -> Unit,
     onStartLiveTimer: (String) -> Unit,
     onStopLiveTimer: () -> Unit,
-    onCancelLiveTimer: () -> Unit,
-    onUpdateWater: (Int) -> Unit
+    onCancelLiveTimer: () -> Unit
 ) {
     val isPostpartum = state.profile.appMode == "postpartum"
     val isTablet = widthTier == ScreenWidthTier.TABLET || widthTier == ScreenWidthTier.LARGE_TABLET
@@ -121,6 +117,9 @@ fun TodayScreen(
     val todayPrefix = remember { LocalDate.now().toString() }
     val todayJournal = remember(state.babyJournalEntries, todayPrefix) {
         state.babyJournalEntries.filter { it.timestamp.startsWith(todayPrefix) }
+    }
+    val babyAge = remember(state.profile.babyInfo.dob) {
+        PregnancyCalculator.computeBabyAgeDetails(state.profile.babyInfo.dob)
     }
 
     val horizontalPad = if (isCompactPhone) 12.dp else 16.dp
@@ -135,7 +134,6 @@ fun TodayScreen(
         ) {
             // 1. SINGLE BIG CENTERPIECE AVATAR STRIP (NO duplicate TopBar avatar, NO external mode pill!)
             item {
-                val babyAge = PregnancyCalculator.computeBabyAgeDetails(state.profile.babyInfo.dob)
                 val avatarSize = if (isTablet) 86.dp else 78.dp
                 Row(
                     modifier = Modifier
@@ -323,7 +321,7 @@ fun TodayScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(22.dp))
-                            .bouncyClick { onOpenTrackingTab(1) },
+                            .bouncyClick { onOpenFinanceTab(0) },
                         shape = RoundedCornerShape(22.dp),
                         color = semantic.amberContainer,
                         border = BorderStroke(1.dp, semantic.hairlineBorder)
@@ -347,24 +345,30 @@ fun TodayScreen(
                 }
 
                 val bentoSection: @Composable () -> Unit = {
-                    val totalCost = state.profile.examCostVnd + state.profile.shoppingCostVnd
+                    val examCost = remember(state.visitNotes, state.profile.examCostVnd) {
+                        state.visitNotes.sumOf { it.costVnd }.takeIf { it > 0L } ?: state.profile.examCostVnd
+                    }
+                    val shopCost = remember(state.financeTxs, state.profile.shoppingCostVnd) {
+                        state.financeTxs.sumOf { it.amount }.takeIf { it > 0L } ?: state.profile.shoppingCostVnd
+                    }
+                    val totalCost = examCost + shopCost
                     val bagDone = state.hospitalBagItems.count { it.isChecked }
                     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text("Sức khỏe", style = MaterialTheme.typography.titleMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                             BentoMetricTile("Huyết áp", state.latestBpText ?: "Chưa đo", "Ghi chỉ số", semantic.pinkContainer, semantic.onPinkContainer, Modifier.weight(1f)) {
-                                onOpenTrackingTab(2)
+                                onOpenTrackingTab(1)
                             }
-                            BentoMetricTile("Đường huyết", state.latestBsText ?: "Chưa đo", "Đường huyết", semantic.blueContainer, semantic.onBlueContainer, Modifier.weight(1f)) {
-                                onOpenTrackingTab(2)
+                            BentoMetricTile("Đường huyết", state.latestBsText ?: "Chưa đo", "Ghi chỉ số", semantic.blueContainer, semantic.onBlueContainer, Modifier.weight(1f)) {
+                                onOpenTrackingTab(1)
                             }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            BentoMetricTile("Chi tiêu", "${vndFmt.format(totalCost)} đ", "${state.financeTxs.size} khoản", semantic.amberContainer, semantic.onAmberContainer, Modifier.weight(1f)) {
-                                onOpenFamilyTab(1)
+                            BentoMetricTile("Chi tiêu & Khám", "${vndFmt.format(totalCost)} đ", "${state.financeTxs.size} khoản · ${state.visitNotes.size} lượt", semantic.amberContainer, semantic.onAmberContainer, Modifier.weight(1f)) {
+                                onOpenFinanceTab(1)
                             }
                             BentoMetricTile("Đồ đi sinh", "$bagDone / ${state.hospitalBagItems.size}", "Kiểm tra", semantic.mintContainer, semantic.onMintContainer, Modifier.weight(1f)) {
-                                onOpenTrackingTab(3)
+                                onOpenTrackingTab(2)
                             }
                         }
                     }
@@ -415,7 +419,6 @@ fun TodayScreen(
             } else {
                 // ================= POSTPARTUM ZERO-FRICTION HUB =================
                 val baby = state.profile.babyInfo
-                val babyAge = PregnancyCalculator.computeBabyAgeDetails(baby.dob)
                 val latestPoint = state.growthEntries.lastOrNull()
                 val latestWeightWho = latestPoint?.let {
                     PregnancyCalculator.analyzeWhoPercentile(it.weight, state.whoTables, baby.gender, it.ageMonths, isWeight = true)
@@ -562,7 +565,7 @@ fun TodayScreen(
                                             contentColor = MaterialTheme.colorScheme.primary
                                         )
                                     ) {
-                                        Text("+ Đo bé", maxLines = 1, softWrap = false)
+                                        Text("Đo bé", maxLines = 1, softWrap = false)
                                     }
                                 }
 
@@ -579,7 +582,7 @@ fun TodayScreen(
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text("Ghi nhanh", style = MaterialTheme.typography.titleMedium)
                             Text(
-                                text = "Nhật ký",
+                                text = "WHO & Cân mẹ",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
@@ -635,57 +638,50 @@ fun TodayScreen(
                     }
                 }
 
-                val waterCard: @Composable () -> Unit = {
-                    val animatedWaterProgress by animateFloatAsState(
-                        targetValue = (state.waterGlasses / 12f).coerceIn(0f, 1f),
-                        animationSpec = tween(350),
-                        label = "WaterProgress"
-                    )
+                val visitSummaryStrip: @Composable () -> Unit = {
+                    val totalVisitCost = remember(state.visitNotes) { state.visitNotes.sumOf { it.costVnd } }
+                    val totalExpenseCost = remember(state.financeTxs) { state.financeTxs.sumOf { it.amount } }
+                    val grandTotal = totalVisitCost + totalExpenseCost
                     Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(22.dp),
-                        color = semantic.blueContainer
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .bouncyClick { onOpenFinanceTab(0) },
+                        shape = RoundedCornerShape(20.dp),
+                        color = semantic.purpleContainer
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Icon(Icons.Outlined.WaterDrop, contentDescription = null, tint = semantic.onBlueContainer, modifier = Modifier.size(20.dp))
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text(
-                                    text = "Nước lợi sữa: ${state.waterGlasses}/12 ly (${state.waterGlasses * 250} ml)",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = semantic.onBlueContainer
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    Icons.Outlined.MedicalServices,
+                                    contentDescription = null,
+                                    tint = semantic.onPurpleContainer,
+                                    modifier = Modifier.size(18.dp)
                                 )
-                                LinearProgressIndicator(
-                                    progress = { animatedWaterProgress },
-                                    modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(50)),
-                                    color = semantic.onBlueContainer,
-                                    trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
-                                )
-                            }
-                            if (state.waterGlasses > 0) {
-                                IconButton(
-                                    onClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        onUpdateWater(-1)
-                                    },
-                                    modifier = Modifier.size(32.dp)
-                                ) {
-                                    Icon(Icons.Outlined.Remove, contentDescription = "Giảm", tint = semantic.onBlueContainer, modifier = Modifier.size(18.dp))
+                                Column {
+                                    Text(
+                                        text = "Sổ khám & Chi tiêu (${state.visitNotes.size} lượt)",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = semantic.onPurpleContainer
+                                    )
+                                    Text(
+                                        text = if (grandTotal > 0L) "Tổng: ${vndFmt.format(grandTotal)} đ (Khám ${vndFmt.format(totalVisitCost)} đ)" else "Lưu lịch khám, bác sĩ, dặn dò & chi tiêu",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
                             }
-                            Button(
-                                onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    onUpdateWater(1)
-                                },
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                shape = RoundedCornerShape(50)
-                            ) {
-                                Text("+1 Ly", maxLines = 1, softWrap = false)
-                            }
+                            Text("Mở", style = MaterialTheme.typography.labelLarge, color = semantic.onPurpleContainer)
                         }
                     }
                 }
@@ -693,6 +689,7 @@ fun TodayScreen(
                 val activeMonth = state.selectedBabyMilestoneMonth ?: (babyAge?.months ?: 0).coerceIn(0, 24)
                 val resolvedKey = MILESTONE_KEYS.lastOrNull { it <= activeMonth } ?: 0
                 val milestone = state.babyMilestones.firstOrNull { it.month == resolvedKey }
+                val guideCount = state.newbornGuides.size.takeIf { it > 0 } ?: 14
 
                 val bentoSection: @Composable () -> Unit = {
                     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -709,7 +706,7 @@ fun TodayScreen(
                             BentoMetricTile(
                                 label = "Sơ sinh",
                                 value = "Tháng $resolvedKey · WHO",
-                                sub = milestone?.easyName?.ifBlank { milestone.headline } ?: "12 chuyên đề",
+                                sub = milestone?.easyName?.ifBlank { milestone.headline } ?: "$guideCount chuyên đề",
                                 containerColor = semantic.mintContainer,
                                 labelColor = semantic.onMintContainer,
                                 modifier = Modifier.weight(1f)
@@ -732,7 +729,7 @@ fun TodayScreen(
                                 containerColor = semantic.pinkContainer,
                                 labelColor = semantic.onPinkContainer,
                                 modifier = Modifier.weight(1f)
-                            ) { onOpenTrackingTab(2) }
+                            ) { onOpenTrackingTab(1) }
                         }
                     }
                 }
@@ -742,7 +739,7 @@ fun TodayScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(20.dp))
-                            .bouncyClick { onOpenKnowledgeTab(3) },
+                            .bouncyClick { onOpenKnowledgeTab(4) },
                         shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.errorContainer
                     ) {
@@ -764,7 +761,7 @@ fun TodayScreen(
                                 quickTapSection()
                             }
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                                waterCard()
+                                visitSummaryStrip()
                                 bentoSection()
                                 redAlertCard()
                             }
@@ -773,7 +770,7 @@ fun TodayScreen(
                 } else {
                     item { whoHeroCard() }
                     item { quickTapSection() }
-                    item { waterCard() }
+                    item { visitSummaryStrip() }
                     item { bentoSection() }
                     item { redAlertCard() }
                 }
@@ -942,6 +939,7 @@ fun BabyGrowthCanvasCurve(entries: List<GrowthEntry>) {
     val dotAccent = LocalSemanticColors.current.goldAccent
     val gridColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.14f)
     val dotCenter = MaterialTheme.colorScheme.surfaceContainerLowest
+    val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(8f, 8f)) }
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -964,7 +962,7 @@ fun BabyGrowthCanvasCurve(entries: List<GrowthEntry>) {
                         start = Offset(padX, y),
                         end = Offset(size.width - padX, y),
                         strokeWidth = 1.dp.toPx(),
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f))
+                        pathEffect = dashEffect
                     )
                 }
 

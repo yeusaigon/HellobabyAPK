@@ -1,6 +1,5 @@
 package vn.personal.thaikyba.ui.screens
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -31,8 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MonitorHeart
@@ -44,6 +40,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -59,6 +56,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -77,17 +75,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import vn.personal.thaikyba.R
-import vn.personal.thaikyba.data.CheckupMilestone
 import vn.personal.thaikyba.data.GrowthEntry
 import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.ui.ThaiKyUiState
 import vn.personal.thaikyba.ui.theme.LocalSemanticColors
 import vn.personal.thaikyba.ui.theme.ScreenWidthTier
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,72 +94,68 @@ fun TrackingHubScreen(
     onFinishKick: () -> Unit,
     onCancelKick: () -> Unit,
     onDeleteKick: (String) -> Unit,
-    onToggleMilestone: (Int) -> Unit,
-    onAddVisitNote: (Int, String, String) -> Unit,
-    onDeleteVisitNote: (String) -> Unit,
     onDeleteVital: (String) -> Unit,
     onToggleBagItem: (String) -> Unit,
     onAddBagItem: (String, String) -> Unit,
     // Postpartum
-    onDeleteJournal: (String) -> Unit,
     onToggleVaccine: (String) -> Unit
 ) {
     val isPostpartum = state.profile.appMode == "postpartum"
     val isTablet = widthTier >= ScreenWidthTier.TABLET
     val tabTitles = if (isPostpartum) {
-        listOf("Ăn / Ngủ / Tã", "WHO & Cân mẹ", "Tiêm chủng", "Sức khỏe & Khám")
+        listOf("WHO & Cân mẹ", "Tiêm chủng", "Huyết áp / Đường")
     } else {
-        listOf("Thai máy", "Sổ khám", "Huyết áp / Đường", "Đồ đi sinh")
+        listOf("Thai máy", "Huyết áp / Đường", "Đồ đi sinh")
     }
 
-    val pagerState = rememberPagerState(initialPage = state.trackingTab.coerceIn(0, 3)) { 4 }
-    val scope = rememberCoroutineScope()
+    key(isPostpartum) {
+        val pagerState = rememberPagerState(initialPage = state.trackingTab.coerceIn(0, tabTitles.lastIndex)) { tabTitles.size }
+        val scope = rememberCoroutineScope()
 
-    LaunchedEffect(state.trackingTab) {
-        val target = state.trackingTab.coerceIn(0, 3)
-        if (pagerState.currentPage != target) {
-            pagerState.animateScrollToPage(target)
+        LaunchedEffect(state.trackingTab, tabTitles.size) {
+            val target = state.trackingTab.coerceIn(0, tabTitles.lastIndex)
+            if (pagerState.currentPage != target) {
+                pagerState.animateScrollToPage(target)
+            }
         }
-    }
-    LaunchedEffect(pagerState.currentPage) {
-        if (state.trackingTab != pagerState.currentPage) {
-            onSelectTab(pagerState.currentPage)
-        }
-    }
-
-    Column(modifier = Modifier.fillMaxSize()) {
-        SecondaryScrollableTabRow(
-            selectedTabIndex = pagerState.currentPage,
-            edgePadding = if (isTablet) 24.dp else 12.dp,
-            containerColor = MaterialTheme.colorScheme.surface
-        ) {
-            tabTitles.forEachIndexed { index, title ->
-                Tab(
-                    selected = pagerState.currentPage == index,
-                    onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-                    text = { Text(title, fontWeight = if (pagerState.currentPage == index) FontWeight.ExtraBold else FontWeight.SemiBold) }
-                )
+        LaunchedEffect(pagerState.currentPage) {
+            if (state.trackingTab != pagerState.currentPage) {
+                onSelectTab(pagerState.currentPage)
             }
         }
 
-        HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                Box(
-                    modifier = if (isTablet) Modifier.widthIn(max = 960.dp).fillMaxSize() else Modifier.fillMaxSize()
-                ) {
-                    if (!isPostpartum) {
-                        when (page) {
-                            0 -> KickCounterPane(state, onIncrementKick, onFinishKick, onCancelKick, onDeleteKick)
-                            1 -> CheckupsPane(state, isTablet, onToggleMilestone, onAddVisitNote, onDeleteVisitNote)
-                            2 -> UnifiedHealthAndCheckupsPane(state, includeVisits = false, onOpenQuickLog = onOpenQuickLog, onDeleteVital = onDeleteVital, onAddVisitNote = onAddVisitNote, onDeleteVisitNote = onDeleteVisitNote)
-                            else -> HospitalBagPane(state, isTablet, onToggleBagItem, onAddBagItem)
-                        }
-                    } else {
-                        when (page) {
-                            0 -> BabyJournalPane(state, onOpenQuickLog, onDeleteJournal)
-                            1 -> GrowthAndMotherWeightPane(state, onOpenQuickLog)
-                            2 -> VaccinesPane(state, isTablet, onToggleVaccine)
-                            else -> UnifiedHealthAndCheckupsPane(state, includeVisits = true, onOpenQuickLog = onOpenQuickLog, onDeleteVital = onDeleteVital, onAddVisitNote = onAddVisitNote, onDeleteVisitNote = onDeleteVisitNote)
+        Column(modifier = Modifier.fillMaxSize()) {
+            SecondaryScrollableTabRow(
+                selectedTabIndex = pagerState.currentPage,
+                edgePadding = if (isTablet) 24.dp else 12.dp,
+                containerColor = MaterialTheme.colorScheme.surface
+            ) {
+                tabTitles.forEachIndexed { index, title ->
+                    Tab(
+                        selected = pagerState.currentPage == index,
+                        onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
+                        text = { Text(title, fontWeight = if (pagerState.currentPage == index) FontWeight.ExtraBold else FontWeight.SemiBold) }
+                    )
+                }
+            }
+
+            HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    Box(
+                        modifier = if (isTablet) Modifier.widthIn(max = 960.dp).fillMaxSize() else Modifier.fillMaxSize()
+                    ) {
+                        if (!isPostpartum) {
+                            when (page) {
+                                0 -> KickCounterPane(state, onIncrementKick, onFinishKick, onCancelKick, onDeleteKick)
+                                1 -> UnifiedHealthAndCheckupsPane(state, onOpenQuickLog = onOpenQuickLog, onDeleteVital = onDeleteVital)
+                                else -> HospitalBagPane(state, isTablet, onToggleBagItem, onAddBagItem)
+                            }
+                        } else {
+                            when (page) {
+                                0 -> GrowthAndMotherWeightPane(state, onOpenQuickLog)
+                                1 -> VaccinesPane(state, isTablet, onToggleVaccine)
+                                else -> UnifiedHealthAndCheckupsPane(state, onOpenQuickLog = onOpenQuickLog, onDeleteVital = onDeleteVital)
+                            }
                         }
                     }
                 }
@@ -303,142 +291,13 @@ private fun KickCounterPane(
 }
 
 @Composable
-private fun CheckupsPane(
-    state: ThaiKyUiState,
-    isTablet: Boolean,
-    onToggleMilestone: (Int) -> Unit,
-    onAddVisitNote: (Int, String, String) -> Unit,
-    onDeleteVisitNote: (String) -> Unit
-) {
-    var showAddDialog by remember { mutableStateOf(false) }
-
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Phiếu khám (${state.visitNotes.size})", style = MaterialTheme.typography.titleMedium)
-                FilledTonalButton(onClick = { showAddDialog = true }) {
-                    Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Thêm phiếu")
-                }
-            }
-        }
-
-        items(state.visitNotes, key = { it.id }) { note ->
-            Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Tuần ${note.weekNumber} · ${note.dateLabel}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        Text(note.title, style = MaterialTheme.typography.titleSmall)
-                        if (note.note.isNotBlank()) {
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(note.note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                    IconButton(onClick = { onDeleteVisitNote(note.id) }) {
-                        Icon(Icons.Outlined.DeleteOutline, contentDescription = "Xóa")
-                    }
-                }
-            }
-        }
-
-        item { Text("10 mốc khám chuẩn thai kỳ", style = MaterialTheme.typography.titleMedium) }
-        if (!isTablet) {
-            items(state.milestones, key = { it.week }) { milestone ->
-                MilestoneExpandableCard(
-                    milestone = milestone,
-                    isDone = state.completedMilestones.contains(milestone.week),
-                    onToggleDone = { onToggleMilestone(milestone.week) }
-                )
-            }
-        } else {
-            items(state.milestones.chunked(2), key = { "mrow_${it.first().week}" }) { rowItems ->
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    rowItems.forEach { milestone ->
-                        Box(modifier = Modifier.weight(1f)) {
-                            MilestoneExpandableCard(
-                                milestone = milestone,
-                                isDone = state.completedMilestones.contains(milestone.week),
-                                onToggleDone = { onToggleMilestone(milestone.week) }
-                            )
-                        }
-                    }
-                    if (rowItems.size == 1) Spacer(modifier = Modifier.weight(1f))
-                }
-            }
-        }
-    }
-
-    if (showAddDialog) {
-        var weekInput by remember { mutableStateOf(state.progress.currentWeek.toString()) }
-        var titleInput by remember { mutableStateOf("") }
-        var noteInput by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { showAddDialog = false },
-            title = { Text("Thêm ghi chú khám") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(value = weekInput, onValueChange = { weekInput = it.filter(Char::isDigit).take(2) }, label = { Text("Tuần thai") }, singleLine = true)
-                    OutlinedTextField(value = titleInput, onValueChange = { titleInput = it }, label = { Text("Phòng khám / Tiêu đề") }, singleLine = true)
-                    OutlinedTextField(value = noteInput, onValueChange = { noteInput = it }, label = { Text("Lời dặn bác sĩ") }, minLines = 2)
-                }
-            },
-            confirmButton = {
-                Button(onClick = {
-                    onAddVisitNote(weekInput.toIntOrNull() ?: state.progress.currentWeek, titleInput, noteInput)
-                    showAddDialog = false
-                }) { Text("Lưu") }
-            },
-            dismissButton = { TextButton(onClick = { showAddDialog = false }) { Text("Hủy") } }
-        )
-    }
-}
-
-@Composable
-private fun MilestoneExpandableCard(milestone: CheckupMilestone, isDone: Boolean, onToggleDone: () -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Surface(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable { expanded = !expanded },
-        shape = RoundedCornerShape(20.dp),
-        color = if (isDone) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f) else MaterialTheme.colorScheme.surfaceContainerLow
-    ) {
-        Column(modifier = Modifier.padding(14.dp).animateContentSize()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = isDone, onCheckedChange = { onToggleDone() })
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(milestone.title, style = MaterialTheme.typography.titleSmall)
-                    Text(milestone.timeWindow.ifBlank { "Tuần ${milestone.week}" }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                }
-                Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null)
-            }
-            if (expanded) {
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(milestone.desc, style = MaterialTheme.typography.bodyMedium)
-                if (milestone.tests.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text("Xét nghiệm: ${milestone.tests.joinToString(", ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun UnifiedHealthAndCheckupsPane(
     state: ThaiKyUiState,
-    includeVisits: Boolean,
     onOpenQuickLog: (QuickLogKind, GrowthEntry?) -> Unit,
-    onDeleteVital: (String) -> Unit,
-    onAddVisitNote: (Int, String, String) -> Unit,
-    onDeleteVisitNote: (String) -> Unit
+    onDeleteVital: (String) -> Unit
 ) {
     var showBpGuide by remember { mutableStateOf(false) }
     var showBsGuide by remember { mutableStateOf(false) }
-    var showAddVisit by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -527,37 +386,6 @@ private fun UnifiedHealthAndCheckupsPane(
                 }
             }
         }
-
-        if (includeVisits) {
-            item {
-                Row(modifier = Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Sổ khám mẹ & bé (${state.visitNotes.size})", style = MaterialTheme.typography.titleMedium)
-                    TextButton(onClick = { showAddVisit = true }) { Text("+ Phiếu khám") }
-                }
-            }
-            if (state.visitNotes.isEmpty()) {
-                item {
-                    Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                        Text("Chưa có phiếu khám hậu sản/nhi nào.", modifier = Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            } else {
-                items(state.visitNotes, key = { "pv_${it.id}" }) { note ->
-                    Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                        Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(note.dateLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                                Text(note.title, style = MaterialTheme.typography.titleSmall)
-                                if (note.note.isNotBlank()) Text(note.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            IconButton(onClick = { onDeleteVisitNote(note.id) }) {
-                                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Xóa")
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 
     if (showBpGuide) {
@@ -585,28 +413,6 @@ private fun UnifiedHealthAndCheckupsPane(
                 }
             },
             confirmButton = { TextButton(onClick = { showBsGuide = false }) { Text("Đóng") } }
-        )
-    }
-
-    if (showAddVisit) {
-        var title by remember { mutableStateOf("") }
-        var note by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { showAddVisit = false },
-            title = { Text("Thêm phiếu khám mẹ & bé") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Bệnh viện / Lý do khám") }, singleLine = true)
-                    OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("Lời dặn bác sĩ") }, minLines = 2)
-                }
-            },
-            confirmButton = {
-                Button(onClick = {
-                    if (title.isNotBlank() || note.isNotBlank()) onAddVisitNote(1, title, note)
-                    showAddVisit = false
-                }) { Text("Lưu") }
-            },
-            dismissButton = { TextButton(onClick = { showAddVisit = false }) { Text("Hủy") } }
         )
     }
 }
@@ -640,7 +446,9 @@ private fun HospitalBagPane(
                             Text("Giỏ đồ đi sinh", style = MaterialTheme.typography.titleMedium)
                             Text("Đã chuẩn bị $done/${state.hospitalBagItems.size} món", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                         }
-                        FilledTonalButton(onClick = { showAdd = true }) { Text("+ Thêm") }
+                        FilledTonalIconButton(onClick = { showAdd = true }, modifier = Modifier.size(40.dp)) {
+                            Icon(Icons.Outlined.Add, contentDescription = "Thêm món")
+                        }
                     }
                     LinearProgressIndicator(
                         progress = { animatedProgress },
@@ -719,99 +527,6 @@ private fun HospitalBagPane(
             },
             dismissButton = { TextButton(onClick = { showAdd = false }) { Text("Hủy") } }
         )
-    }
-}
-
-@Composable
-private fun BabyJournalPane(
-    state: ThaiKyUiState,
-    onOpenQuickLog: (QuickLogKind, GrowthEntry?) -> Unit,
-    onDeleteJournal: (String) -> Unit
-) {
-    val semantic = LocalSemanticColors.current
-    val todayPrefix = remember { LocalDate.now().toString() }
-    val todayEntries = remember(state.babyJournalEntries, todayPrefix) {
-        state.babyJournalEntries.filter { it.timestamp.startsWith(todayPrefix) }
-    }
-    val bottleMl = todayEntries.filter { it.type == "milk_bottle" }.sumOf { it.amount }
-    val breastMin = todayEntries.filter { it.type == "milk_breast" }.sumOf { it.duration }
-    val sleepMin = todayEntries.filter { it.type == "sleep" }.sumOf { it.duration }
-    val diapers = todayEntries.count { it.type == "diaper" }
-
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        item {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                JournalCompactStat("Bú bình", "$bottleMl ml", semantic.blueContainer, semantic.onBlueContainer, Modifier.weight(1f))
-                JournalCompactStat("Bú mẹ", "$breastMin p", semantic.pinkContainer, semantic.onPinkContainer, Modifier.weight(1f))
-                JournalCompactStat("Ngủ", "$sleepMin p", semantic.purpleContainer, semantic.onPurpleContainer, Modifier.weight(1f))
-                JournalCompactStat("Thay tã", "$diapers", semantic.mintContainer, semantic.onMintContainer, Modifier.weight(1f))
-            }
-        }
-
-        item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val actions = listOf(
-                    QuickLogKind.MILK_BOTTLE to "+ Bú bình",
-                    QuickLogKind.MILK_BREAST to "+ Bú mẹ",
-                    QuickLogKind.SLEEP to "+ Giấc ngủ",
-                    QuickLogKind.DIAPER to "+ Thay tã"
-                )
-                items(actions) { (kind, label) ->
-                    FilledTonalButton(onClick = { onOpenQuickLog(kind, null) }, shape = RoundedCornerShape(14.dp)) {
-                        Text(label)
-                    }
-                }
-            }
-        }
-
-        if (state.babyJournalEntries.isEmpty()) {
-            item {
-                Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                    Text("Chưa có nhật ký ăn/ngủ. Dùng nút phía trên hoặc 1 chạm trên Hôm nay.", modifier = Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        } else {
-            items(state.babyJournalEntries, key = { it.id }) { entry ->
-                val title = when (entry.type) {
-                    "milk_bottle" -> "Bú bình · ${entry.amount} ml"
-                    "milk_breast" -> "Bú mẹ · ${entry.duration} phút"
-                    "sleep" -> "Giấc ngủ · ${entry.duration} phút"
-                    else -> "Thay tã cho bé"
-                }
-                val ago = PregnancyCalculator.formatRelativeTimeAgo(entry.timestamp)
-                val timeFmt = runCatching {
-                    LocalDateTime.ofInstant(Instant.parse(entry.timestamp), ZoneId.systemDefault())
-                        .format(DateTimeFormatter.ofPattern("HH:mm dd/MM"))
-                }.getOrElse { entry.timestamp.take(16).replace("T", " ") }
-
-                Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                    Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                            Text(if (ago != null) "$timeFmt ($ago)" else timeFmt, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            if (entry.notes.isNotBlank()) Text(entry.notes, style = MaterialTheme.typography.bodySmall)
-                        }
-                        IconButton(onClick = { onDeleteJournal(entry.id) }) {
-                            Icon(Icons.Outlined.DeleteOutline, contentDescription = "Xóa")
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun JournalCompactStat(label: String, valText: String, bg: Color, fg: Color, modifier: Modifier) {
-    Surface(modifier = modifier, shape = RoundedCornerShape(16.dp), color = bg) {
-        Column(modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(valText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black, color = fg)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
     }
 }
 

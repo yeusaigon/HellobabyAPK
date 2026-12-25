@@ -85,7 +85,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
 import vn.personal.thaikyba.R
-import vn.personal.thaikyba.data.AlbumVideo
 import vn.personal.thaikyba.data.BabyMilestoneData
 import vn.personal.thaikyba.data.GrowthEntry
 import vn.personal.thaikyba.data.NewbornCareGuide
@@ -113,7 +112,6 @@ fun KnowledgeHubScreen(
     var activeStoryDialog by remember { mutableStateOf<ThaiGiaoStory?>(null) }
     var activeNewbornDialog by remember { mutableStateOf<NewbornCareGuide?>(null) }
     var activeDiseaseDialog by remember { mutableStateOf<PediatricDiseaseItem?>(null) }
-    var activeVideo by remember { mutableStateOf<AlbumVideo?>(null) }
     var previewIllustration by remember { mutableStateOf<Pair<Int, String>?>(null) }
 
     val openUrl: (String) -> Unit = { url ->
@@ -121,15 +119,8 @@ fun KnowledgeHubScreen(
             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
         }
     }
-    val playVideo: (String, String, String) -> Unit = { title, url, sourceLabel ->
-        val ytId = PregnancyCalculator.extractYouTubeId(url) ?: ""
-        activeVideo = AlbumVideo(
-            id = "edu_${ytId.ifBlank { title.hashCode() }}",
-            title = title,
-            youtubeId = ytId,
-            url = url,
-            dateLabel = sourceLabel.ifBlank { "Video hướng dẫn" }
-        )
+    val playVideo: (String, String, String) -> Unit = { _, url, _ ->
+        openUrl(url)
     }
 
     val tabTitles = if (isPostpartum) {
@@ -505,15 +496,6 @@ fun KnowledgeHubScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { activeDiseaseDialog = null }) { Text("Đóng") } }
-        )
-    }
-
-    val vid = activeVideo
-    if (vid != null) {
-        InAppVideoPlayerDialog(
-            video = vid,
-            onDismiss = { activeVideo = null },
-            onOpenExternal = { openUrl(vid.url) }
         )
     }
 

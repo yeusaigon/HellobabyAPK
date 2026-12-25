@@ -12,6 +12,7 @@ import vn.personal.thaikyba.data.GitHubUpdateChecker
 import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.data.PregnancyProfile
 import vn.personal.thaikyba.data.ThaiKyDataRepository
+import vn.personal.thaikyba.data.VisitNote
 import vn.personal.thaikyba.ui.screens.shouldConsumeViewerTransform
 import vn.personal.thaikyba.ui.theme.ScreenWidthTier
 import vn.personal.thaikyba.ui.theme.computeScreenWidthTier
@@ -313,5 +314,50 @@ class ThaiKyCoreTest {
         assertEquals(ScreenWidthTier.TABLET, computeScreenWidthTier(839.dp))
         assertEquals(ScreenWidthTier.LARGE_TABLET, computeScreenWidthTier(840.dp))
         assertEquals(ScreenWidthTier.LARGE_TABLET, computeScreenWidthTier(1200.dp))
+    }
+
+    @Test
+    fun `VisitNote supports postpartum fields and aggregates total clinic cost accurately`() {
+        val legacyNote = VisitNote(
+            id = "legacy_1",
+            dateLabel = "20/12/2026",
+            weekNumber = 36,
+            title = "Khám thai tuần 36",
+            note = "Tim thai ổn"
+        )
+        assertEquals("", legacyNote.timeLabel)
+        assertEquals("", legacyNote.location)
+        assertEquals("", legacyNote.doctorName)
+        assertEquals(0L, legacyNote.costVnd)
+
+        val postpartumVisit1 = VisitNote(
+            id = "pp_1",
+            dateLabel = "24/12/2026",
+            weekNumber = 0,
+            title = "Bé sốt nhẹ",
+            note = "Uống hạ sốt theo cân nặng, theo dõi thêm",
+            timeLabel = "09:15",
+            location = "BV Nhi Đồng 1",
+            doctorName = "BS. Minh",
+            costVnd = 350_000L,
+            visitIsoDate = "2026-12-24"
+        )
+        val postpartumVisit2 = VisitNote(
+            id = "pp_2",
+            dateLabel = "25/12/2026",
+            weekNumber = 0,
+            title = "Tái khám hô hấp",
+            note = "Phổi sạch, vệ sinh mũi bằng nước muối sinh lý",
+            timeLabel = "14:00",
+            location = "Phòng khám Nhi",
+            costVnd = 220_000L,
+            visitIsoDate = "2026-12-25"
+        )
+
+        val visits = listOf(legacyNote, postpartumVisit1, postpartumVisit2)
+        assertEquals(570_000L, visits.sumOf { it.costVnd })
+        assertEquals("09:15", postpartumVisit1.timeLabel)
+        assertEquals("BV Nhi Đồng 1", postpartumVisit1.location)
+        assertEquals("BS. Minh", postpartumVisit1.doctorName)
     }
 }

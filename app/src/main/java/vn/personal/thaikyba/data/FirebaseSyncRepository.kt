@@ -284,15 +284,28 @@ class FirebaseSyncRepository {
                     if (nextDate >= todayIso && (nextAppt == null || nextDate < nextAppt!!)) {
                         nextAppt = nextDate
                     }
-                    val clinic = doc.getString("clinicName") ?: doc.getString("doctor") ?: "Phiếu khám thai"
+                    val location = doc.getString("location")?.takeIf { it.isNotBlank() }
+                        ?: doc.getString("clinicName")?.takeIf { it.isNotBlank() }
+                        ?: ""
+                    val doctor = doc.getString("doctorName")?.takeIf { it.isNotBlank() }
+                        ?: doc.getString("doctor")?.takeIf { it.isNotBlank() }
+                        ?: ""
+                    val title = doc.getString("title")?.takeIf { it.isNotBlank() }
+                        ?: location.ifBlank { doctor.ifBlank { "Phiếu khám" } }
+                    val timeLabel = doc.getString("time") ?: ""
                     val notes = doc.getString("notes") ?: ""
                     val weekNum = (doc.get("week") as? Number)?.toInt()?.let { if (it in 1..42) it else 0 } ?: 0
                     VisitNote(
                         id = doc.id,
                         dateLabel = formatIsoToVi(dateStr),
                         weekNumber = weekNum,
-                        title = clinic,
-                        note = notes
+                        title = title,
+                        note = notes,
+                        timeLabel = timeLabel,
+                        location = location,
+                        doctorName = doctor,
+                        costVnd = cost,
+                        visitIsoDate = dateStr.trim().take(10)
                     )
                 }
                 latestSnapshot = latestSnapshot.copy(
@@ -881,13 +894,32 @@ class FirebaseSyncRepository {
         db.collection("users").document(target).collection("baby_kicks").document(sessionId).delete().await()
     }
 
-    suspend fun addVisitNote(uid: String, weekNumber: Int, title: String, note: String) {
+    suspend fun addVisitNote(
+        uid: String,
+        weekNumber: Int,
+        title: String,
+        note: String,
+        isoDate: String = "",
+        timeLabel: String = "",
+        location: String = "",
+        doctorName: String = "",
+        costVnd: Long = 0L
+    ) {
         val target = activeTargetUid ?: uid
+        val safeIsoDate = isoDate.trim().take(10).takeIf { runCatching { LocalDate.parse(it) }.isSuccess }
+            ?: LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
+        val cleanLocation = location.trim()
         val data = hashMapOf<String, Any?>(
-            "date" to LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE),
-            "clinicName" to title,
+            "date" to safeIsoDate,
+            "time" to timeLabel.trim(),
+            "location" to cleanLocation,
+            "clinicName" to cleanLocation.ifBlank { title.trim() },
+            "title" to title.trim(),
+            "doctor" to doctorName.trim(),
+            "doctorName" to doctorName.trim(),
             "week" to weekNumber,
-            "notes" to note,
+            "notes" to note.trim(),
+            "totalCost" to costVnd.coerceAtLeast(0L),
             "createdAt" to FieldValue.serverTimestamp(),
             "deletedAt" to null
         )

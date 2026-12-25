@@ -1,5 +1,30 @@
 # Changelog — Hello Baby Android
 
+## [2.4.0] - 2026-12-25 (versionCode: 11)
+### Màn hình khởi động, Sổ khám Nuôi con & Tinh giản giao diện
+- **Màn hình khởi động mang dấu ấn Hello Baby (kiểu Facebook Launch Screen):**
+  - Tích hợp `androidx.core:core-splashscreen:1.0.1` với icon `splash_logo_icon.png` vừa vùng an toàn Android 12+ và nền khớp chế độ Sáng/Tối (`#FFF9FB` / `#14111D`).
+  - Bổ sung `HelloBabySplashOverlay` chuyển cảnh lò xo mượt mà (~1s) chỉ chạy 1 lần khi mở ứng dụng.
+- **Tái cấu trúc menu điều hướng 6 mục rõ ràng & khoa học:**
+  - **Sổ khám & Chi tiêu (`FinanceVisitsScreen.kt`):** Gộp *Sổ khám bệnh* (đầy đủ ngày, giờ, địa điểm/phòng khám, lý do, bác sĩ, dặn dò & chi phí VNĐ + 10 mốc khám chuẩn khi ở chế độ *Thai kỳ*) và *Chi tiêu* vào chung 1 khu vực riêng có tổng hợp chi phí toàn bộ (**Khám bệnh + Mua sắm**).
+  - **Cài đặt & Đồng bộ (`SettingsScreen.kt` + `AuthAndSyncPane.kt`):** Đưa mục *Tài khoản & Đồng bộ Vợ–Chồng* vào tab thứ 2 ngay trong *Cài đặt*; nút trạng thái đám mây ở TopBar mở thẳng vào tab này.
+  - **Theo dõi (`TrackingHubScreen.kt`):** Gỡ bỏ hoàn toàn tab **Ăn / Ngủ / Tã** và tách *Sổ khám*, chỉ giữ 3 tab gọn sạch cho mỗi chế độ (*Thai kỳ:* Thai máy, Huyết áp / Đường, Đồ đi sinh · *Nuôi con:* WHO & Cân mẹ, Tiêm chủng, Huyết áp / Đường).
+  - **Kỷ niệm (`FamilyHubScreen.kt` + `GalleryComponents.kt`):** Toàn màn hình cho **Album ảnh kiểu Samsung Gallery & Video**; thiết kế lại toàn bộ thanh nút bấm cân đối (*3 pill bằng nhau `Ảnh` / `Album` / `Video` kèm badge số lượng gọn đẹp, nút tròn `+` đồng cỡ `46.dp`, dải lọc danh mục đồng cỡ `36.dp` thẳng hàng nút đổi lưới ảnh*).
+- **Loại bỏ mục Nước lợi sữa & chữ thừa trên nút `+`:**
+  - Gỡ bỏ hoàn toàn thẻ **Nước lợi sữa** khỏi trang chủ *Nuôi con* (`TodayScreen.kt`).
+  - Bỏ chữ `"Thêm"` trong nút nổi tròn `+` (`MainActivity.kt`, `56.dp`), rút gọn nút `+` thành icon-only gọn đẹp trong `GalleryComponents.kt`, `FinanceVisitsScreen.kt` (*Sổ khám & Chi tiêu*) và `TrackingHubScreen.kt` (*Giỏ đồ đi sinh*), đổi `"+ Đo bé"` → `"Đo bé"`.
+- **Nâng cấp `VisitNote` & đồng bộ Firestore tương thích ngược:**
+  - Mở rộng `VisitNote` với `timeLabel`, `location`, `doctorName`, `costVnd`, `visitIsoDate`, đồng bộ `LocalTrackerStore` và Cloud Firestore `users/{uid}/visits`.
+- **Mở video trực tiếp bằng app YouTube / trình duyệt mặc định:**
+  - Khi bấm vào bất kỳ video nào ở mục *Album / Video* (`GalleryComponents.kt`) hoặc *Cẩm nang Nhi khoa* (`KnowledgeHubScreen.kt`), app mở thẳng link ra ngoài bằng ứng dụng YouTube hoặc trình duyệt để xem mượt và không bị giới hạn nhúng.
+- **Rà soát ổn định & sửa lỗi giao diện:**
+  - Sửa lối tắt *Cảnh báo đỏ Mẹ & Bé* ở chế độ *Nuôi con* chuyển đúng tab **Cảnh báo & Kiêng kỵ** (`4`).
+  - Sửa phụ đề trùng lặp `"Đường huyết"` → `"Ghi chỉ số"`, sửa số chuyên đề dự phòng `12` → động (`14`).
+  - Bọc `key(isPostpartum)` quanh `HorizontalPager` khi đổi giữa 4 tab (*Thai kỳ*) và 5 tab (*Nuôi con*) để tránh lệch chỉ mục trang.
+  - Bổ sung `onReceivedError` + timeout an toàn 4 giây cho `InAppVideoPlayerDialog` để không treo vòng xoay tải.
+  - Tối ưu `remember` cho `babyAge` và `PathEffect` trong `BabyGrowthCanvasCurve`; xóa 2 file XML icon cũ không dùng (`ic_launcher_background.xml`, `ic_launcher_foreground.xml`).
+  - Mở rộng `ThaiKyCoreTest` lên **18/18 JUnit tests**.
+
 ## [2.3.0] - 2026-12-25 (versionCode: 10)
 ### Giao diện Marshmallow & Candy Pastel + Thích ứng đa màn hình
 - **Theme dễ thương, vui tươi (`DESIGN.md`, `Theme.kt`):** Bảng màu pastel kẹo bông (*Thai kỳ* ngọc hà, *Nuôi con* dâu sữa) và chế độ tối **Đêm Sao Ru Bé**; họa tiết mây/sao `CandyCloudBackdrop`, vòng hào quang cầu vồng quanh Avatar, bo góc marshmallow (`22–28.dp`) và hiệu ứng tương tác lò xo (`bouncyClick`, nhịp tim thai máy, progress bar & `animateContentSize`).

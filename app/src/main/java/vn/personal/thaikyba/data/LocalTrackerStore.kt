@@ -139,11 +139,16 @@ class LocalTrackerStore(context: Context) {
                 val obj = arr.getJSONObject(i)
                 add(
                     VisitNote(
-                        id = obj.getString("id"),
-                        dateLabel = obj.getString("dateLabel"),
-                        weekNumber = obj.getInt("weekNumber"),
-                        title = obj.getString("title"),
-                        note = obj.getString("note")
+                        id = obj.optString("id"),
+                        dateLabel = obj.optString("dateLabel"),
+                        weekNumber = obj.optInt("weekNumber", 0),
+                        title = obj.optString("title"),
+                        note = obj.optString("note"),
+                        timeLabel = obj.optString("timeLabel", ""),
+                        location = obj.optString("location", ""),
+                        doctorName = obj.optString("doctorName", ""),
+                        costVnd = obj.optLong("costVnd", 0L),
+                        visitIsoDate = obj.optString("visitIsoDate", "")
                     )
                 )
             }
@@ -152,7 +157,7 @@ class LocalTrackerStore(context: Context) {
 
     fun saveVisitNotes(notes: List<VisitNote>) {
         val arr = JSONArray()
-        notes.take(100).forEach { item ->
+        notes.take(150).forEach { item ->
             arr.put(
                 JSONObject().apply {
                     put("id", item.id)
@@ -160,6 +165,11 @@ class LocalTrackerStore(context: Context) {
                     put("weekNumber", item.weekNumber)
                     put("title", item.title)
                     put("note", item.note)
+                    put("timeLabel", item.timeLabel)
+                    put("location", item.location)
+                    put("doctorName", item.doctorName)
+                    put("costVnd", item.costVnd)
+                    put("visitIsoDate", item.visitIsoDate)
                 }
             )
         }
