@@ -1,5 +1,6 @@
 package vn.personal.thaikyba
 
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -11,6 +12,9 @@ import vn.personal.thaikyba.data.GitHubUpdateChecker
 import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.data.PregnancyProfile
 import vn.personal.thaikyba.data.ThaiKyDataRepository
+import vn.personal.thaikyba.ui.screens.shouldConsumeViewerTransform
+import vn.personal.thaikyba.ui.theme.ScreenWidthTier
+import vn.personal.thaikyba.ui.theme.computeScreenWidthTier
 import java.io.File
 import java.time.Instant
 import java.time.LocalDate
@@ -89,13 +93,20 @@ class ThaiKyCoreTest {
         assertEquals(25, dataset.whoTables.weightBoys.size)
         assertEquals(13, dataset.stories.size)
         assertEquals(21, dataset.hospitalBagDefaults.size)
-        assertEquals(12, dataset.newbornGuides.size)
+        assertEquals(14, dataset.newbornGuides.size)
+        assertEquals(10, dataset.pediatricDiseases.size)
         assertTrue(dataset.weeks.all { it.baby.isNotBlank() && it.mom.isNotBlank() })
-        assertTrue(dataset.newbornGuides.all { it.title.isNotBlank() && it.keyPoints.isNotEmpty() })
+        assertTrue(dataset.newbornGuides.all { it.title.isNotBlank() && it.keyPoints.isNotEmpty() && it.illustrationKey.isNotBlank() && it.sourceUrl.startsWith("https://") })
+        assertTrue(dataset.babyMilestones.all { it.illustrationKey.isNotBlank() && it.careTips.isNotEmpty() && it.sourceUrl.startsWith("https://") })
+        assertTrue(dataset.pediatricDiseases.all { it.homeCareSteps.isNotEmpty() && it.redFlags.isNotEmpty() && it.illustrationKey.isNotBlank() && it.sourceUrl.startsWith("https://") })
+        val allYtUrls = dataset.babyMilestones.map { it.youtubeUrl } +
+            dataset.newbornGuides.map { it.youtubeUrl } +
+            dataset.pediatricDiseases.map { it.youtubeUrl }
+        assertTrue(allYtUrls.filter { it.isNotBlank() }.all { PregnancyCalculator.extractYouTubeId(it) != null })
     }
 
     @Test
-    fun `searchKnowledge finds newborn care foods and milestones without Vietnamese accents`() {
+    fun `searchKnowledge finds newborn care pediatric diseases and milestones without Vietnamese accents`() {
         val candidates = listOf(
             File("src/main/assets/thaiky_data.json"),
             File("app/src/main/assets/thaiky_data.json")
@@ -110,9 +121,23 @@ class ThaiKyCoreTest {
             babyMilestones = dataset.babyMilestones,
             vaccines = dataset.vaccines,
             newbornGuides = dataset.newbornGuides,
-            stories = dataset.stories
+            stories = dataset.stories,
+            pediatricDiseases = dataset.pediatricDiseases
         )
         assertTrue(milkHits.any { it.kind == "newborn" && it.title.contains("Sữa mẹ") })
+
+        val diseaseHits = PregnancyCalculator.searchKnowledge(
+            query = "tay chan mieng",
+            weeks = dataset.weeks,
+            foods = dataset.foods,
+            precautions = dataset.precautions,
+            babyMilestones = dataset.babyMilestones,
+            vaccines = dataset.vaccines,
+            newbornGuides = dataset.newbornGuides,
+            stories = dataset.stories,
+            pediatricDiseases = dataset.pediatricDiseases
+        )
+        assertTrue(diseaseHits.any { it.kind == "disease" && it.title.contains("Tay Chân Miệng") })
 
         val jaundiceHits = PregnancyCalculator.searchKnowledge(
             query = "vang da",
@@ -268,5 +293,25 @@ class ThaiKyCoreTest {
         assertTrue(maskedCccd.endsWith("1234"))
         assertTrue(maskedCccd.contains("•"))
         assertEquals(maskedCccd.length, 12)
+    }
+
+    @Test
+    fun `shouldConsumeViewerTransform lets single-finger swipe reach HorizontalPager at 1x zoom`() {
+        assertFalse(shouldConsumeViewerTransform(scale = 1.0f, activePointerCount = 1))
+        assertFalse(shouldConsumeViewerTransform(scale = 1.01f, activePointerCount = 1))
+        assertTrue(shouldConsumeViewerTransform(scale = 1.0f, activePointerCount = 2))
+        assertTrue(shouldConsumeViewerTransform(scale = 2.0f, activePointerCount = 1))
+    }
+
+    @Test
+    fun `computeScreenWidthTier classifies compact phones, phones, and tablets accurately`() {
+        assertEquals(ScreenWidthTier.COMPACT_PHONE, computeScreenWidthTier(320.dp))
+        assertEquals(ScreenWidthTier.COMPACT_PHONE, computeScreenWidthTier(359.dp))
+        assertEquals(ScreenWidthTier.PHONE, computeScreenWidthTier(360.dp))
+        assertEquals(ScreenWidthTier.PHONE, computeScreenWidthTier(599.dp))
+        assertEquals(ScreenWidthTier.TABLET, computeScreenWidthTier(600.dp))
+        assertEquals(ScreenWidthTier.TABLET, computeScreenWidthTier(839.dp))
+        assertEquals(ScreenWidthTier.LARGE_TABLET, computeScreenWidthTier(840.dp))
+        assertEquals(ScreenWidthTier.LARGE_TABLET, computeScreenWidthTier(1200.dp))
     }
 }

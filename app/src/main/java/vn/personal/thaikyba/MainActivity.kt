@@ -10,13 +10,19 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +33,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -51,7 +56,6 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.FamilyRestroom
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.AlertDialog
@@ -59,15 +63,17 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
+import androidx.compose.material3.PermanentDrawerSheet
+import androidx.compose.material3.PermanentNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -91,12 +97,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
@@ -109,6 +115,7 @@ import vn.personal.thaikyba.data.AppThemeMode
 import vn.personal.thaikyba.data.GrowthEntry
 import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.ui.MainHub
+import vn.personal.thaikyba.ui.ThaiKyUiState
 import vn.personal.thaikyba.ui.ThaiKyViewModel
 import vn.personal.thaikyba.ui.screens.FamilyHubScreen
 import vn.personal.thaikyba.ui.screens.KnowledgeHubScreen
@@ -117,9 +124,14 @@ import vn.personal.thaikyba.ui.screens.QuickLogKind
 import vn.personal.thaikyba.ui.screens.SettingsScreen
 import vn.personal.thaikyba.ui.screens.TodayScreen
 import vn.personal.thaikyba.ui.screens.TrackingHubScreen
+import vn.personal.thaikyba.ui.theme.CandyCloudBackdrop
+import vn.personal.thaikyba.ui.theme.HelloBabyFontFamily
 import vn.personal.thaikyba.ui.theme.HelloBabyTheme
 import vn.personal.thaikyba.ui.theme.LocalSemanticColors
 import vn.personal.thaikyba.ui.theme.ProfileAvatarOrLogo
+import vn.personal.thaikyba.ui.theme.ScreenWidthTier
+import vn.personal.thaikyba.ui.theme.bouncyClick
+import vn.personal.thaikyba.ui.theme.computeScreenWidthTier
 import vn.personal.thaikyba.ui.theme.luminousHeroBrush
 
 class MainActivity : ComponentActivity() {
@@ -165,8 +177,8 @@ fun HelloBabyNativeApp(
     val appVersionLabel = remember(activity) {
         runCatching {
             val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
-            "v${info.versionName ?: "2.2.0"} (build ${PackageInfoCompat.getLongVersionCode(info)})"
-        }.getOrDefault("v2.2.0 (build 9)")
+            "v${info.versionName ?: "2.3.0"} (build ${PackageInfoCompat.getLongVersionCode(info)})"
+        }.getOrDefault("v2.3.0 (build 10)")
     }
 
     LaunchedEffect(isDark) {
@@ -200,11 +212,11 @@ fun HelloBabyNativeApp(
 
     val destinations = remember {
         listOf(
-            DrawerDestination(MainHub.TODAY, "Hôm nay", "Tổng quan & ghi nhanh", Icons.Filled.Home, Icons.Outlined.Home),
-            DrawerDestination(MainHub.TRACKING, "Theo dõi", "Sức khỏe, WHO & Nhật ký", Icons.Filled.Assessment, Icons.Outlined.Assessment),
-            DrawerDestination(MainHub.KNOWLEDGE, "Cẩm nang", "42 tuần, Sơ sinh & Dinh dưỡng", Icons.Filled.AutoStories, Icons.Outlined.AutoStories),
-            DrawerDestination(MainHub.FAMILY, "Kỷ niệm & Gia đình", "Album Samsung, Video & Đồng bộ", Icons.Filled.FamilyRestroom, Icons.Outlined.FamilyRestroom),
-            DrawerDestination(MainHub.SETTINGS, "Cài đặt & Hồ sơ", "2 Avatar, Y tế (CCCD) & Giao diện", Icons.Filled.Settings, Icons.Outlined.Settings)
+            DrawerDestination(MainHub.TODAY, "Hôm nay", "Tổng quan", Icons.Filled.Home, Icons.Outlined.Home),
+            DrawerDestination(MainHub.TRACKING, "Theo dõi", "Chỉ số & lịch", Icons.Filled.Assessment, Icons.Outlined.Assessment),
+            DrawerDestination(MainHub.KNOWLEDGE, "Cẩm nang", "Kiến thức Mẹ & Bé", Icons.Filled.AutoStories, Icons.Outlined.AutoStories),
+            DrawerDestination(MainHub.FAMILY, "Kỷ niệm & Gia đình", "Album, Video & Đồng bộ", Icons.Filled.FamilyRestroom, Icons.Outlined.FamilyRestroom),
+            DrawerDestination(MainHub.SETTINGS, "Cài đặt & Hồ sơ", "Avatar, Y tế & Giao diện", Icons.Filled.Settings, Icons.Outlined.Settings)
         )
     }
 
@@ -213,403 +225,80 @@ fun HelloBabyNativeApp(
         dynamicColor = state.dynamicColorEnabled,
         isPostpartum = isPostpartum
     ) {
-        val semantic = LocalSemanticColors.current
-        val activeAvatar = state.profile.activeAvatarBase64()
-        val babyAge = PregnancyCalculator.computeBabyAgeDetails(state.profile.babyInfo.dob)
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val widthTier = computeScreenWidthTier(maxWidth)
+            val isPermanentNav = widthTier == ScreenWidthTier.LARGE_TABLET
 
-        ModalNavigationDrawer(
-            drawerState = drawerState,
-            drawerContent = {
-                ModalDrawerSheet(
-                    modifier = Modifier.width(308.dp),
-                    drawerContainerColor = MaterialTheme.colorScheme.background
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 14.dp, vertical = 12.dp)
-                            .navigationBarsPadding(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        // Brand Identity Drawer Card
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(22.dp))
-                                .background(luminousHeroBrush())
+            if (isPermanentNav) {
+                PermanentNavigationDrawer(
+                    drawerContent = {
+                        PermanentDrawerSheet(
+                            modifier = Modifier.width(284.dp),
+                            drawerContainerColor = MaterialTheme.colorScheme.background
                         ) {
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(22.dp),
-                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0f),
-                                border = BorderStroke(1.dp, semantic.heroBorder)
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                    ) {
-                                        ProfileAvatarOrLogo(
-                                            avatarBase64 = activeAvatar,
-                                            contentDescription = "Avatar chế độ hiện tại",
-                                            modifier = Modifier.size(54.dp),
-                                            ringBorder = BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-                                        )
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = if (isPostpartum) state.profile.babyInfo.name else state.profile.motherName,
-                                                style = MaterialTheme.typography.titleMedium,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                            Text(
-                                                text = if (isPostpartum) {
-                                                    babyAge?.ageDisplay ?: "Chế độ Nuôi con"
-                                                } else {
-                                                    "Tuần ${state.progress.currentWeek} · Dự sinh ${state.progress.dueDateFormatted}"
-                                                },
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    }
-
-                                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                                        SegmentedButton(
-                                            selected = !isPostpartum,
-                                            onClick = { if (isPostpartum) vm.toggleMode() },
-                                            shape = SegmentedButtonDefaults.itemShape(0, 2)
-                                        ) { Text("Thai kỳ") }
-                                        SegmentedButton(
-                                            selected = isPostpartum,
-                                            onClick = { if (!isPostpartum) vm.toggleMode() },
-                                            shape = SegmentedButtonDefaults.itemShape(1, 2)
-                                        ) { Text("Nuôi con") }
-                                    }
+                            HelloBabyDrawerBody(
+                                state = state,
+                                destinations = destinations,
+                                appVersionLabel = appVersionLabel,
+                                onNavigate = vm::navigateHub,
+                                onToggleMode = vm::toggleMode,
+                                onCheckUpdateShortcut = {
+                                    vm.checkForUpdates(manual = true)
+                                    vm.openSettings()
                                 }
-                            }
-                        }
-
-                        HorizontalDivider(color = semantic.hairlineBorder)
-
-                        destinations.forEach { dest ->
-                            val selected = state.activeHub == dest.hub
-                            val hasUpdateDot = dest.hub == MainHub.SETTINGS && state.availableUpdate != null
-                            NavigationDrawerItem(
-                                selected = selected,
-                                onClick = {
-                                    vm.navigateHub(dest.hub)
-                                    scope.launch { drawerState.close() }
-                                },
-                                icon = {
-                                    BadgedBox(badge = { if (hasUpdateDot) Badge() }) {
-                                        Icon(
-                                            imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                            contentDescription = null
-                                        )
-                                    }
-                                },
-                                label = {
-                                    Column {
-                                        Text(
-                                            text = dest.label,
-                                            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold
-                                        )
-                                        Text(
-                                            text = dest.subtitle,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f) else MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                },
-                                badge = {
-                                    if (hasUpdateDot) {
-                                        Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.tertiary) {
-                                            Text(
-                                                "Mới",
-                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onTertiary
-                                            )
-                                        }
-                                    }
-                                },
-                                shape = RoundedCornerShape(16.dp),
-                                colors = NavigationDrawerItemDefaults.colors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                                    selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer
-                                )
                             )
                         }
-
-                        Spacer(modifier = Modifier.weight(1f))
-                        HorizontalDivider(color = semantic.hairlineBorder)
-
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
-                                .clickable {
+                    }
+                ) {
+                    MainScaffoldContent(
+                        state = state,
+                        widthTier = widthTier,
+                        destinations = destinations,
+                        appVersionLabel = appVersionLabel,
+                        snackbarHostState = snackbarHostState,
+                        showMenuButton = false,
+                        onOpenMenu = {},
+                        onOpenQuickLog = { kind, edit -> quickLogRequest = QuickLogRequest(kind, edit) },
+                        vm = vm
+                    )
+                }
+            } else {
+                ModalNavigationDrawer(
+                    drawerState = drawerState,
+                    drawerContent = {
+                        ModalDrawerSheet(
+                            modifier = Modifier.width(296.dp),
+                            drawerContainerColor = MaterialTheme.colorScheme.background
+                        ) {
+                            HelloBabyDrawerBody(
+                                state = state,
+                                destinations = destinations,
+                                appVersionLabel = appVersionLabel,
+                                onNavigate = {
+                                    vm.navigateHub(it)
+                                    scope.launch { drawerState.close() }
+                                },
+                                onToggleMode = vm::toggleMode,
+                                onCheckUpdateShortcut = {
                                     vm.checkForUpdates(manual = true)
                                     vm.openSettings()
                                     scope.launch { drawerState.close() }
-                                },
-                            shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerLow
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Icon(Icons.Outlined.SystemUpdate, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text("Hello Baby $appVersionLabel", style = MaterialTheme.typography.labelLarge)
-                                    Text(
-                                        text = state.updateStatusMessage ?: "Nhấn để kiểm tra bản mới trên GitHub",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
                                 }
-                            }
-                        }
-                    }
-                }
-            }
-        ) {
-            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                val isWideScreen = maxWidth >= 600.dp
-                val showFab = state.activeHub == MainHub.TODAY || state.activeHub == MainHub.TRACKING
-                val activeDest = destinations.first { it.hub == state.activeHub }
-
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    containerColor = MaterialTheme.colorScheme.background,
-                    contentWindowInsets = WindowInsets(0, 0, 0, 0),
-                    snackbarHost = {
-                        SnackbarHost(
-                            hostState = snackbarHostState,
-                            modifier = Modifier.navigationBarsPadding()
-                        )
-                    },
-                    topBar = {
-                        Surface(
-                            color = MaterialTheme.colorScheme.background,
-                            tonalElevation = 0.dp
-                        ) {
-                            Column(modifier = Modifier.statusBarsPadding()) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    // 3-STRIPE HAMBURGER MENU BUTTON
-                                    IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                                        BadgedBox(badge = { if (state.availableUpdate != null) Badge() }) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Menu,
-                                                contentDescription = "Mở menu",
-                                                tint = MaterialTheme.colorScheme.onSurface
-                                            )
-                                        }
-                                    }
-
-                                    // DISTINCT HELLO BABY WORDMARK + SCREEN CONTEXT
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = buildAnnotatedString {
-                                                withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) {
-                                                    append("Hello ")
-                                                }
-                                                withStyle(SpanStyle(color = semantic.goldAccent)) {
-                                                    append("Baby")
-                                                }
-                                            },
-                                            fontFamily = FontFamily.Serif,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 19.sp,
-                                            lineHeight = 22.sp
-                                        )
-                                        Text(
-                                            text = activeDest.label,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-
-                                    // SYNC INDICATOR
-                                    Surface(
-                                        modifier = Modifier
-                                            .clip(CircleShape)
-                                            .clickable { vm.openFamilyTab(2) },
-                                        shape = CircleShape,
-                                        color = if (state.cloudSynced) semantic.mintContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                                        border = BorderStroke(1.dp, semantic.hairlineBorder)
-                                    ) {
-                                        Icon(
-                                            imageVector = if (state.cloudSynced) Icons.Outlined.CloudDone else Icons.Outlined.CloudOff,
-                                            contentDescription = "Đồng bộ",
-                                            tint = if (state.cloudSynced) semantic.success else MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.padding(7.dp).size(17.dp)
-                                        )
-                                    }
-
-                                    // QUICK MODE TOGGLE CHIP
-                                    Surface(
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(50))
-                                            .clickable { vm.toggleMode() },
-                                        shape = RoundedCornerShape(50),
-                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                        border = BorderStroke(1.dp, semantic.heroBorder)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                        ) {
-                                            Icon(
-                                                Icons.Outlined.SwapHoriz,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(15.dp)
-                                            )
-                                            Text(
-                                                text = if (isPostpartum) "Nuôi con" else "Thai kỳ",
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                                            )
-                                        }
-                                    }
-
-                                    // ACTIVE MODE AVATAR -> OPEN SETTINGS
-                                    ProfileAvatarOrLogo(
-                                        avatarBase64 = activeAvatar,
-                                        contentDescription = "Mở Cài đặt & Hồ sơ",
-                                        modifier = Modifier
-                                            .size(36.dp)
-                                            .clickable { vm.openSettings() },
-                                        ringBorder = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-                                    )
-                                }
-                                HorizontalDivider(color = semantic.hairlineBorder.copy(alpha = 0.7f))
-                            }
-                        }
-                    },
-                    floatingActionButton = {
-                        if (showFab) {
-                            ExtendedFloatingActionButton(
-                                onClick = { quickLogRequest = QuickLogRequest() },
-                                modifier = Modifier.navigationBarsPadding(),
-                                icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-                                text = { Text(if (isPostpartum) "Ghi nhanh" else "Ghi nhanh", fontWeight = FontWeight.Bold) },
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
                             )
                         }
                     }
-                ) { innerPadding ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding)
-                            .navigationBarsPadding()
-                    ) {
-                        AnimatedContent(
-                            targetState = state.activeHub,
-                            transitionSpec = { fadeIn() togetherWith fadeOut() },
-                            label = "HubTransition"
-                        ) { hub ->
-                            when (hub) {
-                                MainHub.TODAY -> TodayScreen(
-                                    state = state,
-                                    isWideScreen = isWideScreen,
-                                    onOpenSettings = vm::openSettings,
-                                    onOpenWeekGuide = vm::openGuideForWeek,
-                                    onOpenTrackingTab = vm::openTrackingTab,
-                                    onOpenKnowledgeTab = vm::openKnowledgeTab,
-                                    onOpenFamilyTab = vm::openFamilyTab,
-                                    onOpenQuickLog = { kind, edit -> quickLogRequest = QuickLogRequest(kind, edit) },
-                                    onQuickBottle = vm::quickLogBottle,
-                                    onQuickDiaper = vm::quickLogDiaper,
-                                    onStartLiveTimer = vm::startLiveTimer,
-                                    onStopLiveTimer = vm::stopAndSaveLiveTimer,
-                                    onCancelLiveTimer = vm::cancelLiveTimer,
-                                    onUpdateWater = vm::updateWater
-                                )
-
-                                MainHub.TRACKING -> TrackingHubScreen(
-                                    state = state,
-                                    onSelectTab = vm::setTrackingTab,
-                                    onOpenQuickLog = { kind, edit -> quickLogRequest = QuickLogRequest(kind, edit) },
-                                    onIncrementKick = vm::incrementKick,
-                                    onFinishKick = vm::finishAndSaveKickSession,
-                                    onCancelKick = vm::cancelKickSession,
-                                    onDeleteKick = vm::deleteKickSession,
-                                    onToggleMilestone = vm::toggleMilestoneDone,
-                                    onAddVisitNote = vm::addVisitNote,
-                                    onDeleteVisitNote = vm::deleteVisitNote,
-                                    onDeleteVital = vm::deleteHealthVital,
-                                    onToggleBagItem = vm::toggleHospitalBag,
-                                    onAddBagItem = vm::addHospitalBag,
-                                    onDeleteJournal = vm::deleteBabyJournalEntry,
-                                    onToggleVaccine = vm::toggleVaccine
-                                )
-
-                                MainHub.KNOWLEDGE -> KnowledgeHubScreen(
-                                    state = state,
-                                    onSelectTab = vm::setKnowledgeTab,
-                                    onSelectGuideWeek = vm::selectGuideWeek,
-                                    onOpenQuickLog = { kind, edit -> quickLogRequest = QuickLogRequest(kind, edit) },
-                                    onDeleteMeal = vm::deleteNutritionMeal
-                                )
-
-                                MainHub.FAMILY -> FamilyHubScreen(
-                                    state = state,
-                                    onSelectTab = vm::setFamilyTab,
-                                    onOpenQuickLog = { kind, edit -> quickLogRequest = QuickLogRequest(kind, edit) },
-                                    onAddPhotoUri = vm::addPhotoFromUri,
-                                    onUpdatePhotoNote = vm::updatePhotoNote,
-                                    onUpdatePhotosCategory = vm::updatePhotosCategory,
-                                    onDeletePhoto = vm::deletePhoto,
-                                    onDeletePhotosBatch = vm::deletePhotosBatch,
-                                    onAddVideo = vm::addVideoByUrl,
-                                    onDeleteVideo = vm::deleteVideo,
-                                    onDeleteFinance = vm::deleteFinanceTx,
-                                    onGoogleIdToken = vm::signInWithGoogleIdToken,
-                                    onEmailAuth = vm::signInWithEmail,
-                                    onAuthError = vm::reportAuthError,
-                                    onSaveFamilySync = vm::saveFamilySyncConfig,
-                                    onSignOut = vm::signOut
-                                )
-
-                                MainHub.SETTINGS -> SettingsScreen(
-                                    state = state,
-                                    appVersionLabel = appVersionLabel,
-                                    onToggleMode = vm::toggleMode,
-                                    onSetThemeMode = vm::setThemeMode,
-                                    onSetDynamicColor = vm::setDynamicColor,
-                                    onUpdateModeAvatar = vm::updateModeAvatar,
-                                    onSaveMotherByWeek = vm::updateProfileByWeek,
-                                    onSaveMotherMedical = vm::updateMotherMedicalProfile,
-                                    onSaveBabyProfile = vm::updateBabyProfile,
-                                    onCheckUpdates = { vm.checkForUpdates(manual = true) },
-                                    onOpenUpdateDialog = vm::openUpdateDialog
-                                )
-                            }
-                        }
-                    }
+                ) {
+                    MainScaffoldContent(
+                        state = state,
+                        widthTier = widthTier,
+                        destinations = destinations,
+                        appVersionLabel = appVersionLabel,
+                        snackbarHostState = snackbarHostState,
+                        showMenuButton = true,
+                        onOpenMenu = { scope.launch { drawerState.open() } },
+                        onOpenQuickLog = { kind, edit -> quickLogRequest = QuickLogRequest(kind, edit) },
+                        vm = vm
+                    )
                 }
             }
         }
@@ -656,7 +345,7 @@ fun HelloBabyNativeApp(
                             contentScale = ContentScale.Crop
                         )
                         Column {
-                            Text("Cập nhật mới từ GitHub", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            Text("Bản cập nhật mới", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                             Text("Phiên bản ${release.tagName}", style = MaterialTheme.typography.titleLarge)
                         }
                     }
@@ -668,26 +357,430 @@ fun HelloBabyNativeApp(
                                 Text(release.notes, modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall)
                             }
                         }
-                        Text("Nguồn: yeusaigon/HellobabyAPK", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("yeusaigon/HellobabyAPK", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
                 confirmButton = {
                     Button(onClick = {
                         val url = release.apkDownloadUrl ?: release.htmlUrl
-                        runCatching {
-                            activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                        }
+                        runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
                         vm.dismissUpdateDialog()
-                    }) {
-                        Text("Tải APK mới")
-                    }
+                    }) { Text("Tải về") }
                 },
                 dismissButton = {
-                    TextButton(onClick = vm::skipAvailableUpdate) {
-                        Text("Bỏ qua bản này")
-                    }
+                    TextButton(onClick = vm::skipAvailableUpdate) { Text("Bỏ qua") }
                 }
             )
+        }
+    }
+}
+
+@Composable
+private fun HelloBabyDrawerBody(
+    state: ThaiKyUiState,
+    destinations: List<DrawerDestination>,
+    appVersionLabel: String,
+    onNavigate: (MainHub) -> Unit,
+    onToggleMode: () -> Unit,
+    onCheckUpdateShortcut: () -> Unit
+) {
+    val isPostpartum = state.profile.appMode == "postpartum"
+    val semantic = LocalSemanticColors.current
+    val activeAvatar = state.profile.activeAvatarBase64()
+    val babyAge = PregnancyCalculator.computeBabyAgeDetails(state.profile.babyInfo.dob)
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        // Playful Brand Identity Card with Mode Selector inside Drawer
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .background(luminousHeroBrush())
+        ) {
+            CandyCloudBackdrop(modifier = Modifier.matchParentSize())
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0f),
+                border = BorderStroke(1.dp, semantic.heroBorder)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        ProfileAvatarOrLogo(
+                            avatarBase64 = activeAvatar,
+                            contentDescription = "Avatar",
+                            modifier = Modifier.size(56.dp),
+                            rainbowRing = true
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (isPostpartum) state.profile.babyInfo.name else state.profile.motherName,
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = if (isPostpartum) {
+                                    babyAge?.ageDisplay ?: "Chế độ Nuôi con"
+                                } else {
+                                    "Tuần ${state.progress.currentWeek} · ${state.progress.dueDateFormatted}"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        SegmentedButton(
+                            selected = !isPostpartum,
+                            onClick = { if (isPostpartum) onToggleMode() },
+                            shape = SegmentedButtonDefaults.itemShape(0, 2)
+                        ) { Text("Thai kỳ") }
+                        SegmentedButton(
+                            selected = isPostpartum,
+                            onClick = { if (!isPostpartum) onToggleMode() },
+                            shape = SegmentedButtonDefaults.itemShape(1, 2)
+                        ) { Text("Nuôi con") }
+                    }
+                }
+            }
+        }
+
+        HorizontalDivider(color = semantic.hairlineBorder)
+
+        destinations.forEach { dest ->
+            val selected = state.activeHub == dest.hub
+            val hasUpdateDot = dest.hub == MainHub.SETTINGS && state.availableUpdate != null
+            NavigationDrawerItem(
+                selected = selected,
+                onClick = { onNavigate(dest.hub) },
+                icon = {
+                    BadgedBox(badge = { if (hasUpdateDot) Badge() }) {
+                        Icon(
+                            imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
+                            contentDescription = null
+                        )
+                    }
+                },
+                label = {
+                    Column {
+                        Text(
+                            text = dest.label,
+                            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold
+                        )
+                        Text(
+                            text = dest.subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f) else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                },
+                badge = {
+                    if (hasUpdateDot) {
+                        Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.tertiary) {
+                            Text(
+                                "Mới",
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onTertiary
+                            )
+                        }
+                    }
+                },
+                shape = RoundedCornerShape(18.dp),
+                colors = NavigationDrawerItemDefaults.colors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            )
+        }
+
+        Spacer(modifier = Modifier.weight(1f))
+        HorizontalDivider(color = semantic.hairlineBorder)
+
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .bouncyClick(onClick = onCheckUpdateShortcut),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(Icons.Outlined.SystemUpdate, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Hello Baby $appVersionLabel", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        text = state.updateStatusMessage ?: "Kiểm tra cập nhật",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MainScaffoldContent(
+    state: ThaiKyUiState,
+    widthTier: ScreenWidthTier,
+    destinations: List<DrawerDestination>,
+    appVersionLabel: String,
+    snackbarHostState: SnackbarHostState,
+    showMenuButton: Boolean,
+    onOpenMenu: () -> Unit,
+    onOpenQuickLog: (QuickLogKind?, GrowthEntry?) -> Unit,
+    vm: ThaiKyViewModel
+) {
+    val semantic = LocalSemanticColors.current
+    val showFab = state.activeHub == MainHub.TODAY || state.activeHub == MainHub.TRACKING
+    val activeDest = destinations.first { it.hub == state.activeHub }
+    val fabInteraction = remember { MutableInteractionSource() }
+    val fabPressed by fabInteraction.collectIsPressedAsState()
+    val fabScale by animateFloatAsState(
+        targetValue = if (fabPressed) 0.90f else 1f,
+        animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium),
+        label = "FabScale"
+    )
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.navigationBarsPadding()
+            )
+        },
+        topBar = {
+            Surface(color = MaterialTheme.colorScheme.background, tonalElevation = 0.dp) {
+                Column(modifier = Modifier.statusBarsPadding()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        if (showMenuButton) {
+                            Surface(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(13.dp))
+                                    .bouncyClick(onClick = onOpenMenu),
+                                shape = RoundedCornerShape(13.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer
+                            ) {
+                                Box(modifier = Modifier.padding(8.dp)) {
+                                    BadgedBox(badge = { if (state.availableUpdate != null) Badge() }) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Menu,
+                                            contentDescription = "Mở menu",
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        // Clean single-font wordmark + current hub (NO duplicate avatar, NO external mode toggle!)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = buildAnnotatedString {
+                                    withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) {
+                                        append("Hello ")
+                                    }
+                                    withStyle(SpanStyle(color = semantic.goldAccent)) {
+                                        append("Baby")
+                                    }
+                                },
+                                fontFamily = HelloBabyFontFamily,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 19.sp,
+                                lineHeight = 22.sp
+                            )
+                            Text(
+                                text = activeDest.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        // Quiet Cloud Sync Status Pill
+                        Surface(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .bouncyClick { vm.openFamilyTab(2) },
+                            shape = CircleShape,
+                            color = if (state.cloudSynced) semantic.mintContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = BorderStroke(1.dp, semantic.hairlineBorder)
+                        ) {
+                            Icon(
+                                imageVector = if (state.cloudSynced) Icons.Outlined.CloudDone else Icons.Outlined.CloudOff,
+                                contentDescription = "Đồng bộ",
+                                tint = if (state.cloudSynced) semantic.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(8.dp).size(18.dp)
+                            )
+                        }
+                    }
+                    HorizontalDivider(color = semantic.hairlineBorder.copy(alpha = 0.7f))
+                }
+            }
+        },
+        floatingActionButton = {
+            if (showFab) {
+                FloatingActionButton(
+                    onClick = { onOpenQuickLog(null, null) },
+                    interactionSource = fabInteraction,
+                    modifier = Modifier
+                        .navigationBarsPadding()
+                        .size(58.dp)
+                        .graphicsLayer {
+                            scaleX = fabScale
+                            scaleY = fabScale
+                        },
+                    shape = CircleShape,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 5.dp)
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(Icons.Outlined.Add, contentDescription = "Thêm", modifier = Modifier.size(20.dp))
+                        Text(
+                            text = "Thêm",
+                            fontSize = 10.sp,
+                            lineHeight = 11.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+                }
+            }
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .navigationBarsPadding()
+        ) {
+            AnimatedContent(
+                targetState = state.activeHub,
+                transitionSpec = {
+                    (fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 28 }) togetherWith fadeOut(tween(150))
+                },
+                label = "HubTransition"
+            ) { hub ->
+                when (hub) {
+                    MainHub.TODAY -> TodayScreen(
+                        state = state,
+                        widthTier = widthTier,
+                        onOpenSettings = vm::openSettings,
+                        onOpenWeekGuide = vm::openGuideForWeek,
+                        onOpenTrackingTab = vm::openTrackingTab,
+                        onOpenKnowledgeTab = vm::openKnowledgeTab,
+                        onOpenFamilyTab = vm::openFamilyTab,
+                        onOpenQuickLog = { kind, edit -> onOpenQuickLog(kind, edit) },
+                        onQuickBottle = vm::quickLogBottle,
+                        onQuickDiaper = vm::quickLogDiaper,
+                        onStartLiveTimer = vm::startLiveTimer,
+                        onStopLiveTimer = vm::stopAndSaveLiveTimer,
+                        onCancelLiveTimer = vm::cancelLiveTimer,
+                        onUpdateWater = vm::updateWater
+                    )
+
+                    MainHub.TRACKING -> TrackingHubScreen(
+                        state = state,
+                        widthTier = widthTier,
+                        onSelectTab = vm::setTrackingTab,
+                        onOpenQuickLog = { kind, edit -> onOpenQuickLog(kind, edit) },
+                        onIncrementKick = vm::incrementKick,
+                        onFinishKick = vm::finishAndSaveKickSession,
+                        onCancelKick = vm::cancelKickSession,
+                        onDeleteKick = vm::deleteKickSession,
+                        onToggleMilestone = vm::toggleMilestoneDone,
+                        onAddVisitNote = vm::addVisitNote,
+                        onDeleteVisitNote = vm::deleteVisitNote,
+                        onDeleteVital = vm::deleteHealthVital,
+                        onToggleBagItem = vm::toggleHospitalBag,
+                        onAddBagItem = vm::addHospitalBag,
+                        onDeleteJournal = vm::deleteBabyJournalEntry,
+                        onToggleVaccine = vm::toggleVaccine
+                    )
+
+                    MainHub.KNOWLEDGE -> KnowledgeHubScreen(
+                        state = state,
+                        widthTier = widthTier,
+                        onSelectTab = vm::setKnowledgeTab,
+                        onSelectGuideWeek = vm::selectGuideWeek,
+                        onOpenQuickLog = { kind, edit -> onOpenQuickLog(kind, edit) },
+                        onDeleteMeal = vm::deleteNutritionMeal
+                    )
+
+                    MainHub.FAMILY -> FamilyHubScreen(
+                        state = state,
+                        widthTier = widthTier,
+                        onSelectTab = vm::setFamilyTab,
+                        onOpenQuickLog = { kind, edit -> onOpenQuickLog(kind, edit) },
+                        onAddPhotoUri = vm::addPhotoFromUri,
+                        onUpdatePhotoNote = vm::updatePhotoNote,
+                        onUpdatePhotosCategory = vm::updatePhotosCategory,
+                        onDeletePhoto = vm::deletePhoto,
+                        onDeletePhotosBatch = vm::deletePhotosBatch,
+                        onAddVideo = vm::addVideoByUrl,
+                        onDeleteVideo = vm::deleteVideo,
+                        onDeleteFinance = vm::deleteFinanceTx,
+                        onGoogleIdToken = vm::signInWithGoogleIdToken,
+                        onEmailAuth = vm::signInWithEmail,
+                        onAuthError = vm::reportAuthError,
+                        onSaveFamilySync = vm::saveFamilySyncConfig,
+                        onSignOut = vm::signOut
+                    )
+
+                    MainHub.SETTINGS -> SettingsScreen(
+                        state = state,
+                        widthTier = widthTier,
+                        appVersionLabel = appVersionLabel,
+                        onToggleMode = vm::toggleMode,
+                        onSetThemeMode = vm::setThemeMode,
+                        onSetDynamicColor = vm::setDynamicColor,
+                        onUpdateModeAvatar = vm::updateModeAvatar,
+                        onSaveMotherByWeek = vm::updateProfileByWeek,
+                        onSaveMotherMedical = vm::updateMotherMedicalProfile,
+                        onSaveBabyProfile = vm::updateBabyProfile,
+                        onCheckUpdates = { vm.checkForUpdates(manual = true) },
+                        onOpenUpdateDialog = vm::openUpdateDialog
+                    )
+                }
+            }
         }
     }
 }

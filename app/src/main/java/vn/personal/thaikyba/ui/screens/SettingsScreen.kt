@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -69,6 +71,7 @@ import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.ui.ThaiKyUiState
 import vn.personal.thaikyba.ui.theme.LocalSemanticColors
 import vn.personal.thaikyba.ui.theme.ProfileAvatarOrLogo
+import vn.personal.thaikyba.ui.theme.ScreenWidthTier
 import vn.personal.thaikyba.ui.theme.luminousHeroBrush
 import kotlin.math.roundToInt
 
@@ -97,6 +100,7 @@ private enum class ProtectedSection(
 @Composable
 fun SettingsScreen(
     state: ThaiKyUiState,
+    widthTier: ScreenWidthTier,
     appVersionLabel: String,
     onToggleMode: () -> Unit,
     onSetThemeMode: (AppThemeMode) -> Unit,
@@ -150,8 +154,13 @@ fun SettingsScreen(
         mutableStateOf(if (state.profile.babyInfo.birthHeightCm > 0) state.profile.babyInfo.birthHeightCm.toString() else "")
     }
 
+    val maxFormWidth = if (widthTier >= ScreenWidthTier.TABLET) 760.dp else 960.dp
+
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .widthIn(max = maxFormWidth)
+            .fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 36.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
@@ -160,12 +169,12 @@ fun SettingsScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(22.dp))
+                    .clip(RoundedCornerShape(24.dp))
                     .background(luminousHeroBrush())
             ) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(24.dp),
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.0f),
                     border = BorderStroke(1.dp, semantic.heroBorder)
                 ) {
@@ -176,7 +185,7 @@ fun SettingsScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text("Ảnh đại diện 2 chế độ", style = MaterialTheme.typography.headlineSmall)
                             Text(
-                                "Tự động đổi ảnh đại diện theo chế độ Thai kỳ (Mẹ) hoặc Nuôi con (Bé).",
+                                "Tự đổi giữa ảnh Mẹ (Thai kỳ) và Bé (Nuôi con).",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -213,7 +222,7 @@ fun SettingsScreen(
         // 2. MODE & APPEARANCE SETTINGS
         item {
             Surface(
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(22.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
                 border = BorderStroke(1.dp, semantic.hairlineBorder)
             ) {
@@ -223,7 +232,7 @@ fun SettingsScreen(
                         Text("Chế độ & Giao diện", style = MaterialTheme.typography.titleMedium)
                     }
 
-                    Text("Chế độ theo dõi hiện tại", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Chế độ hiện tại", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         SegmentedButton(selected = !isPostpartum, onClick = { if (isPostpartum) onToggleMode() }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
                             Text("Thai kỳ")
@@ -233,7 +242,7 @@ fun SettingsScreen(
                         }
                     }
 
-                    Text("Chủ đề hiển thị", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Giao diện", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         SegmentedButton(selected = state.themeMode == AppThemeMode.SYSTEM, onClick = { onSetThemeMode(AppThemeMode.SYSTEM) }, shape = SegmentedButtonDefaults.itemShape(0, 3)) {
                             Text("Hệ thống")
@@ -242,7 +251,7 @@ fun SettingsScreen(
                             Text("Sáng")
                         }
                         SegmentedButton(selected = state.themeMode == AppThemeMode.DARK, onClick = { onSetThemeMode(AppThemeMode.DARK) }, shape = SegmentedButtonDefaults.itemShape(2, 3)) {
-                            Text("Tối OLED")
+                            Text("Đêm")
                         }
                     }
 
@@ -253,8 +262,8 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Material You (Màu theo máy)", style = MaterialTheme.typography.titleSmall)
-                                Text("Ưu tiên bảng màu hệ thống Android 12+", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Material You", style = MaterialTheme.typography.titleSmall)
+                                Text("Theo bảng màu hệ thống", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Switch(checked = state.dynamicColorEnabled, onCheckedChange = onSetDynamicColor)
                         }
@@ -266,11 +275,11 @@ fun SettingsScreen(
         // 3. MEDICAL & PERSONAL DOCUMENTS (DEFAULT LOCKED + MASKED + CONFIRMATION BEFORE EDIT & SAVE)
         item {
             Surface(
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(22.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
                 border = BorderStroke(1.dp, if (medicalUnlocked) MaterialTheme.colorScheme.primary else semantic.hairlineBorder)
             ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(modifier = Modifier.padding(16.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -285,7 +294,7 @@ fun SettingsScreen(
                             Column {
                                 Text("Thông tin Y tế & CCCD", style = MaterialTheme.typography.titleMedium)
                                 Text(
-                                    if (medicalUnlocked) "Đang mở khóa chỉnh sửa" else "Đã khóa an toàn tránh sửa nhầm",
+                                    if (medicalUnlocked) "Đang chỉnh sửa" else "Đã khóa",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (medicalUnlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -362,11 +371,11 @@ fun SettingsScreen(
         // 4. MOTHER PROFILE (LOCKED + CONFIRM)
         item {
             Surface(
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(22.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
                 border = BorderStroke(1.dp, if (motherUnlocked) MaterialTheme.colorScheme.primary else semantic.hairlineBorder)
             ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(modifier = Modifier.padding(16.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -421,11 +430,11 @@ fun SettingsScreen(
         // 5. BABY PROFILE (LOCKED + CONFIRM)
         item {
             Surface(
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(22.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
                 border = BorderStroke(1.dp, if (babyUnlocked) MaterialTheme.colorScheme.primary else semantic.hairlineBorder)
             ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(modifier = Modifier.padding(16.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -538,6 +547,7 @@ fun SettingsScreen(
                 }
             }
         }
+    }
     }
 
     // CONFIRMATION BEFORE CHANGING AVATAR

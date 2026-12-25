@@ -117,7 +117,13 @@ object ThaiKyDataRepository {
                         easyDesc = easy?.optString("description", "") ?: "",
                         feedingSleep = obj.optString("feedingSleep", ""),
                         playTips = obj.optStringList("playTips"),
-                        redFlags = obj.optStringList("redFlags")
+                        redFlags = obj.optStringList("redFlags"),
+                        illustrationKey = obj.optString("illustrationKey", ""),
+                        careTips = obj.optStringList("careTips"),
+                        sourceName = obj.optString("sourceName", ""),
+                        sourceUrl = obj.optString("sourceUrl", ""),
+                        youtubeTitle = obj.optString("youtubeTitle", ""),
+                        youtubeUrl = obj.optString("youtubeUrl", "")
                     )
                 )
             }
@@ -193,7 +199,41 @@ object ThaiKyDataRepository {
                         badge = obj.getString("badge"),
                         summary = obj.getString("summary"),
                         keyPoints = obj.optStringList("keyPoints"),
-                        warningSigns = obj.optStringList("warningSigns")
+                        warningSigns = obj.optStringList("warningSigns"),
+                        illustrationKey = obj.optString("illustrationKey", ""),
+                        secondaryIllustrationKey = obj.optString("secondaryIllustrationKey", ""),
+                        actionSteps = obj.optStringList("actionSteps"),
+                        sourceName = obj.optString("sourceName", ""),
+                        sourceUrl = obj.optString("sourceUrl", ""),
+                        youtubeTitle = obj.optString("youtubeTitle", ""),
+                        youtubeUrl = obj.optString("youtubeUrl", "")
+                    )
+                )
+            }
+        }
+
+        val diseasesJson = root.optJSONArray("pediatricDiseases") ?: JSONArray()
+        val pediatricDiseases = buildList {
+            for (i in 0 until diseasesJson.length()) {
+                val obj = diseasesJson.getJSONObject(i)
+                add(
+                    PediatricDiseaseItem(
+                        id = obj.getString("id"),
+                        name = obj.getString("name"),
+                        badge = obj.optString("badge", ""),
+                        category = obj.optString("category", "respiratory_fever"),
+                        ageRisk = obj.optString("ageRisk", ""),
+                        summary = obj.optString("summary", ""),
+                        symptoms = obj.optStringList("symptoms"),
+                        homeCareSteps = obj.optStringList("homeCareSteps"),
+                        avoidActions = obj.optStringList("avoidActions"),
+                        redFlags = obj.optStringList("redFlags"),
+                        illustrationKey = obj.optString("illustrationKey", ""),
+                        secondaryIllustrationKey = obj.optString("secondaryIllustrationKey", ""),
+                        sourceName = obj.optString("sourceName", ""),
+                        sourceUrl = obj.optString("sourceUrl", ""),
+                        youtubeTitle = obj.optString("youtubeTitle", ""),
+                        youtubeUrl = obj.optString("youtubeUrl", "")
                     )
                 )
             }
@@ -210,7 +250,8 @@ object ThaiKyDataRepository {
             vaccines = vaccines,
             stories = stories,
             hospitalBagDefaults = hospitalBagDefaults,
-            newbornGuides = newbornGuides
+            newbornGuides = newbornGuides,
+            pediatricDiseases = pediatricDiseases
         )
     }
 

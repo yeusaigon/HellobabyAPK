@@ -1708,7 +1708,18 @@
         "Không có phản xạ bú hoặc mút yếu, ngủ li bì không thức dậy đòi bú.",
         "Toàn thân mềm nhũn hoặc cơ cứng đờ liên tục.",
         "Vàng da đậm lan xuống ngực, bụng hoặc mắt lờ đờ."
-      ]
+      ],
+      "illustrationKey": "baby_m0_newborn",
+      "careTips": [
+        "Da kề da ngay sau sinh và cho bé bú sớm theo nhu cầu (8–12 cữ/ngày), không tráng miệng bằng nước lọc hay mật ong.",
+        "Luôn đặt bé nằm ngửa trên nệm phẳng chắc để ngủ, không gối cao, không thú bông hay chăn nặng quanh mặt bé.",
+        "Giữ cuống rốn sạch, khô thoáng và mặc tã gập mép dưới chân rốn; rốn thường tự rụng sau 7–14 ngày.",
+        "Theo dõi da bé dưới ánh sáng tự nhiên mỗi ngày để phát hiện sớm vàng da và quan sát số tã ướt (từ 6 tã/ngày sau ngày thứ 4)."
+      ],
+      "sourceName": "Bệnh viện Nhi Đồng 1 & WHO EENC",
+      "sourceUrl": "https://nhidong.org.vn/chuyen-muc/cac-van-de-ve-ron-o-tre-so-sinh-c3-976.aspx",
+      "youtubeTitle": "BV Nhi Đồng 1: Chăm sóc trẻ trong 2 tháng đầu đời",
+      "youtubeUrl": "https://www.youtube.com/watch?v=4baNrrJBGKU"
     },
     {
       "month": 1,
@@ -1747,7 +1758,17 @@
         "Không phản ứng với tiếng động mạnh bất ngờ (không giật mình).",
         "Mắt không dõi theo khuôn mặt mẹ ở cự ly gần.",
         "Không thể ngẩng đầu dù chỉ một chút khi nằm sấp."
-      ]
+      ],
+      "illustrationKey": "baby_m1_swaddle",
+      "careTips": [
+        "Nếu quấn chũn (swaddle) giúp bé ngủ yên, chỉ quấn vừa tay để hông và hai chân bé co duỗi tự nhiên (chữ M), ngưng quấn ngay khi bé có dấu hiệu tập lẫy.",
+        "Vỗ ợ hơi sau mỗi cữ bú bằng tư thế vác vai hoặc đặt bé ngồi tựa nhẹ 10–15 phút để giảm trớ sữa sinh lý.",
+        "Bắt đầu tập Tummy Time (nằm sấp khi bé thức, có người lớn quan sát) 1–2 lần/ngày, mỗi lần 1–3 phút để cổ và vai khỏe."
+      ],
+      "sourceName": "BV Nhi Đồng 1 & Global Health Media",
+      "sourceUrl": "https://nhidong.org.vn",
+      "youtubeTitle": "BV Từ Dũ: Tắm & Chăm sóc trẻ sơ sinh",
+      "youtubeUrl": "https://www.youtube.com/watch?v=gMuxgqepJAQ"
     },
     {
       "month": 2,
@@ -1786,7 +1807,17 @@
         "Chưa biết mỉm cười đáp lại khuôn mặt mẹ.",
         "Không dõi theo vật chuyển động trước mặt.",
         "Bàn tay luôn nắm chặt ngón cái bên trong không xòe ra."
-      ]
+      ],
+      "illustrationKey": "baby_m2_smile_rattle",
+      "careTips": [
+        "Mũi tiêm quan trọng mốc 2 tháng: Vắc-xin 5in1/6in1 mũi 1, uống ngừa tiêu chảy Rotavirus liều 1 và vắc-xin Phế cầu (PCV).",
+        "Nói chuyện trực diện cách mắt bé 20–30 cm và đáp lại tiếng gù ('a', 'ô') giúp kích thích ngôn ngữ và nụ cười xã hội.",
+        "Tăng dần thời gian Tummy Time lên tổng 15–20 phút mỗi ngày chia nhiều lượt ngắn khi bé tỉnh táo."
+      ],
+      "sourceName": "CDC Learn the Signs. Act Early (2 Months)",
+      "sourceUrl": "https://www.cdc.gov/ncbddd/actearly/milestones/index.html",
+      "youtubeTitle": "Tummy Time (nằm sấp) từ 0–6 tháng tuổi",
+      "youtubeUrl": "https://www.youtube.com/watch?v=n_4jQtrhofQ"
     },
     {
       "month": 3,
@@ -1826,7 +1857,17 @@
         "Đầu vẫn ngửa ra sau hoặc rũ xuống khi bế đứng.",
         "Không với tay nắm đồ vật hoặc không biết đưa tay vào miệng.",
         "Mắt lé hoặc không tập trung nhìn vào vật thể chuyển động."
-      ]
+      ],
+      "illustrationKey": "baby_m3_hands",
+      "careTips": [
+        "Bé thích ngậm mút nắm tay để khám phá cơ thể: hãy rửa tay cho bé sạch bằng nước ấm, tránh đeo bao tay liên tục suốt ngày gây hạn chế xúc giác.",
+        "Nhắc lịch tiêm 3 tháng: Vắc-xin 5in1/6in1 mũi 2, Rotavirus liều 2.",
+        "Không để bé nằm một tư thế ngửa đầu cố định suốt ngày; xoay nhẹ hướng ánh sáng/đồ chơi hai bên để phòng bẹt đầu (tư thế)."
+      ],
+      "sourceName": "CDC & AAP HealthyChildren",
+      "sourceUrl": "https://www.cdc.gov/ncbddd/actearly/milestones/index.html",
+      "youtubeTitle": "Global Health Media: Bé có bú đủ sữa không?",
+      "youtubeUrl": "https://www.youtube.com/watch?v=IWYTHLHrRms"
     },
     {
       "month": 4,
@@ -1865,7 +1906,17 @@
         "Không quay đầu tìm nguồn âm thanh quen thuộc.",
         "Chưa biết lật hoặc không thể chống tay nâng ngực khi nằm sấp.",
         "Không cười hoặc không giao tiếp bằng ánh mắt."
-      ]
+      ],
+      "illustrationKey": "baby_m4_tummy",
+      "careTips": [
+        "Bé đã bắt đầu lẫy (từ sấp sang ngửa hoặc ngược lại): tuyệt đối không rời mắt khi đặt bé trên giường cao, bàn thay tã không thanh chắn.",
+        "Bé bú tập trung hơn, có thể phân tâm bởi tiếng ồn xung quanh; mẹ nên cho bé bú ở nơi yên tĩnh khi bé đói.",
+        "Nhắc lịch tiêm 4 tháng: Mũi 3 vắc-xin 5in1/6in1 và nhắc lại Phế cầu."
+      ],
+      "sourceName": "CDC Developmental Milestones (4 Months)",
+      "sourceUrl": "https://www.cdc.gov/ncbddd/actearly/milestones/index.html",
+      "youtubeTitle": "Tummy Time (nằm sấp) cho bé 0–6 tháng",
+      "youtubeUrl": "https://www.youtube.com/watch?v=n_4jQtrhofQ"
     },
     {
       "month": 5,
@@ -1905,7 +1956,17 @@
         "Không với đồ chơi khi đưa ra trước mặt.",
         "Không thể giữ đầu ổn định khi ngồi dựa.",
         "Không tạo ra bất kỳ âm thanh ê a nào."
-      ]
+      ],
+      "illustrationKey": "baby_m5_playmat",
+      "careTips": [
+        "Bé hay với đồ vật và đưa ngay vào miệng: kiểm tra toàn bộ đồ chơi quanh bé phải lớn hơn lõi cuộn giấy vệ sinh để chống hóc dị vật.",
+        "Chưa vội cho ăn dặm sớm trước 6 tháng nếu chưa có chỉ định của bác sĩ; tiếp tục sữa mẹ hoặc sữa công thức làm nguồn dinh dưỡng chính.",
+        "Lót thảm xốp chắc chắn trên sàn để bé tự do tập trườn, lăn an toàn."
+      ],
+      "sourceName": "WHO & AAP Infant Care Guidelines",
+      "sourceUrl": "https://www.who.int/health-topics/infant-and-young-child-feeding",
+      "youtubeTitle": "Vinmec: Sơ cứu trẻ bị sặc sữa, hóc dị vật",
+      "youtubeUrl": "https://www.youtube.com/watch?v=RdTDS8S7Ej4"
     },
     {
       "month": 6,
@@ -1945,7 +2006,17 @@
         "Không thể ngồi dù có hỗ trợ.",
         "Không phản ứng khi được gọi tên.",
         "Không thể đưa đồ ăn hoặc đồ vật vào miệng."
-      ]
+      ],
+      "illustrationKey": "baby_m6_7_sit",
+      "careTips": [
+        "Khởi động ăn dặm tròn 6 tháng khi bé giữ cổ vững, ngồi có tựa, biết với thức ăn và hết phản xạ đẩy lưỡi: bắt đầu 1 bữa/ngày từ bột/cháo rây loãng rồi tăng độ thô.",
+        "Kiểm tra món mới từng loại 2–3 ngày để theo dõi dị ứng thực phẩm; không nêm muối, đường, nước mắm cho trẻ dưới 1 tuổi.",
+        "Bắt đầu vệ sinh nướu hoặc chiếc răng sữa đầu tiên bằng gạc rơ lưỡi thấm nước đun sôi để nguội sau cữ ăn và trước khi ngủ."
+      ],
+      "sourceName": "CDC Milestones (6 Months) & Viện Dinh Dưỡng",
+      "sourceUrl": "https://www.cdc.gov/ncbddd/actearly/milestones/index.html",
+      "youtubeTitle": "Vinmec: Các phương pháp cho trẻ ăn dặm",
+      "youtubeUrl": "https://www.youtube.com/watch?v=gk_387BQQS0"
     },
     {
       "month": 7,
@@ -1984,7 +2055,17 @@
         "Cơ bắp quá cứng hoặc quá mềm yếu, chân không chịu lực khi đặt đứng.",
         "Không chịu tự với hoặc với đồ vật bằng cả hai tay.",
         "Không biểu lộ tình cảm gắn bó với người chăm sóc chính."
-      ]
+      ],
+      "illustrationKey": "baby_m6_7_sit",
+      "careTips": [
+        "Tăng lên 2 bữa ăn dặm/ngày (vẫn duy trì khoảng 500–700 ml sữa/ngày); đa dạng đủ 4 nhóm chất: tinh bột, đạm (thịt, cá, lòng đỏ trứng), rau củ và dầu ăn trẻ em.",
+        "Tập uống nước lọc sạch bằng cốc/ống hút nhỏ sau ăn (15–30 ml mỗi lần, không uống quá nhiều làm no mất sữa).",
+        "Theo dõi răng nanh hoặc răng cửa mọc gây sưng nướu, chảy dãi; chườm nướu bằng khăn mát sạch giúp bé dễ chịu."
+      ],
+      "sourceName": "WHO Complementary Feeding & BV Nhi Đồng 1",
+      "sourceUrl": "https://www.who.int/health-topics/infant-and-young-child-feeding",
+      "youtubeTitle": "Bí kíp ăn dặm từ A–Z giúp mẹ nhàn tênh",
+      "youtubeUrl": "https://www.youtube.com/watch?v=S6ETkWicjj4"
     },
     {
       "month": 8,
@@ -2023,7 +2104,17 @@
         "Không thể ngồi vững khi đặt ngồi.",
         "Không biết chống chân chịu lực khi được đỡ đứng.",
         "Không bập bẹ các phụ âm như ba, ma, da."
-      ]
+      ],
+      "illustrationKey": "baby_m8_9_crawl",
+      "careTips": [
+        "Bé bắt đầu trườn bò nhanh và bốc nhón đồ nhỏ (kỹ năng gọng kìm): lắp bịt ổ điện, chốt tủ thuốc/hóa chất, bọc góc bàn nhọn.",
+        "Chuyển độ thô bữa ăn sang cháo hạt vỡ hoặc thức ăn băm nhỏ mềm để rèn phản xạ nhai, không kéo dài cháo xay nhuyễn quá lâu.",
+        "Tránh vừa ăn vừa xem điện thoại/tivi để bé học nhận biết cảm giác no đói tự nhiên."
+      ],
+      "sourceName": "AAP HealthyChildren & Viện Dinh Dưỡng",
+      "sourceUrl": "https://www.cdc.gov/ncbddd/actearly/milestones/index.html",
+      "youtubeTitle": "AloBacsi & BV Nhi Đồng: Táo bón ở trẻ ăn dặm",
+      "youtubeUrl": "https://www.youtube.com/watch?v=shJDVaruw4o"
     },
     {
       "month": 9,
@@ -2062,7 +2153,17 @@
         "Không bò hoặc không có bất kỳ hình thức di chuyển nào (lết mông, trườn).",
         "Không biết dùng ngón tay chỉ trỏ.",
         "Không nhận biết tên mình khi được gọi."
-      ]
+      ],
+      "illustrationKey": "baby_m8_9_crawl",
+      "careTips": [
+        "Sàng lọc phát triển chuẩn AAP ở mốc 9 tháng tại kỳ khám sức khỏe định kỳ; trao đổi ngay nếu bé chưa biết ngồi vững hoặc không quay đầu khi gọi tên.",
+        "Tiêm phòng Sởi đơn mũi 1 (9 tháng theo lịch tiêm chủng mở rộng Việt Nam) và nhắc cúm mùa.",
+        "Ăn dặm 2–3 bữa/ngày kèm trái cây nghiền/cắt hạt lựu mềm; khuyến khích bé tự bốc ăn món mềm (finger food)."
+      ],
+      "sourceName": "CDC Developmental Milestones (9 Months)",
+      "sourceUrl": "https://www.cdc.gov/ncbddd/actearly/milestones/index.html",
+      "youtubeTitle": "Bí kíp ăn dặm từ A–Z cho bé",
+      "youtubeUrl": "https://www.youtube.com/watch?v=S6ETkWicjj4"
     },
     {
       "month": 10,
@@ -2101,7 +2202,17 @@
         "Không đứng được dù có người đỡ.",
         "Không biết vẫy tay chào hoặc không bắt chước các cử chỉ đơn giản.",
         "Không có hứng thú tương tác với người thân."
-      ]
+      ],
+      "illustrationKey": "baby_m10_11_teeth",
+      "careTips": [
+        "Khi bé đã vịn đứng và đi men theo ghế/cũi, hãy hạ thấp dát giường cũi xuống mức thấp nhất để bé không trèo ngã ra ngoài.",
+        "Chải răng sữa bằng bàn chải lông cực mềm và kem đánh răng trẻ em không chứa fluor (hoặc lượng cỡ hạt gạo nếu bác sĩ khuyên) ngày 2 lần.",
+        "Chơi ú òa, giấu đồ chơi dưới khăn để rèn nhận thức 'vật thể vẫn tồn tại dù khuất tầm nhìn'."
+      ],
+      "sourceName": "CDC & AAP Developmental Care",
+      "sourceUrl": "https://www.cdc.gov/ncbddd/actearly/milestones/index.html",
+      "youtubeTitle": "Hướng dẫn vệ sinh răng miệng cho trẻ",
+      "youtubeUrl": "https://www.youtube.com/watch?v=RisBwzcV4f0"
     },
     {
       "month": 11,
@@ -2140,7 +2251,17 @@
         "Không thể bò hoặc không thể đứng vịn.",
         "Không học được cách dùng cử chỉ như lắc đầu, gật đầu, vẫy tay.",
         "Mất đi các kỹ năng đã từng làm được trước đây."
-      ]
+      ],
+      "illustrationKey": "baby_m10_11_teeth",
+      "careTips": [
+        "Tăng dần 3 bữa chính/ngày (cháo đặc/cơm nát); xen kẽ 1–2 bữa phụ sữa chua, trái cây tươi.",
+        "Cho bé đi chân trần trên mặt sàn sạch an toàn trong nhà giúp bàn chân cảm nhận mặt đất tốt hơn khi tập đứng và bước đi.",
+        "Hạn chế tuyệt đối mật ong nguyên chất dưới 12 tháng tuổi để phòng nguy cơ ngộ độc botulinum."
+      ],
+      "sourceName": "WHO & Bộ Y tế Việt Nam",
+      "sourceUrl": "https://www.who.int/health-topics/infant-and-young-child-feeding",
+      "youtubeTitle": "Vinmec: Các phương pháp cho trẻ ăn dặm",
+      "youtubeUrl": "https://www.youtube.com/watch?v=gk_387BQQS0"
     },
     {
       "month": 12,
@@ -2179,7 +2300,17 @@
         "Chưa biết đứng vịn hoặc không thể đứng chịu lực trên hai chân.",
         "Không nói được bất kỳ từ đơn có nghĩa nào.",
         "Không biết chỉ tay vào đồ vật hoặc không giao tiếp bằng ánh mắt."
-      ]
+      ],
+      "illustrationKey": "baby_m12_steps",
+      "careTips": [
+        "Từ tròn 1 tuổi, thức ăn đặc (cơm nát, thức ăn cắt nhỏ gia đình ít gia vị) chuyển thành nguồn năng lượng chính, sữa (mẹ / tươi thanh trùng tiệt trùng không đường) khoảng 350–500 ml/ngày.",
+        "Tập bỏ bình bú ban đêm dần chuyển sang uống cốc để bảo vệ men răng sữa và giảm sâu răng sớm.",
+        "Mũi tiêm mốc 12 tháng: Sởi – Quai bị – Rubella (MMR), Thủy đậu, Viêm não Nhật Bản."
+      ],
+      "sourceName": "CDC Milestones (12 Months) & VNVC",
+      "sourceUrl": "https://www.cdc.gov/ncbddd/actearly/milestones/index.html",
+      "youtubeTitle": "BV Nhi Đồng 1: Chăm sóc trẻ từ A–Z & Ăn dặm",
+      "youtubeUrl": "https://www.youtube.com/watch?v=S6ETkWicjj4"
     },
     {
       "month": 18,
@@ -2218,7 +2349,17 @@
         "Chưa biết đi độc lập.",
         "Nói dưới 6 từ đơn, không biết bắt chước từ mới.",
         "Không chỉ tay để chia sẻ sự chú ý với bố mẹ (ví dụ: thấy máy bay trên trời không chỉ cho mẹ xem)."
-      ]
+      ],
+      "illustrationKey": "baby_m18_toddler",
+      "careTips": [
+        "Sàng lọc phát triển & tự kỷ chuẩn AAP tại mốc 18 tháng (M-CHAT-R): chú ý giao tiếp mắt, chỉ tay khoe đồ vật và làm theo hiệu lệnh 1 bước.",
+        "Khuyến khích bé tự cầm thìa xúc ăn dù còn rơi vãi và uống cốc không nắp.",
+        "Chưa cho tiếp xúc thụ động màn hình TV/điện thoại (khuyến cáo WHO/AAP dưới 18–24 tháng tránh màn hình, ngoại trừ gọi video với người thân)."
+      ],
+      "sourceName": "CDC Learn the Signs. Act Early (18 Months)",
+      "sourceUrl": "https://www.cdc.gov/ncbddd/actearly/milestones/index.html",
+      "youtubeTitle": "BV Nhi Đồng 1: Phòng ngừa Tay chân miệng trẻ nhỏ",
+      "youtubeUrl": "https://www.youtube.com/watch?v=7EQOx2fvX64"
     },
     {
       "month": 24,
@@ -2257,7 +2398,17 @@
         "Không nói được câu 2 từ có nghĩa.",
         "Không biết bắt chước hành động hoặc từ ngữ của người lớn.",
         "Không thể chạy nhảy hoặc đi không vững, hay té ngã bất thường."
-      ]
+      ],
+      "illustrationKey": "baby_m24_play",
+      "careTips": [
+        "Trẻ nói ghép từ (2–3 từ có nghĩa), thích bắt chước người lớn: đọc sách tranh cùng bé mỗi tối 15 phút là cách kích thích ngôn ngữ hiệu quả nhất.",
+        "Cân bằng 3 bữa cơm gia đình mềm + 2 bữa phụ; tránh bánh kẹo ngọt trước bữa chính.",
+        "Rèn thói quen rửa tay xà phòng và vệ sinh răng miệng 2 lần/ngày; sàng lọc phát triển mốc 24 tháng định kỳ."
+      ],
+      "sourceName": "CDC Learn the Signs. Act Early (24 Months)",
+      "sourceUrl": "https://www.cdc.gov/ncbddd/actearly/milestones/index.html",
+      "youtubeTitle": "Vinmec: Biểu hiện sốt ở trẻ cần đi khám ngay",
+      "youtubeUrl": "https://www.youtube.com/watch?v=LPyuDNg9zB4"
     }
   ],
   "whoTables": {
@@ -3387,7 +3538,18 @@
       "warningSigns": [
         "Không hâm sữa mẹ bằng lò vi sóng hoặc đun sôi trực tiếp vì làm hỏng kháng thể và gây bỏng không đều.",
         "Rã đông từ từ trong ngăn mát qua đêm hoặc ngâm bình vào nước ấm <= 40°C."
-      ]
+      ],
+      "illustrationKey": "care_breastfeeding",
+      "actionSteps": [
+        "1. Rửa sạch tay bằng xà phòng trước khi vắt hoặc chạm vào dụng cụ trữ sữa.",
+        "2. Đựng sữa bằng bình/túi trữ chuyên dụng không BPA, ghi rõ ngày giờ vắt bên ngoài.",
+        "3. Tuân thủ quy tắc số 4 CDC: tối đa 4 giờ ở nhiệt độ phòng (<= 25°C), 4 ngày trong ngăn mát tủ lạnh (<= 4°C), 6–12 tháng trong ngăn đá (-18°C).",
+        "4. Rã đông từ từ trong ngăn mát qua đêm hoặc ngâm nước ấm dưới 40°C; tuyệt đối không dùng lò vi sóng hay đun sôi trực tiếp."
+      ],
+      "sourceName": "CDC Proper Storage & Global Health Media",
+      "sourceUrl": "https://www.cdc.gov/breastfeeding/breast-milk-preparation-and-storage/handling-breastmilk.html",
+      "youtubeTitle": "Global Health Media: Bảo quản sữa mẹ an toàn (Tiếng Việt)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=Xpry-xT-EXY"
     },
     {
       "id": "stomach_volume",
@@ -3406,7 +3568,18 @@
       "warningSigns": [
         "Bé ngủ li bì không dậy bú quá 4–5 tiếng trong 2 tuần đầu (khi chưa lấy lại cân nặng lúc sinh).",
         "Nôn trớ thành vòi liên tục sau mọi cữ bú."
-      ]
+      ],
+      "illustrationKey": "care_breastfeeding",
+      "actionSteps": [
+        "1. Ngày 1 sau sinh: dạ dày bé chỉ nhỏ bằng quả cherry (5–7 ml/cữ), sữa non đặc giọt là hoàn toàn đủ.",
+        "2. Ngày 3: dạ dày lớn bằng quả óc chó (22–27 ml/cữ); mẹ tiếp tục cho bé bú liên tục để kích sữa về.",
+        "3. Ngày 7–30: đạt kích thước quả mơ đến quả trứng gà (60–120 ml/cữ).",
+        "4. Kiểm tra đủ sữa dựa vào số tã ướt (từ 6 tã nặng/ngày sau ngày 4–5) và tốc độ tăng cân, không ép bé uống quá sức."
+      ],
+      "sourceName": "WHO & Global Health Media Breastfeeding",
+      "sourceUrl": "https://www.who.int/health-topics/breastfeeding",
+      "youtubeTitle": "Global Health Media: Bé có đang bú đủ sữa không?",
+      "youtubeUrl": "https://www.youtube.com/watch?v=IWYTHLHrRms"
     },
     {
       "id": "diaper_stool",
@@ -3425,7 +3598,18 @@
         "Phân TRẮNG, XÁM NHẠT hoặc BẠC MÀU ĐẤT SÉT: Dấu hiệu nghi ngờ tắc mật bẩm sinh — cần đi viện khám ngay.",
         "Phân ĐỎ tươi lẫn máu hoặc ĐEN nhánh trở lại sau tuần đầu: Báo bác sĩ nhi ngay.",
         "Không có tã ướt trong 6–8 giờ, thóp trũng, môi khô: Dấu hiệu mất nước."
-      ]
+      ],
+      "illustrationKey": "care_umbilical_diaper",
+      "actionSteps": [
+        "1. 48 giờ đầu: bé đi phân su màu xanh đen đặc sánh, báo hiệu đường ruột thông thoáng.",
+        "2. Ngày 3–5: chuyển phân chuyển tiếp xanh nâu rồi vàng sệt hoa cà hoa cải (trẻ bú mẹ).",
+        "3. Theo dõi dấu hiệu cảnh báo: phân bạc màu trắng như phấn (cần khám ngay tắc mật), phân có tia máu nhầy, hoặc < 4 tã ướt/ngày.",
+        "4. Thay tã ngay sau mỗi lần tiêu tiểu và lau nhẹ bằng nước ấm để tránh hăm tã."
+      ],
+      "sourceName": "Bệnh viện Từ Dũ & Vinmec",
+      "sourceUrl": "https://www.tudu.com.vn",
+      "youtubeTitle": "BV Nhi Đồng 1: Chăm sóc trẻ trong 2 tháng đầu đời",
+      "youtubeUrl": "https://www.youtube.com/watch?v=4baNrrJBGKU"
     },
     {
       "id": "latch_burp",
@@ -3443,7 +3627,19 @@
       "warningSigns": [
         "Bé nôn vọt dịch màu xanh rêu hoặc vàng mật.",
         "Bé sặc tím tái, ho sù sụ hoặc chậm tăng cân kèm khò khè kéo dài."
-      ]
+      ],
+      "illustrationKey": "care_latch_diagram",
+      "secondaryIllustrationKey": "care_burp_shoulder",
+      "actionSteps": [
+        "1. Ôm bé sát bụng mẹ, đầu và thân nằm trên một đường thẳng hướng về bầu ngực.",
+        "2. Đợi bé mở miệng thật rộng rồi đưa bé ngậm sâu hết quầng vú (cằm tì sát bầu ngực, môi dưới trề ra ngoài, không chỉ ngậm đầu ti).",
+        "3. Sau cữ bú, bế vác bé lên vai (khăn lót vai) hoặc cho bé ngồi tựa ngực/nằm ngang trên đùi.",
+        "4. Khum bàn tay vỗ nhẹ nhịp nhàng từ dưới lên trên vùng giữa lưng bé 5–10 phút cho tới khi bé ợ hơi."
+      ],
+      "sourceName": "Blausen Medical, Global Health Media & Vinmec",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Blausen_0118_Breastfeeding_CorrectLatch-On_02.png",
+      "youtubeTitle": "Global Health Media: Ngậm bắt vú mẹ đúng (Tiếng Việt)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=DXyZBylghDQ"
     },
     {
       "id": "umbilical_cord",
@@ -3462,7 +3658,18 @@
         "Chân rốn sưng nề, tấy đỏ lan rộng ra vùng da bụng xung quanh.",
         "Rốn chảy mủ vàng, có mùi hôi thối hoặc chảy máu rỉ rả không cầm.",
         "Rốn sau 3 tuần vẫn chưa rụng hoặc bé kèm sốt > 38°C."
-      ]
+      ],
+      "illustrationKey": "care_umbilical_diaper",
+      "actionSteps": [
+        "1. Rửa tay sạch với xà phòng trước khi chạm vào vùng rốn bé.",
+        "2. Dùng tăm bông hoặc gạc vô khuẩn thấm nước muối sinh lý NaCl 0.9% lau nhẹ từ chân rốn ra ngoài cuống rốn 1 chiều.",
+        "3. Thấm khô rốn bằng gạc sạch khô và ĐỂ HỞ thoáng khí (không băng kín).",
+        "4. Gấp mép trên của bỉm/tã xuống dưới chân rốn để tránh nước tiểu hay mép tã cọ xát làm ướt rốn."
+      ],
+      "sourceName": "Bệnh viện Từ Dũ, Nhi Đồng 1 & BV Nhi Đồng TP",
+      "sourceUrl": "https://www.tudu.com.vn/vn/suc-khoe-cua-be/cham-soc-ron-tre-so-sinh/",
+      "youtubeTitle": "Hướng dẫn tắm và vệ sinh rốn bé sơ sinh tại nhà",
+      "youtubeUrl": "https://www.youtube.com/watch?v=Vyt8Sh1BCNs"
     },
     {
       "id": "jaundice",
@@ -3480,7 +3687,19 @@
         "Vàng đậm lan nhanh xuống ngực, bụng, cánh tay, đùi, đặc biệt là LÒNG BÀN TAY VÀ LÒNG BÀN CHÂN.",
         "Vàng da kéo dài quá 14 ngày ở trẻ đủ tháng hoặc kèm phân bạc màu, nước tiểu sẫm.",
         "Bé li bì khó đánh thức, bỏ bú, khóc thét hoặc ưỡn cổ — ĐƯA CẤP CỨU NGAY."
-      ]
+      ],
+      "illustrationKey": "dis_jaundice_zones",
+      "secondaryIllustrationKey": "dis_jaundice_photo",
+      "actionSteps": [
+        "1. Kiểm tra màu da bé mỗi ngày ở phòng đủ ánh sáng tự nhiên ban ngày, ấn nhẹ ngón tay lên trán/ngực bé rồi buông ra quan sát ánh vàng.",
+        "2. Cho bé bú mẹ thật sớm và đủ cữ (8–12 lần/ngày) giúp tăng đào thải bilirubin qua phân và nước tiểu.",
+        "3. Nhận diện theo vùng Kramer: vàng da chỉ ở mặt/ngực thường nhẹ; vàng lan tới bụng dưới, đùi hoặc cẳng tay/bàn chân (vùng IV–V) là dấu hiệu cần chiếu đèn sớm.",
+        "4. Tuyệt đối KHÔNG phơi nắng gắt chữa vàng da hoặc tự ý giữ ở nhà khi vàng da xuất hiện sớm < 24 giờ sau sinh."
+      ],
+      "sourceName": "Bệnh viện Nhi Đồng 1 & Wikimedia Kramer Zones",
+      "sourceUrl": "https://medinet.gov.vn",
+      "youtubeTitle": "Vinmec: Quy trình chiếu đèn điều trị vàng da sơ sinh",
+      "youtubeUrl": "https://www.youtube.com/watch?v=WQYCpn7uP-Q"
     },
     {
       "id": "safe_sleep",
@@ -3498,7 +3717,19 @@
       "warningSigns": [
         "Bé ra mồ hôi đầm đìa sau gáy, thở gấp hoặc đầu nóng bất thường khi ngủ.",
         "Tuyệt đối không để bé ngủ qua đêm trên ghế rung, nôi võng mềm dễ gập cổ gây ngạt thở."
-      ]
+      ],
+      "illustrationKey": "baby_m1_swaddle",
+      "secondaryIllustrationKey": "care_safe_sleep",
+      "actionSteps": [
+        "1. Luôn đặt bé nằm NGỬA hoàn toàn trên bề mặt nệm phẳng, cứng vừa phải cho mọi giấc ngủ ngày và đêm.",
+        "2. Giường cũi trống thoáng: không đặt gối, chăn bông dày, gối chặn đầu, thú nhồi bông xung quanh bé.",
+        "3. Cho bé ngủ chung phòng với cha mẹ (khác giường/nằm cũi riêng sát giường mẹ) trong ít nhất 6 tháng đầu.",
+        "4. Giữ phòng ngủ 25–27°C, thoáng khí và tuyệt đối không có khói thuốc lá."
+      ],
+      "sourceName": "CDC / NIH Safe to Sleep & AAP Guidelines",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Back_to_sleep_plot.png",
+      "youtubeTitle": "BV Nhi Đồng 1: Chăm sóc bé 2 tháng đầu (Giấc ngủ)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=4baNrrJBGKU"
     },
     {
       "id": "bath_skin",
@@ -3515,7 +3746,18 @@
       "warningSigns": [
         "Thân nhiệt bé hạ < 36.5°C (tay chân lạnh ngắt, môi tái) hoặc sốt >= 38°C.",
         "Xuất hiện mụn mủ trên da lan rộng hoặc bé quấy khóc dữ dội."
-      ]
+      ],
+      "illustrationKey": "care_bath",
+      "actionSteps": [
+        "1. Chọn thời điểm ấm áp (9h–10h hoặc 15h–16h), đóng kín cửa phòng, chuẩn bị sẵn khăn trùm và quần áo.",
+        "2. Pha nước ấm 37–38°C (kiểm tra bằng khuỷu tay mẹ cảm thấy ấm dịu là đạt). Tắm nhanh trong 5–7 phút.",
+        "3. Rửa mặt và gội đầu trước (gập nhẹ vành tai bé tránh nước vào tai) rồi lau khô đầu ngay.",
+        "4. Thả bé từ từ vào thau, một tay luôn đỡ vững cổ và vai bé; vệ sinh các nếp gấp cổ, nách, bẹn rồi quấn khăn lau khô thấm nhẹ toàn thân."
+      ],
+      "sourceName": "Bệnh viện Từ Dũ & Vinmec",
+      "sourceUrl": "https://www.tudu.com.vn",
+      "youtubeTitle": "Vinmec: Hướng dẫn tắm, chăm sóc rốn mắt mũi tai",
+      "youtubeUrl": "https://www.youtube.com/watch?v=gMuxgqepJAQ"
     },
     {
       "id": "vitamin_d",
@@ -3532,7 +3774,17 @@
       "warningSigns": [
         "Đọc kỹ nồng độ ghi trên nhãn lọ thuốc nhỏ giọt để tránh dùng quá liều.",
         "Bé rụng tóc vành khăn kèm đổ mồ hôi nhiều, chậm lật/bò dù đã bổ sung — cần khám kiểm tra thêm."
-      ]
+      ],
+      "illustrationKey": "baby_m2_smile_rattle",
+      "actionSteps": [
+        "1. Bổ sung Vitamin D3 dự phòng 400 IU/ngày ngay từ những ngày đầu sau sinh cho trẻ bú mẹ hoàn toàn hoặc bú hỗn hợp dưới 1 lít sữa công thức/ngày.",
+        "2. Nhỏ đúng số giọt theo nồng độ ghi trên lọ sản phẩm bác sĩ/dược sĩ hướng dẫn.",
+        "3. Không phơi nắng trực tiếp cho trẻ sơ sinh dưới 6 tháng do tia UV làm hại da và mắt mỏng manh của trẻ."
+      ],
+      "sourceName": "AAP Vitamin D Guidelines & Bộ Y tế",
+      "sourceUrl": "https://www.cdc.gov/breastfeeding/breastfeeding-special-circumstances/diet-and-micronutrients/vitamin-d.html",
+      "youtubeTitle": "BV Nhi Đồng 1: Chăm sóc trẻ trong 2 tháng đầu đời",
+      "youtubeUrl": "https://www.youtube.com/watch?v=4baNrrJBGKU"
     },
     {
       "id": "mother_recovery",
@@ -3551,7 +3803,17 @@
         "Mẹ sốt >= 38°C, ớn lạnh, sản dịch có mùi hôi thối hoặc vết mổ sưng tấy chảy dịch.",
         "Đau đầu dữ dội, nhìn mờ, đau thượng vị hoặc huyết áp >= 140/90 mmHg (nguy cơ tiền sản giật sau sinh).",
         "Một bên bắp chân sưng to, nóng đỏ và đau nhức (nguy cơ huyết khối tĩnh mạch sâu)."
-      ]
+      ],
+      "illustrationKey": "care_breastfeeding",
+      "actionSteps": [
+        "1. Vệ sinh vết mổ hoặc vết khâu tầng sinh môn khô sạch hằng ngày; mặc quần áo cotton thoáng nhẹ.",
+        "2. Vận động đi lại nhẹ nhàng sau 24h sinh thường / 48h sinh mổ theo hướng dẫn sản khoa giúp co hồi tử cung và tránh huyết khối.",
+        "3. Đi tái khám sản khoa ngay khi có dấu hiệu sốt >= 38°C, sản dịch có mùi hôi, thấm đẫm > 1 băng vệ sinh dày/giờ hoặc đau bắp chân một bên."
+      ],
+      "sourceName": "Bệnh viện Từ Dũ - Chăm sóc hậu sản",
+      "sourceUrl": "https://www.tudu.com.vn",
+      "youtubeTitle": "Bệnh viện Từ Dũ: Chăm sóc hậu sản và vết mổ",
+      "youtubeUrl": "https://www.youtube.com/watch?v=lOQb6TPc2BY"
     },
     {
       "id": "mother_nutrition",
@@ -3568,7 +3830,17 @@
       "warningSigns": [
         "Tránh hoàn toàn rượu bia và khói thuốc lá thụ động (giảm tiết sữa và ảnh hưởng thần kinh bé).",
         "Giới hạn caffeine <= 200–300 mg/ngày (tối đa ~1 tách cà phê nhỏ) để bé không khó ngủ bứt rứt."
-      ]
+      ],
+      "illustrationKey": "care_breastfeeding",
+      "actionSteps": [
+        "1. Ăn đa dạng đầy đủ 4 nhóm chất (+500 kcal/ngày so với bình thường khi cho con bú), không kiêng khem cực đoan cơm trắng thịt kho mặn.",
+        "2. Uống đủ 2.5–3 lít nước ấm, sữa hoặc canh mỗi ngày.",
+        "3. Tiếp tục bổ sung sắt/canxi sau sinh theo đơn bác sĩ sản khoa ít nhất 3 tháng đầu."
+      ],
+      "sourceName": "Global Health Media & Viện Dinh Dưỡng",
+      "sourceUrl": "https://www.who.int",
+      "youtubeTitle": "Global Health Media: Tăng nguồn sữa mẹ (Tiếng Việt)",
+      "youtubeUrl": "https://www.youtube.com/watch?v=TPmUqGMcdWI"
     },
     {
       "id": "mother_mental",
@@ -3584,7 +3856,380 @@
       "warningSigns": [
         "Cảm giác buồn bã trống rỗng, mất hứng thú, tự trách bản thân hoặc mất ngủ nặng KÉO DÀI QUÁ 2 TUẦN.",
         "Hoảng loạn lo âu tột độ hoặc có suy nghĩ làm hại bản thân / em bé — LIÊN HỆ BÁC SĨ HOẶC NGƯỜI THÂN NGAY LẬP TỨC."
-      ]
+      ],
+      "illustrationKey": "baby_m0_newborn",
+      "actionSteps": [
+        "1. Chia ca chăm con vào ban đêm cùng chồng hoặc người thân để mẹ có ít nhất một giấc ngủ liền 4 tiếng.",
+        "2. Chia sẻ thẳng thắn cảm xúc quá tải, buồn chán thay vì tự dằn vặt.",
+        "3. Nếu cảm giác buồn bã, mất ngủ dù con đang ngủ, hay cáu gắt/lo âu kéo dài quá 2 tuần sau sinh, hãy liên hệ bác sĩ tâm lý sản khoa."
+      ],
+      "sourceName": "CDC Maternal Mental Health & WHO",
+      "sourceUrl": "https://www.cdc.gov/reproductivehealth/features/maternal-depression/index.html",
+      "youtubeTitle": "Global Health Media: Cho con bú những giờ đầu sau sinh",
+      "youtubeUrl": "https://www.youtube.com/watch?v=1zHOLNt2Xcw"
+    },
+    {
+      "id": "choking_first_aid",
+      "category": "safety",
+      "title": "Sơ cứu Sặc sữa & Hóc dị vật (Trẻ < 1 tuổi)",
+      "badge": "Cấp cứu vàng",
+      "summary": "Thủ thuật 5 vỗ lưng – 5 ấn ngực giúp tống dị vật đường thở an toàn trong vài phút đầu tiên.",
+      "illustrationKey": "care_cpr_chest",
+      "secondaryIllustrationKey": "care_cpr_airway",
+      "keyPoints": [
+        "Dấu hiệu tắc nghẽn hoàn toàn: bé đột ngột không khóc thành tiếng, ho yếu hoặc không ho được, môi mặt tím tái.",
+        "TUYỆT ĐỐI không dốc ngược chân lắc bé hoặc đưa ngón tay vào móc mù vì dễ đẩy dị vật vào sâu hơn.",
+        "Gọi cấp cứu 115 ngay nếu trẻ mất ý thức hoặc không bật khóc sau 2 chu kỳ sơ cứu."
+      ],
+      "actionSteps": [
+        "1. Đặt bé nằm sấp dọc theo cánh tay người cứu, đầu dốc thấp hơn ngực, bàn tay giữ vững xương hàm dưới (không bóp cổ).",
+        "2. VỖ LƯNG 5 LẦN: Dùng gót bàn tay vỗ dứt khoát 5 cái vào giữa hai xương bả vai bé theo hướng hướng về phía đầu.",
+        "3. Lật ngửa bé sang cánh tay còn lại vẫn giữ đầu thấp hơn thân; dùng 2 ngón tay đặt ngay dưới đường nối 2 núm vú.",
+        "4. ẤN NGỰC 5 LẦN dứt khoát theo nhịp ~1 lần/giây; quan sát miệng nếu thấy dị vật trồi ra thì gắp nhẹ và lặp lại chu kỳ 5-5 đến khi bé khóc."
+      ],
+      "warningSigns": [
+        "Trẻ tím tái, ngừng thở hoặc lả đi bất tỉnh (chuyển ngay sang hồi sinh tim phổi CPR trẻ nhỏ và gọi 115).",
+        "Sau khi tống được sữa/dị vật vẫn khò khè thở rít hoặc bỏ bú."
+      ],
+      "sourceName": "Bệnh viện Từ Dũ, BV Nhi Trung ương & Vinmec",
+      "sourceUrl": "https://benhviennhitrunguong.gov.vn",
+      "youtubeTitle": "BV Từ Dũ: Hướng dẫn sơ cứu khi trẻ bị sặc sữa",
+      "youtubeUrl": "https://www.youtube.com/watch?v=U-shUQrPIbI"
+    },
+    {
+      "id": "tummy_time_nasal",
+      "category": "hygiene",
+      "title": "Tập Nằm sấp (Tummy Time) & Vệ sinh mũi cho bé",
+      "badge": "Thao tác hằng ngày",
+      "summary": "Giúp bé cứng cổ, giảm bẹt đầu và làm sạch thông thoáng mũi an toàn khi bé nghẹt mũi.",
+      "illustrationKey": "care_tummy_time",
+      "secondaryIllustrationKey": "dis_nasal_rhinitis",
+      "keyPoints": [
+        "Nằm sấp Tummy Time chỉ thực hiện khi bé THỨC hoàn toàn, sau ăn ít nhất 30 phút và luôn có người lớn ngồi cạnh.",
+        "Vệ sinh mũi chỉ dùng nước muối sinh lý NaCl 0.9% ấm nhẹ, tránh nhỏ nước tỏi hoặc hút mũi quá thô bạo."
+      ],
+      "actionSteps": [
+        "1. Tummy Time: đặt bé nằm sấp trên thảm phẳng sạch, mặt đối diện đồ chơi màu tương phản; tăng dần từ 2–3 phút lên 15–30 phút/ngày.",
+        "2. Rửa/nhỏ mũi trẻ nhỏ: đặt bé nằm nghiêng đầu 1 bên trên khăn sạch.",
+        "3. Nhỏ từ từ 1–2 giọt nước muối sinh lý ấm vào lỗ mũi bên trên (hoặc xịt nhẹ với trẻ > 3 tháng theo loại vòi an toàn).",
+        "4. Lau nhẹ dịch nhầy chảy ra ở lỗ mũi dưới bằng khăn mềm hoặc dùng bóng hút mềm sạch; đổi bên và tránh xịt áp lực mạnh khi trẻ đang khóc."
+      ],
+      "warningSigns": [
+        "Trẻ thở nhanh >= 60 lần/phút (< 2 tháng) hoặc >= 50 lần/phút (2–11 tháng), rút lõm lồng ngực.",
+        "Nghẹt mũi kèm sốt cao, bú ngắt quãng tím tái."
+      ],
+      "sourceName": "Bệnh viện Nhi Đồng 1 & Dr For Kids",
+      "sourceUrl": "https://nhidong.org.vn",
+      "youtubeTitle": "BV Nhi Đồng 1: Hướng dẫn vệ sinh mũi cho trẻ em",
+      "youtubeUrl": "https://www.youtube.com/watch?v=RQnCpiTDwHM"
+    }
+  ],
+  "pediatricDiseases": [
+    {
+      "id": "jaundice_disease",
+      "name": "Vàng da sơ sinh (Sinh lý vs Bệnh lý)",
+      "badge": "Thường gặp 0–14 ngày",
+      "category": "skin_oral",
+      "ageRisk": "Trẻ sơ sinh 0 – 14 ngày tuổi",
+      "summary": "Nhận diện sớm vàng da bệnh lý bằng ánh sáng tự nhiên và phân vùng Kramer để chiếu đèn kịp thời.",
+      "illustrationKey": "dis_jaundice_zones",
+      "secondaryIllustrationKey": "dis_jaundice_photo",
+      "symptoms": [
+        "Vàng da sinh lý: xuất hiện sau 24–48 giờ tuổi, chỉ vàng nhẹ ở vùng mặt/cổ/ngực trên (Kramer vùng I–II), bé bú tốt, tự hết sau 7–10 ngày.",
+        "Vàng da bệnh lý: xuất hiện sớm < 24 giờ sau sinh, vàng đậm lan nhanh tới bụng dưới, đùi, cẳng chân hoặc lòng bàn tay/chân (vùng IV–V)."
+      ],
+      "homeCareSteps": [
+        "Quan sát da và củng mạc (tròng trắng mắt) bé mỗi ngày dưới ánh sáng ban ngày tự nhiên.",
+        "Cho bé bú mẹ tích cực 8–12 cữ/ngày giúp ruột đẩy bilirubin ra qua phân nhanh hơn.",
+        "Theo dõi phân bé (tránh nhầm vàng da kéo dài kèm phân bạc màu trắng xám)."
+      ],
+      "avoidActions": [
+        "Không giữ trẻ ở nhà phơi nắng gắt thay cho khám bác sĩ khi vàng da lan quá rốn.",
+        "Không nằm phòng tối đèn vàng khiến khó phát hiện mức độ vàng da thật."
+      ],
+      "redFlags": [
+        "Vàng da xuất hiện ngay trong 24 giờ đầu sau sinh hoặc lan tới lòng bàn tay, bàn chân.",
+        "Vàng da kèm bú kém, ngủ li bì khó đánh thức, khóc thét, ưỡn cổ hoặc kéo dài trên 14 ngày."
+      ],
+      "sourceName": "Bệnh viện Nhi Đồng 1 & Hệ thống Y tế Vinmec",
+      "sourceUrl": "https://medinet.gov.vn",
+      "youtubeTitle": "Vinmec: Hướng dẫn chiếu đèn điều trị vàng da sơ sinh",
+      "youtubeUrl": "https://www.youtube.com/watch?v=WQYCpn7uP-Q"
+    },
+    {
+      "id": "fever_seizure",
+      "name": "Sốt & Sơ cứu Co giật do sốt",
+      "badge": "Cần theo dõi sát",
+      "category": "respiratory_fever",
+      "ageRisk": "Mọi lứa tuổi (Sốt < 3 tháng là cấp cứu!)",
+      "summary": "Tính liều Paracetamol chính xác theo cân nặng 10–15 mg/kg/lần và giữ tư thế an toàn khi co giật.",
+      "illustrationKey": "dis_fever_thermometer",
+      "secondaryIllustrationKey": "care_cpr_airway",
+      "symptoms": [
+        "Đo nhiệt độ ở nách >= 37.5°C là sốt (từ 38.5°C trở lên là sốt cao).",
+        "Co giật do sốt lành tính thường gặp ở trẻ 6 tháng – 5 tuổi, kéo dài vài chục giây đến dưới 5 phút."
+      ],
+      "homeCareSteps": [
+        "Mặc đồ thoáng mát, cho trẻ bú/uống nhiều nước để tránh mất nước.",
+        "Dùng Paracetamol khi trẻ sốt >= 38.5°C hoặc quấy khóc mệt: liều chuẩn 10–15 mg/kg cân nặng/lần, cách nhau 4–6 giờ (tối đa 60 mg/kg/ngày).",
+        "Lau ấm hỗ trợ (trẻ > 3 tháng) tại nách, bẹn, trán bằng nước ấm (~35°C) khi sốt quá cao; dừng lau khi hạ dưới 38°C.",
+        "Nếu trẻ CO GIẬT: đặt nằm mặt phẳng an toàn, nghiêng hẳn đầu sang một bên cho đờm nhớt chảy ra."
+      ],
+      "avoidActions": [
+        "KHÔNG lau mát bằng nước đá, rượu, cồn hoặc ủ kín chăn bông dày khi trẻ đang sốt.",
+        "KHÔNG cạy miệng, nhét thìa, khăn, ngón tay hoặc vắt chanh vào miệng khi trẻ đang co giật.",
+        "KHÔNG tự dùng Aspirin hay phối hợp liều thuốc khi chưa có bác sĩ chỉ định."
+      ],
+      "redFlags": [
+        "TRẺ DƯỚI 3 THÁNG TUỔI sốt >= 38°C phải đưa đi cấp cứu ngay lập tức.",
+        "Cơn co giật kéo dài >= 5 phút, co giật lặp lại nhiều lần trong 24h hoặc sau cơn trẻ lừ đừ không tỉnh.",
+        "Sốt >= 39–40°C không đáp ứng thuốc hạ sốt, phát ban lạ, thở nhanh hoặc bỏ bú."
+      ],
+      "sourceName": "Bệnh viện Nhi Đồng 1 & BV Nhi Đồng TP",
+      "sourceUrl": "https://nhidong.org.vn/cac-benh-thuong-gap/cham-soc-tre-sot-nhu-the-nao-c57-2368.aspx",
+      "youtubeTitle": "Vinmec: Dấu hiệu trẻ sốt cần đi khám ngay trong 24h",
+      "youtubeUrl": "https://www.youtube.com/watch?v=LPyuDNg9zB4"
+    },
+    {
+      "id": "bronchiolitis_rsv",
+      "name": "Viêm tiểu phế quản (RSV) & Ho, Khò khè",
+      "badge": "Hô hấp cấp",
+      "category": "respiratory_fever",
+      "ageRisk": "Trẻ dưới 2 tuổi (đỉnh điểm 3–6 tháng)",
+      "summary": "Nhiễm virus đường hô hấp dưới làm ứ đọng đờm dãi ở tiểu phế quản nhỏ; cần đếm nhịp thở theo dõi.",
+      "illustrationKey": "dis_bronchiolitis",
+      "secondaryIllustrationKey": "dis_pneumonia_airway",
+      "symptoms": [
+        "Khởi phát sổ mũi trong, ho nhẹ trong 1–2 ngày đầu rồi tăng ho khò khè, thở nhanh.",
+        "Trẻ dưới 2 tháng thở >= 60 lần/phút, từ 2–11 tháng >= 50 lần/phút, 12–24 tháng >= 40 lần/phút là thở nhanh."
+      ],
+      "homeCareSteps": [
+        "Làm thông thoáng mũi trước cữ bú/ngủ bằng nước muối sinh lý 0.9% để trẻ thở và bú dễ hơn.",
+        "Chia nhỏ cữ bú hoặc bữa ăn để tránh sặc và nôn trớ khi ho.",
+        "Đếm nhịp thở tròn 1 phút khi trẻ nằm yên, không khóc và quan sát lồng ngực mỗi ngày."
+      ],
+      "avoidActions": [
+        "Không tự ý dùng thuốc kháng sinh hoặc siro ức chế ho ở trẻ dưới 2 tuổi.",
+        "Không xông tinh dầu nóng nồng hoặc tiếp xúc khói thuốc lá, bụi bếp."
+      ],
+      "redFlags": [
+        "Rút lõm lồng ngực sâu (hõm dưới xương ức hoặc giữa các sườn lõm vào khi hít vào), cánh mũi phập phồng.",
+        "Tím tái môi, đầu chi; có cơn ngưng thở; bú kém (< 50% bình thường) hoặc li bì."
+      ],
+      "sourceName": "Bệnh viện Nhi Trung ương & VNVC",
+      "sourceUrl": "https://benhviennhitrunguong.gov.vn/phac-do-dieu-tri-viem-tieu-phe-quan-cap.html",
+      "youtubeTitle": "VNVC: Viêm tiểu phế quản ở trẻ em - Điều trị & Phòng ngừa",
+      "youtubeUrl": "https://www.youtube.com/watch?v=NLRQ5L8idME"
+    },
+    {
+      "id": "acute_diarrhea",
+      "name": "Tiêu chảy cấp & Mất nước (Pha Oresol chuẩn)",
+      "badge": "Bù nước điện giải",
+      "category": "digestive",
+      "ageRisk": "Trẻ sơ sinh & trẻ nhỏ mọi lứa tuổi",
+      "summary": "Biến chứng nguy hiểm nhất là mất nước; cần pha Oresol đúng thể tích nước quy định trên gói.",
+      "illustrationKey": "dis_gi_diarrhea",
+      "symptoms": [
+        "Đi ngoài phân lỏng hoặc tóe nước >= 3 lần trong 24 giờ.",
+        "Kèm nôn ói, khát nước, đừ mệt hoặc sốt nhẹ."
+      ],
+      "homeCareSteps": [
+        "Pha nguyên 1 gói Oresol đúng lượng nước sôi để nguội ghi trên vỏ (vd: gói 200 ml hoặc 1000 ml), cho trẻ uống từng ngụm nhỏ bằng thìa sau mỗi lần đi tiêu lỏng.",
+        "Tiếp tục cho trẻ bú mẹ hoàn toàn hoặc ăn thức ăn mềm chia nhiều bữa nhỏ để hồi phục niêm mạc ruột.",
+        "Bổ sung Kẽm (Zinc) trong 10–14 ngày theo đúng phác đồ/toa bác sĩ để giảm độ nặng và phòng tái phát."
+      ],
+      "avoidActions": [
+        "TUYỆT ĐỐI KHÔNG tự chia nửa gói Oresol hoặc pha đặc/loãng sai tỷ lệ gây rối loạn điện giải, co giật nguy hiểm.",
+        "Không tự ý dùng thuốc cầm tiêu chảy (Loperamide) hoặc nhịn ăn nhịn bú."
+      ],
+      "redFlags": [
+        "Dấu hiệu mất nước nặng: mắt trũng sâu, khóc không nước mắt, môi lưỡi khô, thóp lõm, nếp véo da mất chậm.",
+        "Không đi tiểu trong 6 giờ, nôn ói tất cả mọi thứ, phân có nhầy máu hoặc trẻ li bì."
+      ],
+      "sourceName": "Bộ Y tế Việt Nam & Bệnh viện Vinmec",
+      "sourceUrl": "https://www.who.int/news-room/fact-sheets/detail/diarrhoeal-disease",
+      "youtubeTitle": "Vinmec: Tiêu chảy cấp tính ở trẻ em & cách xử trí",
+      "youtubeUrl": "https://www.youtube.com/watch?v=ljcQGt7LxSE"
+    },
+    {
+      "id": "hfmd_disease",
+      "name": "Bệnh Tay Chân Miệng (Nhận diện chuyển độ)",
+      "badge": "Theo dõi thần kinh",
+      "category": "skin_oral",
+      "ageRisk": "Trẻ dưới 5 tuổi",
+      "summary": "Nhận diện mụn nước lòng bàn tay, bàn chân, loét miệng và phát hiện sớm dấu hiệu giật mình chới với.",
+      "illustrationKey": "dis_hfmd",
+      "symptoms": [
+        "Sốt nhẹ hoặc sốt cao, chảy dãi, bỏ ăn do vết loét trong miệng/lưỡi.",
+        "Nốt hồng ban hoặc mụn nước hình bầu dục ở lòng bàn tay, lòng bàn chân, đầu gối, vùng mông."
+      ],
+      "homeCareSteps": [
+        "Độ 1 nhẹ chăm sóc tại nhà: hạ sốt Paracetamol 10–15 mg/kg/lần khi sốt >= 38.5°C.",
+        "Cho trẻ ăn thức ăn mềm, mịn, mát (sữa mát, sữa chua, cháo nguội) chia nhỏ bữa để đỡ đau vết loét miệng.",
+        "Tắm rửa hàng ngày bằng nước ấm sạch, cách ly tại nhà 7–10 ngày và khử khuẩn đồ chơi bằng dung dịch chuyên dụng."
+      ],
+      "avoidActions": [
+        "Không chích vỡ hoặc bôi thuốc xanh/lá cây lên các nốt phỏng nước dễ gây bội nhiễm.",
+        "Không cho ăn thức ăn nóng, cay, chua làm xót miệng."
+      ],
+      "redFlags": [
+        "GIẬT MÌNH CHỚI VỚI (đặc biệt lúc thiu thiu ngủ): dấu hiệu chuyển độ nặng thần kinh, cần đưa đi viện NGAY.",
+        "Sốt cao >= 39°C liên tục không hạ bằng thuốc, nôn ói nhiều, đi loạng choạng, run chi.",
+        "Quấy khóc bứt rứt vô cớ suốt đêm, mạch nhanh, thở nhanh hoặc da nổi vân tím."
+      ],
+      "sourceName": "Bệnh viện Nhi Đồng 1 & Hệ thống VNVC",
+      "sourceUrl": "https://vnvc.vn/cach-cham-soc-tre-bi-tay-chan-mieng-tai-nha/",
+      "youtubeTitle": "BV Nhi Đồng 1: Những điều cần biết về Tay chân miệng",
+      "youtubeUrl": "https://www.youtube.com/watch?v=7EQOx2fvX64"
+    },
+    {
+      "id": "reflux_vomiting",
+      "name": "Nôn trớ & Trào ngược dạ dày sinh lý (GER)",
+      "badge": "Tiêu hóa sơ sinh",
+      "category": "digestive",
+      "ageRisk": "Trẻ 0 – 6 tháng tuổi",
+      "summary": "Do cơ thắt thực quản dưới chưa hoàn thiện và dạ dày nằm ngang; thường cải thiện rõ khi trẻ biết ngồi.",
+      "illustrationKey": "dis_gerd_reflux",
+      "secondaryIllustrationKey": "care_burp_lap",
+      "symptoms": [
+        "Trớ ít sữa sau bú khi bé vặn mình hoặc ợ hơi, bé vẫn vui vẻ tăng cân đều (trào ngược sinh lý)."
+      ],
+      "homeCareSteps": [
+        "Chia nhỏ cữ bú, tránh để bé khóc quá đói nuốt nhiều hơi hoặc ép bú quá căng bụng.",
+        "Vỗ ợ hơi giữa và sau cữ bú; bế giữ bé ở tư thế thẳng đứng 20–30 phút sau khi bú rồi mới đặt nằm.",
+        "Nới lỏng cạp tã quanh bụng bé sau cữ ăn."
+      ],
+      "avoidActions": [
+        "Không tung hứng, rung lắc bé ngay sau khi bú.",
+        "Không lót gối kê đầu quá cao khi ngủ để chống trớ (gây gập cổ và nguy cơ ngạt đường thở)."
+      ],
+      "redFlags": [
+        "Nôn vọt thành tia mạnh sau hầu hết các cữ bú, chất nôn màu xanh rêu hoặc vàng mật, có tia máu.",
+        "Trẻ chậm tăng cân hoặc sụt cân, bụng chướng cứng, bỏ bú, sốt."
+      ],
+      "sourceName": "Blausen Medical & Bệnh viện Vinmec",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:GERD.png",
+      "youtubeTitle": "Vinmec: Xử trí khi trẻ nôn nhiều lần trong ngày",
+      "youtubeUrl": "https://www.youtube.com/watch?v=-yJ0vzbj9zQ"
+    },
+    {
+      "id": "diaper_eczema",
+      "name": "Hăm tã, Rôm sảy & Chàm sữa (Viêm da cơ địa)",
+      "badge": "Da liễu trẻ nhỏ",
+      "category": "skin_oral",
+      "ageRisk": "Trẻ sơ sinh & dưới 2 tuổi",
+      "summary": "Giữ khô thoáng, hàng rào bảo vệ Zinc Oxide cho hăm tã và dưỡng ẩm lành tính cho chàm sữa.",
+      "illustrationKey": "dis_eczema",
+      "symptoms": [
+        "Hăm tã: da bẹn, mông ửng đỏ, nóng nhẹ do ẩm ướt phân/nước tiểu tiếp xúc lâu.",
+        "Chàm sữa (Viêm da cơ địa): má, trán, nếp gấp tay chân khô ráp, mẩn đỏ, ngứa ngáy."
+      ],
+      "homeCareSteps": [
+        "Hăm tã: rửa sạch bằng nước ấm, thấm khô (không lau chà xát), để trẻ thả rông thoáng 10–15 phút giữa các lần thay tã, thoa kem hàng rào kẽm oxit (Zinc Oxide).",
+        "Chàm sữa: tắm nước ấm dịu nhẹ bằng sữa tắm không hương liệu, thoa kem dưỡng ẩm chuyên cho da cơ địa trẻ em 2–4 lần/ngày ngay sau khi tắm lúc da còn hơi ẩm.",
+        "Mặc quần áo 100% cotton mềm thoáng, cắt ngắn móng tay bé để tránh cào xước."
+      ],
+      "avoidActions": [
+        "TUYỆT ĐỐI KHÔNG tự mua kem trộn hoặc kem bôi chứa Corticoid mạnh không rõ nguồn gốc bôi mặt/bẹn trẻ sơ sinh.",
+        "Không dùng khăn ướt có cồn, hương liệu hoặc tắm nước lá chát đặc gây kích ứng thêm."
+      ],
+      "redFlags": [
+        "Vùng da hăm hoặc chàm chảy dịch vàng, đóng vảy mật ong, có mụn mủ hoặc sưng tấy lan rộng.",
+        "Trẻ sốt kèm phát ban không mờ khi căng da."
+      ],
+      "sourceName": "Bệnh viện Vinmec & Trung tâm Kiểm soát bệnh tật (HCDC)",
+      "sourceUrl": "https://www.vinmec.com/vie/bai-viet/ham-ta-o-tre-em-nguyen-nhan-huong-dan-xu-tri-vi",
+      "youtubeTitle": "Vinmec: Làm sao để bé không bị hăm tã?",
+      "youtubeUrl": "https://www.youtube.com/watch?v=ZpKIU4PrhA0"
+    },
+    {
+      "id": "oral_thrush",
+      "name": "Tưa lưỡi (Nấm miệng Candida) & Vệ sinh miệng",
+      "badge": "Răng miệng sơ sinh",
+      "category": "skin_oral",
+      "ageRisk": "Trẻ sơ sinh & bú bình/bú mẹ",
+      "summary": "Phân biệt cặn sữa dễ lau sạch với mảng nấm trắng bám dai trên niêm mạc má, lưỡi.",
+      "illustrationKey": "dis_tooth_oral",
+      "symptoms": [
+        "Mảng trắng dày bám ở lưỡi, mặt trong má, lợi; dùng gạc mềm lau nhẹ không trôi.",
+        "Bé có thể đau rát miệng, bú ngắt quãng hoặc quấy khóc khi ngậm vú."
+      ],
+      "homeCareSteps": [
+        "Rơ lưỡi nhẹ nhàng bằng gạc vô khuẩn thấm nước muối sinh lý NaCl 0.9% sau khi bú (không chà xát mạnh).",
+        "Khử khuẩn kỹ núm vú giả, bình sữa bằng nước sôi/máy tiệt trùng; mẹ đang cho con bú cần vệ sinh đầu ngực sạch khô để tránh lây nhiễm chéo.",
+        "Khám bác sĩ để được kê thuốc kháng nấm tại chỗ đúng liều (Nystatin/Miconazole phù hợp lứa tuổi)."
+      ],
+      "avoidActions": [
+        "TUYỆT ĐỐI KHÔNG tự cạy mạnh làm tróc chảy máu lưỡi bé hay bôi mật ong cho trẻ dưới 1 tuổi."
+      ],
+      "redFlags": [
+        "Trẻ bỏ bú hoàn toàn do đau miệng, sốt hoặc mảng nấm lan xuống họng."
+      ],
+      "sourceName": "Hệ thống Y tế Vinmec & Blausen Dental Anatomy",
+      "sourceUrl": "https://www.vinmec.com/vie/bai-viet/lam-gi-khi-tre-so-sinh-bi-tua-luoi-vi",
+      "youtubeTitle": "Cách vệ sinh miệng cho trẻ phòng tránh tưa lưỡi",
+      "youtubeUrl": "https://www.youtube.com/watch?v=RisBwzcV4f0"
+    },
+    {
+      "id": "otitis_media",
+      "name": "Viêm tai giữa cấp ở trẻ nhỏ",
+      "badge": "Tai mũi họng",
+      "category": "respiratory_fever",
+      "ageRisk": "Trẻ 3 tháng – 24 tháng tuổi",
+      "summary": "Thường xuất hiện sau đợt sổ mũi cảm lạnh vì vòi nhĩ của trẻ còn ngắn và nằm ngang.",
+      "illustrationKey": "dis_otitis_media",
+      "secondaryIllustrationKey": "dis_nasal_rhinitis",
+      "symptoms": [
+        "Trẻ đột ngột quấy khóc nhiều nhất vào ban đêm, hay dụi hoặc giật tai bên đau.",
+        "Sốt, bú kém do động tác nuốt làm tăng áp lực tai, có thể chảy dịch tai."
+      ],
+      "homeCareSteps": [
+        "Đưa trẻ đi khám chuyên khoa Tai Mũi Họng hoặc Nhi để soi màng nhĩ xác định chính xác mức độ viêm.",
+        "Giữ mũi họng thông thoáng bằng nước muối sinh lý và hút dịch nhẹ.",
+        "Cho bé uống giảm đau hạ sốt Paracetamol đúng liều theo cân nặng nếu trẻ đau quấy hoặc sốt, tuân thủ đủ ngày đơn thuốc bác sĩ."
+      ],
+      "avoidActions": [
+        "TUYỆT ĐỐI KHÔNG tự nhỏ nước tỏi, nước lá, ô-xy già hay thuốc nhỏ tai chưa có chỉ định bác sĩ.",
+        "Không để bé nằm ngửa hoàn toàn khi đang bú bình (dễ sặc sữa vào vòi nhĩ)."
+      ],
+      "redFlags": [
+        "Sốt cao >= 39°C, sưng đỏ đau vùng sau vành tai, hoặc trẻ li bì cứng cổ.",
+        "Tai chảy mủ vàng xanh hoặc lẫn máu."
+      ],
+      "sourceName": "Bệnh viện Nhi Đồng 1, VNVC & Blausen Medical",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Otitis_Media.png",
+      "youtubeTitle": "VNVC: Viêm tai giữa - Nguyên nhân & Cách điều trị",
+      "youtubeUrl": "https://www.youtube.com/watch?v=i30EhwJSP9U"
+    },
+    {
+      "id": "constipation_infant",
+      "name": "Táo bón ở trẻ sơ sinh & ăn dặm",
+      "badge": "Tiêu hóa & Dinh dưỡng",
+      "category": "digestive",
+      "ageRisk": "Trẻ sơ sinh & giai đoạn tập ăn dặm",
+      "summary": "Đánh giá dựa vào độ cứng khô của phân (vón cục như phân dê, đau khóc khi rặn) chứ không chỉ số ngày đi tiêu.",
+      "illustrationKey": "dis_colon_constipation",
+      "symptoms": [
+        "Phân khô rắn, vón cục thành viên nhỏ như phân dê; trẻ rặn khóc đau đớn hoặc rướn máu ngoài phân.",
+        "Lưu ý: trẻ bú mẹ hoàn toàn có thể 3–5 ngày mới đi 1 lần nhưng phân mềm sệt vẫn là bình thường (giãn ruột sinh lý)."
+      ],
+      "homeCareSteps": [
+        "Kiểm tra lại tỷ lệ pha sữa công thức đúng muỗng gạt và nước quy định trên hộp.",
+        "Xoa bụng nhẹ nhàng quanh rốn theo chiều kim đồng hồ 3–5 phút mỗi ngày và tập động tác đạp xe gập duỗi hai chân cho bé.",
+        "Với trẻ >= 6 tháng ăn dặm: tăng cường rau xanh mềm, trái cây giàu chất xơ (bơ, đu đủ, mận, chuối chín) và uống đủ nước lọc theo tháng tuổi."
+      ],
+      "avoidActions": [
+        "Không tự ý dùng thuốc bơm thụt hậu môn hoặc ngoáy tăm bông liên tục gây mất phản xạ rặn tự nhiên.",
+        "Không pha sữa đặc hơn hướng dẫn hay thêm mật ong cho trẻ < 1 tuổi."
+      ],
+      "redFlags": [
+        "Trẻ chướng bụng to, nôn trớ nhiều dịch xanh/vàng, bỏ bú hoàn toàn.",
+        "Chậm đi phân su quá 48 giờ ở trẻ sơ sinh mới sinh hoặc đại tiện có nhiều máu."
+      ],
+      "sourceName": "Bệnh viện Nhi Đồng TP & AloBacsi Nhi Khoa",
+      "sourceUrl": "https://bvndtp.org.vn",
+      "youtubeTitle": "Bác sĩ Nhi Đồng: Táo bón ở trẻ ăn dặm - Nguyên nhân do đâu?",
+      "youtubeUrl": "https://www.youtube.com/watch?v=shJDVaruw4o"
     }
   ]
 }

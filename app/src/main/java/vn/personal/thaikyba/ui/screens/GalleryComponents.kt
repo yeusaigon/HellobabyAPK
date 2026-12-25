@@ -14,6 +14,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -23,8 +27,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +49,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -105,6 +115,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -122,6 +133,7 @@ import vn.personal.thaikyba.data.AlbumVideo
 import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.ui.ThaiKyUiState
 import vn.personal.thaikyba.ui.theme.LocalSemanticColors
+import vn.personal.thaikyba.ui.theme.ScreenWidthTier
 import vn.personal.thaikyba.ui.theme.decodeDataUrlBitmap
 import java.net.HttpURLConnection
 import java.net.URL
@@ -147,6 +159,7 @@ private fun categoryTitle(cat: String): String = when (cat) {
 @Composable
 fun SamsungGalleryPane(
     state: ThaiKyUiState,
+    widthTier: ScreenWidthTier,
     onAddPhotoUri: (Uri, String, String) -> Unit,
     onUpdatePhotoNote: (String, String) -> Unit,
     onUpdatePhotosCategory: (List<String>, String) -> Unit,
@@ -159,10 +172,18 @@ fun SamsungGalleryPane(
     val haptic = LocalHapticFeedback.current
     val semantic = LocalSemanticColors.current
 
-    // Sub-tabs mimicking Samsung Gallery bottom/segment switch: Ảnh | Album | Video
+    // Sub-tabs: Ảnh | Album | Video
     var galleryMode by remember { mutableIntStateOf(0) } // 0 = Ảnh, 1 = Album, 2 = Video
     var catFilter by remember { mutableStateOf("all") }
-    var gridColumns by remember { mutableIntStateOf(3) }
+    var denseGrid by remember { mutableStateOf(false) }
+    val baseColumns = when (widthTier) {
+        ScreenWidthTier.LARGE_TABLET -> 5
+        ScreenWidthTier.TABLET -> 4
+        else -> 3
+    }
+    val gridColumns = if (denseGrid) baseColumns + 1 else baseColumns
+    val albumColumns = if (widthTier >= ScreenWidthTier.TABLET) 4 else 2
+    val videoColumns = if (widthTier >= ScreenWidthTier.TABLET) 2 else 1
 
     // Selection mode (long-press any photo in Samsung Gallery)
     var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -195,9 +216,11 @@ fun SamsungGalleryPane(
         filteredPhotos.groupBy { it.dateLabel.ifBlank { "Gần đây" } }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .widthIn(max = 1040.dp)
+                .fillMaxSize(),
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -308,9 +331,9 @@ fun SamsungGalleryPane(
                                     )
                                 }
                             }
-                            IconButton(onClick = { gridColumns = if (gridColumns == 3) 4 else 3 }) {
+                            IconButton(onClick = { denseGrid = !denseGrid }) {
                                 Icon(
-                                    imageVector = if (gridColumns == 3) Icons.Outlined.GridView else Icons.Outlined.GridOn,
+                                    imageVector = if (!denseGrid) Icons.Outlined.GridView else Icons.Outlined.GridOn,
                                     contentDescription = "Đổi số cột lưới ảnh",
                                     tint = MaterialTheme.colorScheme.primary
                                 )
@@ -322,14 +345,14 @@ fun SamsungGalleryPane(
                         item {
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(22.dp),
+                                shape = RoundedCornerShape(24.dp),
                                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
                                 border = BorderStroke(1.dp, semantic.hairlineBorder)
                             ) {
                                 Column(
                                     modifier = Modifier.padding(24.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Icon(
                                         Icons.Outlined.Collections,
@@ -337,9 +360,9 @@ fun SamsungGalleryPane(
                                         modifier = Modifier.size(44.dp),
                                         tint = MaterialTheme.colorScheme.primary
                                     )
-                                    Text("Chưa có ảnh trong mục này", style = MaterialTheme.typography.titleMedium)
+                                    Text("Chưa có ảnh", style = MaterialTheme.typography.titleMedium)
                                     Text(
-                                        "Nhấn + Thêm để lưu ảnh siêu âm, đơn thuốc hoặc khoảnh khắc bé yêu kèm chú thích.",
+                                        "Nhấn + Thêm để lưu ảnh mới.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -381,14 +404,15 @@ fun SamsungGalleryPane(
                                     rowPhotos.forEach { photo ->
                                         val isSelected = selectedIds.contains(photo.id)
                                         val bmp = remember(photo.id) { decodeDataUrlBitmap(photo.imageDataUrl) }
+                                        val tileShape = RoundedCornerShape(10.dp)
                                         Box(
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .aspectRatio(1f)
-                                                .clip(RoundedCornerShape(6.dp))
+                                                .clip(tileShape)
                                                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                                                 .then(
-                                                    if (isSelected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp))
+                                                    if (isSelected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, tileShape)
                                                     else Modifier
                                                 )
                                                 .combinedClickable(
@@ -455,24 +479,38 @@ fun SamsungGalleryPane(
                 }
 
                 1 -> {
-                    // Samsung Gallery Folders View (2-Column Album Cards)
+                    // Responsive Gallery Folders View (2-col phone / 4-col tablet)
                     val albums = PHOTO_CATEGORY_LABELS.map { (catId, title) ->
                         val matching = if (catId == "all") state.photos else state.photos.filter { it.category == catId }
                         Triple(catId, title, matching)
                     }
-                    items(albums.chunked(2)) { pair ->
+                    items(albums.chunked(albumColumns)) { rowAlbums ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            pair.forEach { (catId, title, matching) ->
+                            rowAlbums.forEach { (catId, title, matching) ->
                                 val cover = matching.firstOrNull()
                                 val coverBmp = remember(cover?.id) { cover?.let { decodeDataUrlBitmap(it.imageDataUrl) } }
+                                val albumInteract = remember { MutableInteractionSource() }
+                                val pressed by albumInteract.collectIsPressedAsState()
+                                val pressScale by animateFloatAsState(
+                                    targetValue = if (pressed) 0.96f else 1f,
+                                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                                    label = "albumBounce"
+                                )
                                 Column(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .clip(RoundedCornerShape(18.dp))
-                                        .clickable {
+                                        .graphicsLayer {
+                                            scaleX = pressScale
+                                            scaleY = pressScale
+                                        }
+                                        .clip(RoundedCornerShape(22.dp))
+                                        .clickable(
+                                            interactionSource = albumInteract,
+                                            indication = null
+                                        ) {
                                             catFilter = catId
                                             galleryMode = 0
                                         },
@@ -482,9 +520,9 @@ fun SamsungGalleryPane(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .aspectRatio(1.05f)
-                                            .clip(RoundedCornerShape(18.dp))
+                                            .clip(RoundedCornerShape(22.dp))
                                             .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                                            .border(1.dp, semantic.hairlineBorder, RoundedCornerShape(18.dp)),
+                                            .border(1.dp, semantic.hairlineBorder, RoundedCornerShape(22.dp)),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         if (coverBmp != null) {
@@ -509,7 +547,7 @@ fun SamsungGalleryPane(
                                     }
                                 }
                             }
-                            if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
+                            repeat(albumColumns - rowAlbums.size) { Spacer(modifier = Modifier.weight(1f)) }
                         }
                     }
                 }
@@ -520,14 +558,14 @@ fun SamsungGalleryPane(
                         item {
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(22.dp),
+                                shape = RoundedCornerShape(24.dp),
                                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
                                 border = BorderStroke(1.dp, semantic.hairlineBorder)
                             ) {
                                 Column(
                                     modifier = Modifier.padding(24.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Icon(
                                         Icons.Outlined.VideoLibrary,
@@ -535,16 +573,16 @@ fun SamsungGalleryPane(
                                         modifier = Modifier.size(44.dp),
                                         tint = MaterialTheme.colorScheme.primary
                                     )
-                                    Text("Chưa có video kỷ niệm", style = MaterialTheme.typography.titleMedium)
+                                    Text("Chưa có video", style = MaterialTheme.typography.titleMedium)
                                     Text(
-                                        "Nhấn + Thêm để dán link YouTube (thai giáo, khoảnh khắc bé...). App sẽ tự lấy hình đại diện và phát trực tiếp.",
+                                        "Nhấn + Thêm và dán link YouTube.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
                         }
-                    } else {
+                    } else if (videoColumns == 1) {
                         items(state.videos, key = { it.id }) { vid ->
                             VideoPosterCard(
                                 video = vid,
@@ -560,6 +598,36 @@ fun SamsungGalleryPane(
                                 },
                                 onDelete = { pendingVideoDelete = vid }
                             )
+                        }
+                    } else {
+                        items(
+                            items = state.videos.chunked(2),
+                            key = { row -> "vrow_${row.first().id}" }
+                        ) { rowVideos ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                            ) {
+                                rowVideos.forEach { vid ->
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        VideoPosterCard(
+                                            video = vid,
+                                            hairline = semantic.hairlineBorder,
+                                            onPlay = { playingVideo = vid },
+                                            onOpenExternal = {
+                                                val target = vid.url.ifBlank {
+                                                    if (vid.youtubeId.isNotBlank()) "https://www.youtube.com/watch?v=${vid.youtubeId}" else ""
+                                                }
+                                                if (target.isNotBlank()) {
+                                                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(target))) }
+                                                }
+                                            },
+                                            onDelete = { pendingVideoDelete = vid }
+                                        )
+                                    }
+                                }
+                                if (rowVideos.size == 1) Spacer(modifier = Modifier.weight(1f))
+                            }
                         }
                     }
                 }
@@ -617,7 +685,7 @@ fun SamsungGalleryPane(
     if (pendingPhotoUri != null) {
         AlertDialog(
             onDismissRequest = { pendingPhotoUri = null },
-            title = { Text("Lưu ảnh vào Album") },
+            title = { Text("Thêm vào Album") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -628,7 +696,7 @@ fun SamsungGalleryPane(
                     OutlinedTextField(
                         value = uploadNote,
                         onValueChange = { uploadNote = it },
-                        label = { Text("Chú thích / cảm xúc kỷ niệm") },
+                        label = { Text("Chú thích (tùy chọn)") },
                         maxLines = 3,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -638,7 +706,7 @@ fun SamsungGalleryPane(
                 Button(onClick = {
                     pendingPhotoUri?.let { onAddPhotoUri(it, uploadCat, uploadNote) }
                     pendingPhotoUri = null
-                }) { Text("Lưu ảnh") }
+                }) { Text("Lưu") }
             },
             dismissButton = { TextButton(onClick = { pendingPhotoUri = null }) { Text("Hủy") } }
         )
@@ -657,20 +725,20 @@ fun SamsungGalleryPane(
                     OutlinedTextField(
                         value = url,
                         onValueChange = { url = it },
-                        label = { Text("Dán link YouTube (watch, youtu.be, shorts)") },
+                        label = { Text("Link YouTube") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text("Tiêu đề (để trống sẽ tự lấy từ YouTube)") },
+                        label = { Text("Tiêu đề (tùy chọn)") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (previewYtId != null) {
                         Text(
-                            "Đã nhận diện video ID: $previewYtId",
+                            "Video ID: $previewYtId",
                             style = MaterialTheme.typography.labelSmall,
                             color = semantic.success
                         )
@@ -684,7 +752,7 @@ fun SamsungGalleryPane(
                         onAddVideo(title, url)
                         showAddVideoDialog = false
                     }
-                ) { Text("Thêm Video") }
+                ) { Text("Thêm") }
             },
             dismissButton = { TextButton(onClick = { showAddVideoDialog = false }) { Text("Hủy") } }
         )
@@ -694,8 +762,8 @@ fun SamsungGalleryPane(
     if (showBatchDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showBatchDeleteConfirm = false },
-            title = { Text("Xác nhận xóa ${selectedIds.size} ảnh?") },
-            text = { Text("Các ảnh đã chọn sẽ bị xóa vĩnh viễn khỏi Album gia đình.") },
+            title = { Text("Xóa ${selectedIds.size} ảnh?") },
+            text = { Text("Ảnh đã chọn sẽ bị xóa khỏi Album.") },
             confirmButton = {
                 Button(
                     onClick = {
@@ -704,7 +772,7 @@ fun SamsungGalleryPane(
                         showBatchDeleteConfirm = false
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) { Text("Xóa vĩnh viễn") }
+                ) { Text("Xóa") }
             },
             dismissButton = { TextButton(onClick = { showBatchDeleteConfirm = false }) { Text("Hủy") } }
         )
@@ -784,12 +852,27 @@ private fun VideoPosterCard(
         }
     }
 
+    val videoInteract = remember { MutableInteractionSource() }
+    val videoPressed by videoInteract.collectIsPressedAsState()
+    val videoScale by animateFloatAsState(
+        targetValue = if (videoPressed) 0.97f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "videoBounce"
+    )
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .clickable(onClick = onPlay),
-        shape = RoundedCornerShape(20.dp),
+            .graphicsLayer {
+                scaleX = videoScale
+                scaleY = videoScale
+            }
+            .clip(RoundedCornerShape(22.dp))
+            .clickable(
+                interactionSource = videoInteract,
+                indication = null,
+                onClick = onPlay
+            ),
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         border = BorderStroke(1.dp, hairline)
     ) {
@@ -841,7 +924,7 @@ private fun VideoPosterCard(
                     color = Color.Black.copy(alpha = 0.65f)
                 ) {
                     Text(
-                        text = if (ytId.isNotBlank()) "YouTube · Chạm để phát" else "Video",
+                        text = if (ytId.isNotBlank()) "YouTube" else "Video",
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.White
@@ -898,6 +981,10 @@ private fun loadRemoteBitmap(urlString: String): ImageBitmap? {
     }.getOrNull()
 }
 
+internal fun shouldConsumeViewerTransform(scale: Float, activePointerCount: Int): Boolean {
+    return activePointerCount >= 2 || scale > 1.02f
+}
+
 @Composable
 private fun SamsungPhotoViewerDialog(
     photos: List<AlbumPhoto>,
@@ -944,6 +1031,7 @@ private fun SamsungPhotoViewerDialog(
             HorizontalPager(
                 state = pagerState,
                 userScrollEnabled = currentZoom <= 1.05f,
+                beyondViewportPageCount = 1,
                 modifier = Modifier.fillMaxSize()
             ) { page ->
                 val photo = photos[page]
@@ -952,7 +1040,12 @@ private fun SamsungPhotoViewerDialog(
                 var offset by remember(photo.id) { mutableStateOf(Offset.Zero) }
 
                 LaunchedEffect(pagerState.currentPage, scale) {
-                    if (pagerState.currentPage == page) currentZoom = scale
+                    if (pagerState.currentPage == page) {
+                        currentZoom = scale
+                    } else if (scale != 1f || offset != Offset.Zero) {
+                        scale = 1f
+                        offset = Offset.Zero
+                    }
                 }
 
                 Box(
@@ -973,11 +1066,23 @@ private fun SamsungPhotoViewerDialog(
                             )
                         }
                         .pointerInput(photo.id) {
-                            detectTransformGestures { _, pan, zoom, _ ->
-                                val nextScale = (scale * zoom).coerceIn(1f, 4f)
-                                scale = nextScale
-                                currentZoom = nextScale
-                                offset = if (nextScale > 1.02f) offset + pan else Offset.Zero
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false)
+                                do {
+                                    val event = awaitPointerEvent()
+                                    val activePointers = event.changes.count { it.pressed }
+                                    if (shouldConsumeViewerTransform(scale, activePointers)) {
+                                        val zoomChange = event.calculateZoom()
+                                        val panChange = event.calculatePan()
+                                        val nextScale = (scale * zoomChange).coerceIn(1f, 4f)
+                                        scale = nextScale
+                                        currentZoom = nextScale
+                                        offset = if (nextScale > 1.02f) offset + panChange else Offset.Zero
+                                        event.changes.forEach { change ->
+                                            if (change.positionChanged()) change.consume()
+                                        }
+                                    }
+                                } while (event.changes.any { it.pressed })
                             }
                         },
                     contentAlignment = Alignment.Center
@@ -1243,7 +1348,7 @@ private fun ViewerToolAction(
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun InAppVideoPlayerDialog(
+fun InAppVideoPlayerDialog(
     video: AlbumVideo,
     onDismiss: () -> Unit,
     onOpenExternal: () -> Unit

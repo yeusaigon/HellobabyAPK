@@ -204,14 +204,30 @@ object PregnancyCalculator {
         babyMilestones: List<BabyMilestoneData>,
         vaccines: List<VaccineItem>,
         newbornGuides: List<NewbornCareGuide>,
-        stories: List<ThaiGiaoStory>
+        stories: List<ThaiGiaoStory>,
+        pediatricDiseases: List<PediatricDiseaseItem> = emptyList()
     ): List<UnifiedSearchResult> {
         val q = normalizeVietnamese(query)
         if (q.isBlank()) return emptyList()
         val results = mutableListOf<UnifiedSearchResult>()
 
+        pediatricDiseases.forEach { d ->
+            val blob = "${d.name} ${d.summary} ${d.symptoms.joinToString(" ")} ${d.homeCareSteps.joinToString(" ")} ${d.redFlags.joinToString(" ")}"
+            if (normalizeVietnamese(blob).contains(q)) {
+                results.add(
+                    UnifiedSearchResult(
+                        id = "dis_${d.id}",
+                        kind = "disease",
+                        title = d.name,
+                        subtitle = d.summary,
+                        badge = d.badge.ifBlank { "Bệnh trẻ em" }
+                    )
+                )
+            }
+        }
+
         newbornGuides.forEach { g ->
-            val blob = "${g.title} ${g.summary} ${g.keyPoints.joinToString(" ")} ${g.warningSigns.joinToString(" ")}"
+            val blob = "${g.title} ${g.summary} ${g.keyPoints.joinToString(" ")} ${g.actionSteps.joinToString(" ")} ${g.warningSigns.joinToString(" ")}"
             if (normalizeVietnamese(blob).contains(q)) {
                 results.add(
                     UnifiedSearchResult(
@@ -259,7 +275,7 @@ object PregnancyCalculator {
         }
 
         babyMilestones.forEach { m ->
-            val blob = "${m.title} ${m.headline} ${m.feedingSleep} ${m.motorGross.joinToString(" ")}"
+            val blob = "${m.title} ${m.headline} ${m.feedingSleep} ${m.motorGross.joinToString(" ")} ${m.careTips.joinToString(" ")}"
             if (normalizeVietnamese(blob).contains(q)) {
                 results.add(
                     UnifiedSearchResult(

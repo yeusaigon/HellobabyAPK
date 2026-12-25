@@ -3,6 +3,7 @@ package vn.personal.thaikyba.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -173,8 +175,10 @@ fun QuickLogBottomSheet(
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface
     ) {
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         Column(
             modifier = Modifier
+                .widthIn(max = 620.dp)
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
@@ -188,12 +192,12 @@ fun QuickLogBottomSheet(
             ) {
                 Column {
                     Text(
-                        text = if (editingGrowth != null) "Sửa số đo bé" else "Ghi nhanh dữ liệu",
+                        text = if (editingGrowth != null) "Sửa số đo bé" else "Ghi nhanh",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
-                        text = if (state.cloudSynced) "Đồng bộ 2 chiều Cloud Firestore" else "Lưu trên thiết bị (Offline)",
+                        text = if (state.cloudSynced) "Đồng bộ đám mây" else "Lưu trên máy",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -352,7 +356,7 @@ fun QuickLogBottomSheet(
                     OutlinedTextField(
                         value = notesInput,
                         onValueChange = { notesInput = it },
-                        label = { Text(if (selectedKind == QuickLogKind.MEAL) "Năng lượng kcal (số, tùy chọn)" else "Ghi chú thêm (tùy chọn)") },
+                        label = { Text(if (selectedKind == QuickLogKind.MEAL) "Năng lượng (kcal, tùy chọn)" else "Ghi chú (tùy chọn)") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -399,9 +403,10 @@ fun QuickLogBottomSheet(
                 shape = RoundedCornerShape(16.dp),
                 contentPadding = PaddingValues(vertical = 12.dp)
             ) {
-                Text(if (editingGrowth != null) "Cập nhật số đo" else "Lưu & Đồng bộ ngay", fontWeight = FontWeight.Bold)
+                Text(if (editingGrowth != null) "Cập nhật" else "Lưu", fontWeight = FontWeight.Bold)
             }
             Spacer(modifier = Modifier.height(4.dp))
+        }
         }
     }
 }

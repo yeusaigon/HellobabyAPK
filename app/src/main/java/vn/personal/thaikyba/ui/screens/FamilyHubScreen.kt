@@ -4,8 +4,10 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
@@ -72,6 +75,7 @@ import vn.personal.thaikyba.R
 import vn.personal.thaikyba.data.GrowthEntry
 import vn.personal.thaikyba.ui.ThaiKyUiState
 import vn.personal.thaikyba.ui.theme.LocalSemanticColors
+import vn.personal.thaikyba.ui.theme.ScreenWidthTier
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -81,6 +85,7 @@ private const val RELEASE_SHA1 = "3E:38:33:8E:98:63:AE:41:9C:92:7D:24:25:A0:68:D
 @Composable
 fun FamilyHubScreen(
     state: ThaiKyUiState,
+    widthTier: ScreenWidthTier,
     onSelectTab: (Int) -> Unit,
     onOpenQuickLog: (QuickLogKind, GrowthEntry?) -> Unit,
     // Samsung Gallery Album & Video
@@ -139,6 +144,7 @@ fun FamilyHubScreen(
             when (page) {
                 0 -> SamsungGalleryPane(
                     state = state,
+                    widthTier = widthTier,
                     onAddPhotoUri = onAddPhotoUri,
                     onUpdatePhotoNote = onUpdatePhotoNote,
                     onUpdatePhotosCategory = onUpdatePhotosCategory,
@@ -147,8 +153,8 @@ fun FamilyHubScreen(
                     onAddVideo = onAddVideo,
                     onDeleteVideo = onDeleteVideo
                 )
-                1 -> FinancePane(state, onOpenQuickLog, onDeleteFinance)
-                else -> AuthAndSyncPane(state, onGoogleIdToken, onEmailAuth, onAuthError, onSaveFamilySync, onSignOut)
+                1 -> FinancePane(state, widthTier, onOpenQuickLog, onDeleteFinance)
+                else -> AuthAndSyncPane(state, widthTier, onGoogleIdToken, onEmailAuth, onAuthError, onSaveFamilySync, onSignOut)
             }
         }
     }
@@ -157,54 +163,60 @@ fun FamilyHubScreen(
 @Composable
 private fun FinancePane(
     state: ThaiKyUiState,
+    widthTier: ScreenWidthTier,
     onOpenQuickLog: (QuickLogKind, GrowthEntry?) -> Unit,
     onDeleteFinance: (String) -> Unit
 ) {
     val semantic = LocalSemanticColors.current
     val fmt = remember { NumberFormat.getInstance(Locale("vi", "VN")) }
     val totalShop = state.financeTxs.sumOf { it.amount }
+    val maxColWidth = if (widthTier >= ScreenWidthTier.TABLET) 820.dp else 960.dp
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        item {
-            Surface(
-                shape = RoundedCornerShape(22.dp),
-                color = semantic.amberContainer,
-                border = BorderStroke(1.dp, semantic.hairlineBorder)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(18.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(
+            modifier = Modifier
+                .widthIn(max = maxColWidth)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            item {
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = semantic.amberContainer,
+                    border = BorderStroke(1.dp, semantic.hairlineBorder)
                 ) {
-                    Column {
-                        Text("Tổng chi tiêu đã ghi", style = MaterialTheme.typography.labelLarge, color = semantic.onAmberContainer)
-                        Text("${fmt.format(totalShop)} đ", style = MaterialTheme.typography.headlineMedium, color = semantic.onAmberContainer)
-                        Text("Khám thai: ${fmt.format(state.profile.examCostVnd)} đ", style = MaterialTheme.typography.bodySmall, color = semantic.onAmberContainer.copy(alpha = 0.85f))
-                    }
-                    Button(onClick = { onOpenQuickLog(QuickLogKind.FINANCE, null) }, shape = RoundedCornerShape(12.dp)) {
-                        Text("+ Chi")
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(18.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text("Tổng chi tiêu", style = MaterialTheme.typography.labelLarge, color = semantic.onAmberContainer)
+                            Text("${fmt.format(totalShop)} đ", style = MaterialTheme.typography.headlineMedium, color = semantic.onAmberContainer)
+                            Text("Khám thai: ${fmt.format(state.profile.examCostVnd)} đ", style = MaterialTheme.typography.bodySmall, color = semantic.onAmberContainer.copy(alpha = 0.85f))
+                        }
+                        Button(onClick = { onOpenQuickLog(QuickLogKind.FINANCE, null) }, shape = RoundedCornerShape(14.dp)) {
+                            Text("+ Chi")
+                        }
                     }
                 }
             }
-        }
-        items(state.financeTxs, key = { it.id }) { tx ->
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                border = BorderStroke(1.dp, semantic.hairlineBorder)
-            ) {
-                Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(tx.notes.ifBlank { tx.category }, style = MaterialTheme.typography.titleSmall)
-                        Text(tx.date, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Text("${fmt.format(tx.amount)} đ", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                    IconButton(onClick = { onDeleteFinance(tx.id) }) {
-                        Icon(Icons.Outlined.DeleteOutline, contentDescription = "Xóa")
+            items(state.financeTxs, key = { it.id }) { tx ->
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    border = BorderStroke(1.dp, semantic.hairlineBorder)
+                ) {
+                    Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(tx.notes.ifBlank { tx.category }, style = MaterialTheme.typography.titleSmall)
+                            Text(tx.date, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text("${fmt.format(tx.amount)} đ", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                        IconButton(onClick = { onDeleteFinance(tx.id) }) {
+                            Icon(Icons.Outlined.DeleteOutline, contentDescription = "Xóa")
+                        }
                     }
                 }
             }
@@ -215,6 +227,7 @@ private fun FinancePane(
 @Composable
 private fun AuthAndSyncPane(
     state: ThaiKyUiState,
+    widthTier: ScreenWidthTier,
     onGoogleIdToken: (String) -> Unit,
     onEmailAuth: (String, String, Boolean) -> Unit,
     onAuthError: (String) -> Unit,
@@ -258,135 +271,151 @@ private fun AuthAndSyncPane(
         }
     }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        if (state.authUid != null) {
-            item {
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    border = BorderStroke(1.dp, semantic.hairlineBorder)
-                ) {
-                    Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Surface(shape = RoundedCornerShape(50), color = semantic.mintContainer) {
-                            Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Icon(Icons.Outlined.CloudDone, contentDescription = null, tint = semantic.success, modifier = Modifier.size(16.dp))
-                                Text(if (state.cloudSynced) "Đã đồng bộ 13 bảng Firestore" else "Đang tải...", style = MaterialTheme.typography.labelMedium, color = semantic.success)
-                            }
-                        }
-                        Text(state.authDisplayName ?: state.profile.motherName, style = MaterialTheme.typography.titleLarge)
-                        if (!state.authEmail.isNullOrBlank()) Text(state.authEmail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        OutlinedButton(
-                            onClick = onSignOut,
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                        ) {
-                            Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Đăng xuất")
-                        }
-                    }
-                }
-            }
+    val syncMaxWidth = if (widthTier >= ScreenWidthTier.TABLET) 760.dp else 960.dp
 
-            item {
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    border = BorderStroke(1.dp, semantic.hairlineBorder)
-                ) {
-                    Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Outlined.PeopleOutline, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Text("Đồng bộ Vợ – Chồng", style = MaterialTheme.typography.titleMedium)
-                        }
-                        Text("Mã liên kết của bạn (My Link Code)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(state.authUid, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                                IconButton(onClick = {
-                                    val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    cb.setPrimaryClip(ClipData.newPlainText("HelloBabyUID", state.authUid))
-                                    copiedUid = true
-                                }) {
-                                    Icon(if (copiedUid) Icons.Outlined.CheckCircle else Icons.Outlined.ContentCopy, contentDescription = "Sao chép", modifier = Modifier.size(18.dp))
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(
+            modifier = Modifier
+                .widthIn(max = syncMaxWidth)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (state.authUid != null) {
+                item {
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        border = BorderStroke(1.dp, semantic.hairlineBorder)
+                    ) {
+                        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Surface(shape = RoundedCornerShape(50), color = semantic.mintContainer) {
+                                Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Icon(Icons.Outlined.CloudDone, contentDescription = null, tint = semantic.success, modifier = Modifier.size(16.dp))
+                                    Text(if (state.cloudSynced) "Đã đồng bộ" else "Đang đồng bộ...", style = MaterialTheme.typography.labelMedium, color = semantic.success)
                                 }
                             }
-                        }
-
-                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                            SegmentedButton(selected = syncRole != "partner", onClick = { syncRole = "primary" }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text("Chính (Mẹ)") }
-                            SegmentedButton(selected = syncRole == "partner", onClick = { syncRole = "partner" }, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text("Bạn đời") }
-                        }
-
-                        if (syncRole == "partner") {
-                            OutlinedTextField(value = partnerUid, onValueChange = { partnerUid = it }, label = { Text("Dán UID tài khoản chính") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                            OutlinedTextField(value = partnerName, onValueChange = { partnerName = it }, label = { Text("Tên gợi nhớ") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        }
-                        Button(onClick = { onSaveFamilySync(syncRole, partnerUid, partnerName) }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Lưu cấu hình đồng bộ")
-                        }
-                        if (!state.authMessage.isNullOrBlank()) {
-                            Text(state.authMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                        }
-                    }
-                }
-            }
-        } else {
-            item {
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    border = BorderStroke(1.dp, semantic.hairlineBorder)
-                ) {
-                    Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Đăng nhập & Đồng bộ đám mây", style = MaterialTheme.typography.titleLarge)
-                        Button(onClick = { triggerGoogleSignIn() }, enabled = !state.isAuthBusy, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                            if (state.isAuthBusy) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                            else {
-                                Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Text(state.authDisplayName ?: state.profile.motherName, style = MaterialTheme.typography.titleLarge)
+                            if (!state.authEmail.isNullOrBlank()) Text(state.authEmail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            OutlinedButton(
+                                onClick = onSignOut,
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                            ) {
+                                Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Đăng nhập bằng Google")
+                                Text("Đăng xuất")
                             }
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            HorizontalDivider(modifier = Modifier.weight(1f))
-                            Text("hoặc Email", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            HorizontalDivider(modifier = Modifier.weight(1f))
-                        }
-                        OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email") }, leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(value = password, onValueChange = { password = it }, label = { Text("Mật khẩu") }, visualTransformation = PasswordVisualTransformation(), singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedButton(onClick = { onEmailAuth(email, password, isSignUp) }, enabled = !state.isAuthBusy, modifier = Modifier.fillMaxWidth()) {
-                            Text(if (isSignUp) "Tạo tài khoản Email" else "Đăng nhập bằng Email")
-                        }
-                        TextButton(onClick = { isSignUp = !isSignUp }) {
-                            Text(if (isSignUp) "Đã có tài khoản? Đăng nhập" else "Chưa có tài khoản? Tạo mới")
-                        }
-                        if (!state.authMessage.isNullOrBlank()) {
-                            Text(state.authMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+
+                item {
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        border = BorderStroke(1.dp, semantic.hairlineBorder)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .padding(18.dp)
+                                .animateContentSize(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Icon(Icons.Outlined.PeopleOutline, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Text("Đồng bộ Vợ – Chồng", style = MaterialTheme.typography.titleMedium)
+                            }
+                            Text("Mã liên kết (UID)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(state.authUid, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                    IconButton(onClick = {
+                                        val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                        cb.setPrimaryClip(ClipData.newPlainText("HelloBabyUID", state.authUid))
+                                        copiedUid = true
+                                    }) {
+                                        Icon(if (copiedUid) Icons.Outlined.CheckCircle else Icons.Outlined.ContentCopy, contentDescription = "Sao chép", modifier = Modifier.size(18.dp))
+                                    }
+                                }
+                            }
+
+                            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                                SegmentedButton(selected = syncRole != "partner", onClick = { syncRole = "primary" }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text("Chính (Mẹ)") }
+                                SegmentedButton(selected = syncRole == "partner", onClick = { syncRole = "partner" }, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text("Bạn đời") }
+                            }
+
+                            if (syncRole == "partner") {
+                                OutlinedTextField(value = partnerUid, onValueChange = { partnerUid = it }, label = { Text("UID tài khoản chính") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                                OutlinedTextField(value = partnerName, onValueChange = { partnerName = it }, label = { Text("Tên gọi") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                            }
+                            Button(onClick = { onSaveFamilySync(syncRole, partnerUid, partnerName) }, modifier = Modifier.fillMaxWidth()) {
+                                Text("Lưu đồng bộ")
+                            }
+                            if (!state.authMessage.isNullOrBlank()) {
+                                Text(state.authMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            }
                         }
                     }
                 }
-            }
-            item {
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(1.dp, semantic.hairlineBorder)
-                ) {
-                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Mã SHA-1 Firebase Console", style = MaterialTheme.typography.labelLarge)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(RELEASE_SHA1, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                            IconButton(onClick = {
-                                val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                cb.setPrimaryClip(ClipData.newPlainText("SHA-1", RELEASE_SHA1))
-                                copiedSha = true
-                            }) {
-                                Icon(if (copiedSha) Icons.Outlined.CheckCircle else Icons.Outlined.ContentCopy, contentDescription = "Sao chép SHA-1", modifier = Modifier.size(18.dp))
+            } else {
+                item {
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        border = BorderStroke(1.dp, semantic.hairlineBorder)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .padding(18.dp)
+                                .animateContentSize(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text("Đồng bộ tài khoản", style = MaterialTheme.typography.titleLarge)
+                            Button(onClick = { triggerGoogleSignIn() }, enabled = !state.isAuthBusy, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                                if (state.isAuthBusy) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                                else {
+                                    Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("Tiếp tục với Google")
+                                }
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                HorizontalDivider(modifier = Modifier.weight(1f))
+                                Text("hoặc Email", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                HorizontalDivider(modifier = Modifier.weight(1f))
+                            }
+                            OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email") }, leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(value = password, onValueChange = { password = it }, label = { Text("Mật khẩu") }, visualTransformation = PasswordVisualTransformation(), singleLine = true, modifier = Modifier.fillMaxWidth())
+                            OutlinedButton(onClick = { onEmailAuth(email, password, isSignUp) }, enabled = !state.isAuthBusy, modifier = Modifier.fillMaxWidth()) {
+                                Text(if (isSignUp) "Đăng ký" else "Đăng nhập")
+                            }
+                            TextButton(onClick = { isSignUp = !isSignUp }) {
+                                Text(if (isSignUp) "Đã có tài khoản? Đăng nhập" else "Chưa có tài khoản? Đăng ký")
+                            }
+                            if (!state.authMessage.isNullOrBlank()) {
+                                Text(state.authMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                            }
+                        }
+                    }
+                }
+                item {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, semantic.hairlineBorder)
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("SHA-1 Firebase", style = MaterialTheme.typography.labelLarge)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(RELEASE_SHA1, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                IconButton(onClick = {
+                                    val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                    cb.setPrimaryClip(ClipData.newPlainText("SHA-1", RELEASE_SHA1))
+                                    copiedSha = true
+                                }) {
+                                    Icon(if (copiedSha) Icons.Outlined.CheckCircle else Icons.Outlined.ContentCopy, contentDescription = "Sao chép SHA-1", modifier = Modifier.size(18.dp))
+                                }
                             }
                         }
                     }

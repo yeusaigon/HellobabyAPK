@@ -1,10 +1,21 @@
 package vn.personal.thaikyba.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,9 +28,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BabyChangingStation
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.ChildCare
@@ -28,7 +43,6 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.LocalDrink
 import androidx.compose.material.icons.outlined.MedicalServices
 import androidx.compose.material.icons.outlined.Remove
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.outlined.WarningAmber
@@ -42,9 +56,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -63,20 +79,25 @@ import androidx.compose.ui.unit.dp
 import vn.personal.thaikyba.data.GrowthEntry
 import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.ui.ThaiKyUiState
+import vn.personal.thaikyba.ui.theme.CandyCloudBackdrop
 import vn.personal.thaikyba.ui.theme.LocalSemanticColors
 import vn.personal.thaikyba.ui.theme.ProfileAvatarOrLogo
+import vn.personal.thaikyba.ui.theme.ScreenWidthTier
+import vn.personal.thaikyba.ui.theme.bouncyClick
 import vn.personal.thaikyba.ui.theme.luminousHeroBrush
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.util.Locale
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 private val MILESTONE_KEYS = listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 24)
 
 @Composable
 fun TodayScreen(
     state: ThaiKyUiState,
-    isWideScreen: Boolean,
+    widthTier: ScreenWidthTier,
     onOpenSettings: () -> Unit,
     onOpenWeekGuide: (Int) -> Unit,
     onOpenTrackingTab: (Int) -> Unit,
@@ -91,6 +112,8 @@ fun TodayScreen(
     onUpdateWater: (Int) -> Unit
 ) {
     val isPostpartum = state.profile.appMode == "postpartum"
+    val isTablet = widthTier == ScreenWidthTier.TABLET || widthTier == ScreenWidthTier.LARGE_TABLET
+    val isCompactPhone = widthTier == ScreenWidthTier.COMPACT_PHONE
     val semantic = LocalSemanticColors.current
     val haptic = LocalHapticFeedback.current
     val vndFmt = remember { NumberFormat.getInstance(Locale("vi", "VN")) }
@@ -100,583 +123,659 @@ fun TodayScreen(
         state.babyJournalEntries.filter { it.timestamp.startsWith(todayPrefix) }
     }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        // 1. ATELIER GREETING STRIP (Clean, editorial, links safely to Settings)
-        item {
-            val babyAge = PregnancyCalculator.computeBabyAgeDetails(state.profile.babyInfo.dob)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable(onClick = onOpenSettings)
-                    .padding(vertical = 2.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+    val horizontalPad = if (isCompactPhone) 12.dp else 16.dp
+
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = 1040.dp),
+            contentPadding = PaddingValues(start = horizontalPad, end = horizontalPad, top = 12.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            // 1. SINGLE BIG CENTERPIECE AVATAR STRIP (NO duplicate TopBar avatar, NO external mode pill!)
+            item {
+                val babyAge = PregnancyCalculator.computeBabyAgeDetails(state.profile.babyInfo.dob)
+                val avatarSize = if (isTablet) 86.dp else 78.dp
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(22.dp))
+                        .bouncyClick(pressedScale = 0.98f, onClick = onOpenSettings)
+                        .padding(vertical = 4.dp, horizontal = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    ProfileAvatarOrLogo(
-                        avatarBase64 = state.profile.activeAvatarBase64(),
-                        contentDescription = "Ảnh đại diện",
-                        modifier = Modifier.size(48.dp),
-                        ringBorder = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-                    )
-                    Column {
+                    Box(contentAlignment = Alignment.BottomEnd) {
+                        ProfileAvatarOrLogo(
+                            avatarBase64 = state.profile.activeAvatarBase64(),
+                            contentDescription = "Ảnh đại diện",
+                            modifier = Modifier.size(avatarSize),
+                            rainbowRing = true
+                        )
+                        Surface(
+                            modifier = Modifier.size(24.dp),
+                            shape = CircleShape,
+                            color = if (isPostpartum) semantic.goldAccent else MaterialTheme.colorScheme.primary,
+                            border = BorderStroke(2.dp, MaterialTheme.colorScheme.background)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.AutoAwesome,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(13.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
                             text = if (isPostpartum) state.profile.babyInfo.name else state.profile.motherName,
-                            style = MaterialTheme.typography.headlineSmall,
+                            style = MaterialTheme.typography.headlineMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = if (isPostpartum) {
-                                babyAge?.ageDisplay ?: "Chạm để cập nhật ngày sinh bé"
+                                babyAge?.ageDisplay ?: "Chưa có ngày sinh bé"
                             } else {
-                                "Dự sinh ${state.progress.dueDateFormatted} · Tuần ${state.progress.currentWeek}"
+                                "Tuần ${state.progress.currentWeek} · Dự sinh ${state.progress.dueDateFormatted}"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                    }
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(1.dp, semantic.hairlineBorder)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(Icons.Outlined.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
-                        Text("Hồ sơ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-            }
-        }
-
-        if (!isPostpartum) {
-            // ================= PREGNANCY TODAY HUB =================
-            val weekData = state.weeks.firstOrNull { it.week == state.progress.currentWeek }
-            val nextMilestone = state.milestones.firstOrNull {
-                it.week >= state.progress.currentWeek && !state.completedMilestones.contains(it.week)
-            } ?: state.milestones.lastOrNull()
-            val focusKicks = state.progress.currentWeek >= 28
-
-            item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(luminousHeroBrush())
-                ) {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
-                        color = Color.Transparent,
-                        border = BorderStroke(1.dp, semantic.heroBorder)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.primaryContainer
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                ArcProgressGauge(
-                                    fraction = state.progress.progressFraction,
-                                    primaryLabel = "${state.progress.currentWeek}w${state.progress.dayInWeek}d",
-                                    secondaryLabel = "${(state.progress.progressFraction * 100).roundToInt()}%",
-                                    activeColor = MaterialTheme.colorScheme.primary,
-                                    trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.14f),
-                                    textColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(
+                                    text = if (isPostpartum) "Hồ sơ bé" else "Hồ sơ mẹ",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
                                 )
-                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(13.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!isPostpartum) {
+                // ================= PREGNANCY TODAY HUB =================
+                val weekData = state.weeks.firstOrNull { it.week == state.progress.currentWeek }
+                val nextMilestone = state.milestones.firstOrNull {
+                    it.week >= state.progress.currentWeek && !state.completedMilestones.contains(it.week)
+                } ?: state.milestones.lastOrNull()
+                val focusKicks = state.progress.currentWeek >= 28
+
+                val heroCard: @Composable () -> Unit = {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(26.dp))
+                            .background(luminousHeroBrush())
+                    ) {
+                        CandyCloudBackdrop(modifier = Modifier.matchParentSize())
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(26.dp),
+                            color = Color.Transparent,
+                            border = BorderStroke(1.dp, semantic.heroBorder)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(14.dp)
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                    ArcProgressGauge(
+                                        fraction = state.progress.progressFraction,
+                                        primaryLabel = "${state.progress.currentWeek}w${state.progress.dayInWeek}d",
+                                        secondaryLabel = "${(state.progress.progressFraction * 100).roundToInt()}%",
+                                        activeColor = MaterialTheme.colorScheme.primary,
+                                        trackColor = Color.White.copy(alpha = 0.65f),
+                                        textColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(
+                                            text = "Tam cá nguyệt ${state.progress.trimester} · Còn ${state.progress.daysRemaining} ngày",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            text = "${weekData?.emoji ?: ""} Bé cỡ ${weekData?.size ?: "đang lớn"}".trim(),
+                                            style = MaterialTheme.typography.titleLarge,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                                        )
+                                        Text(
+                                            text = "Nặng ~${weekData?.weight ?: "--"} · Khám: ${state.nextAppointmentDate ?: "Tuần ${nextMilestone?.week ?: state.progress.currentWeek}"}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f)
+                                        )
+                                    }
+                                }
+
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    if (focusKicks) {
+                                        Button(
+                                            onClick = { onOpenTrackingTab(0) },
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(16.dp)
+                                        ) {
+                                            Icon(Icons.Outlined.FavoriteBorder, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text("Đếm thai máy", maxLines = 1, softWrap = false)
+                                        }
+                                        FilledTonalButton(
+                                            onClick = { onOpenWeekGuide(state.progress.currentWeek) },
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(16.dp),
+                                            colors = ButtonDefaults.filledTonalButtonColors(
+                                                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                                contentColor = MaterialTheme.colorScheme.primary
+                                            )
+                                        ) {
+                                            Text("Tuần ${state.progress.currentWeek}", maxLines = 1, softWrap = false)
+                                        }
+                                    } else {
+                                        Button(
+                                            onClick = { onOpenWeekGuide(state.progress.currentWeek) },
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(16.dp)
+                                        ) {
+                                            Text("Tuần ${state.progress.currentWeek}", maxLines = 1, softWrap = false)
+                                        }
+                                        FilledTonalButton(
+                                            onClick = { onOpenTrackingTab(0) },
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(16.dp),
+                                            colors = ButtonDefaults.filledTonalButtonColors(
+                                                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                                contentColor = MaterialTheme.colorScheme.primary
+                                            )
+                                        ) {
+                                            Icon(Icons.Outlined.FavoriteBorder, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text("Đếm thai máy", maxLines = 1, softWrap = false)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                val adviceCard: @Composable () -> Unit = {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(22.dp))
+                            .bouncyClick { onOpenTrackingTab(1) },
+                        shape = RoundedCornerShape(22.dp),
+                        color = semantic.amberContainer,
+                        border = BorderStroke(1.dp, semantic.hairlineBorder)
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(
+                                text = "Lời khuyên tuần ${state.progress.currentWeek}",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = semantic.onAmberContainer,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = weekData?.advice ?: state.dailyQuote,
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+
+                val bentoSection: @Composable () -> Unit = {
+                    val totalCost = state.profile.examCostVnd + state.profile.shoppingCostVnd
+                    val bagDone = state.hospitalBagItems.count { it.isChecked }
+                    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text("Sức khỏe", style = MaterialTheme.typography.titleMedium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            BentoMetricTile("Huyết áp", state.latestBpText ?: "Chưa đo", "Ghi chỉ số", semantic.pinkContainer, semantic.onPinkContainer, Modifier.weight(1f)) {
+                                onOpenTrackingTab(2)
+                            }
+                            BentoMetricTile("Đường huyết", state.latestBsText ?: "Chưa đo", "Đường huyết", semantic.blueContainer, semantic.onBlueContainer, Modifier.weight(1f)) {
+                                onOpenTrackingTab(2)
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            BentoMetricTile("Chi tiêu", "${vndFmt.format(totalCost)} đ", "${state.financeTxs.size} khoản", semantic.amberContainer, semantic.onAmberContainer, Modifier.weight(1f)) {
+                                onOpenFamilyTab(1)
+                            }
+                            BentoMetricTile("Đồ đi sinh", "$bagDone / ${state.hospitalBagItems.size}", "Kiểm tra", semantic.mintContainer, semantic.onMintContainer, Modifier.weight(1f)) {
+                                onOpenTrackingTab(3)
+                            }
+                        }
+                    }
+                }
+
+                val alertStrip: @Composable () -> Unit = {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .bouncyClick { onOpenKnowledgeTab(2) },
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.errorContainer
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
+                                Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                                Text("Cảnh báo đỏ & Kiêng kỵ", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
+                            }
+                            Text("Xem", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+
+                if (isTablet) {
+                    item {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                heroCard()
+                                adviceCard()
+                            }
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                bentoSection()
+                                alertStrip()
+                            }
+                        }
+                    }
+                } else {
+                    item { heroCard() }
+                    item { adviceCard() }
+                    item { bentoSection() }
+                    item { alertStrip() }
+                }
+            } else {
+                // ================= POSTPARTUM ZERO-FRICTION HUB =================
+                val baby = state.profile.babyInfo
+                val babyAge = PregnancyCalculator.computeBabyAgeDetails(baby.dob)
+                val latestPoint = state.growthEntries.lastOrNull()
+                val latestWeightWho = latestPoint?.let {
+                    PregnancyCalculator.analyzeWhoPercentile(it.weight, state.whoTables, baby.gender, it.ageMonths, isWeight = true)
+                }
+                val latestMotherWeight = state.motherWeights.lastOrNull()
+
+                val lastBottleMl = state.babyJournalEntries.firstOrNull { it.type == "milk_bottle" && it.amount > 0 }?.amount ?: 120
+                val lastFeedEntry = state.babyJournalEntries.firstOrNull { it.type == "milk_bottle" || it.type == "milk_breast" }
+                val lastDiaperEntry = state.babyJournalEntries.firstOrNull { it.type == "diaper" }
+
+                val lastFeedAgo = lastFeedEntry?.let { PregnancyCalculator.formatRelativeTimeAgo(it.timestamp) }
+                val lastDiaperAgo = lastDiaperEntry?.let { PregnancyCalculator.formatRelativeTimeAgo(it.timestamp) }
+
+                val todayBottleMl = todayJournal.filter { it.type == "milk_bottle" }.sumOf { it.amount }
+                val todayBreastMin = todayJournal.filter { it.type == "milk_breast" }.sumOf { it.duration }
+                val todaySleepMin = todayJournal.filter { it.type == "sleep" }.sumOf { it.duration }
+                val todayDiapers = todayJournal.count { it.type == "diaper" }
+
+                // 1. LIVE TIMER ACTIVE BANNER WITH BREATHING PULSE
+                item {
+                    AnimatedVisibility(
+                        visible = state.activeTimerType != null,
+                        enter = fadeIn() + expandVertically(),
+                        exit = fadeOut() + shrinkVertically()
+                    ) {
+                        val isBreast = state.activeTimerType == "milk_breast"
+                        val mins = state.activeTimerSeconds / 60
+                        val secs = state.activeTimerSeconds % 60
+                        val timeFmt = String.format(Locale.US, "%02d:%02d", mins, secs)
+                        val pulseTransition = rememberInfiniteTransition(label = "TimerPulse")
+                        val pulseAlpha by pulseTransition.animateFloat(
+                            initialValue = 0.45f,
+                            targetValue = 1f,
+                            animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+                            label = "PulseAlpha"
+                        )
+
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(24.dp),
+                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.tertiary)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Timer,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.tertiary,
+                                    modifier = Modifier.alpha(pulseAlpha)
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "Tam cá nguyệt ${state.progress.trimester} · Còn ${state.progress.daysRemaining} ngày",
+                                        text = if (isBreast) "Đang đếm bú mẹ" else "Đang đếm giấc ngủ",
                                         style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = MaterialTheme.colorScheme.tertiary
                                     )
                                     Text(
-                                        text = "${weekData?.emoji ?: "👶"} Bé cỡ ${weekData?.size ?: "đang lớn"}",
-                                        style = MaterialTheme.typography.titleLarge,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
-                                    Text(
-                                        text = "Ước tính ${weekData?.weight ?: "--"} · Khám kế: ${state.nextAppointmentDate ?: "Tuần ${nextMilestone?.week ?: state.progress.currentWeek}"}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                                        text = timeFmt,
+                                        style = MaterialTheme.typography.headlineMedium,
+                                        color = MaterialTheme.colorScheme.onTertiaryContainer
                                     )
                                 }
+                                IconButton(onClick = onCancelLiveTimer) {
+                                    Icon(Icons.Outlined.Close, contentDescription = "Hủy", tint = MaterialTheme.colorScheme.onTertiaryContainer)
+                                }
+                                Button(
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        onStopLiveTimer()
+                                    },
+                                    shape = RoundedCornerShape(16.dp)
+                                ) {
+                                    Text("Lưu", maxLines = 1)
+                                }
                             }
+                        }
+                    }
+                }
 
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                if (focusKicks) {
-                                    Button(
-                                        onClick = { onOpenTrackingTab(0) },
-                                        modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(14.dp)
-                                    ) {
-                                        Icon(Icons.Outlined.FavoriteBorder, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text("Đếm thai máy ngay")
+                val whoHeroCard: @Composable () -> Unit = {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(26.dp))
+                            .background(luminousHeroBrush())
+                    ) {
+                        CandyCloudBackdrop(modifier = Modifier.matchParentSize())
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(26.dp),
+                            color = Color.Transparent,
+                            border = BorderStroke(1.dp, semantic.heroBorder)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            Text(
+                                                text = if (latestPoint != null) "${latestPoint.weight} kg · ${latestPoint.height} cm" else "Chưa đo bé",
+                                                style = MaterialTheme.typography.titleLarge,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                maxLines = 1
+                                            )
+                                            if (latestWeightWho != null) {
+                                                Surface(shape = RoundedCornerShape(50), color = Color(latestWeightWho.colorHex)) {
+                                                    Text(
+                                                        text = latestWeightWho.shortBadge,
+                                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = Color.White,
+                                                        maxLines = 1,
+                                                        softWrap = false
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        Text(
+                                            text = buildString {
+                                                append(if (lastFeedAgo != null) "Bú $lastFeedAgo" else "Chưa ghi cữ bú")
+                                                if (lastDiaperAgo != null) append(" · Tã $lastDiaperAgo")
+                                            },
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
                                     }
+
                                     FilledTonalButton(
-                                        onClick = { onOpenWeekGuide(state.progress.currentWeek) },
-                                        modifier = Modifier.weight(1f),
+                                        onClick = { onOpenQuickLog(QuickLogKind.BABY_GROWTH, null) },
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                         shape = RoundedCornerShape(14.dp),
                                         colors = ButtonDefaults.filledTonalButtonColors(
                                             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                                             contentColor = MaterialTheme.colorScheme.primary
                                         )
                                     ) {
-                                        Text("Tuần ${state.progress.currentWeek}")
+                                        Text("+ Đo bé", maxLines = 1, softWrap = false)
                                     }
-                                } else {
-                                    Button(
-                                        onClick = { onOpenWeekGuide(state.progress.currentWeek) },
-                                        modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(14.dp)
-                                    ) {
-                                        Text("Cẩm nang tuần ${state.progress.currentWeek}", maxLines = 1)
-                                    }
-                                    FilledTonalButton(
-                                        onClick = { onOpenTrackingTab(0) },
-                                        modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(14.dp),
-                                        colors = ButtonDefaults.filledTonalButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                            contentColor = MaterialTheme.colorScheme.primary
-                                        )
-                                    ) {
-                                        Icon(Icons.Outlined.FavoriteBorder, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text("Đếm thai máy")
-                                    }
+                                }
+
+                                if (state.growthEntries.size >= 2) {
+                                    BabyGrowthCanvasCurve(entries = state.growthEntries)
                                 }
                             }
                         }
                     }
                 }
-            }
 
-            // Advice Strip
-            item {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .clickable { onOpenTrackingTab(1) },
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow
-                ) {
-                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(
-                            text = "LỜI KHUYÊN TUẦN ${state.progress.currentWeek} · MỐC ${nextMilestone?.title ?: "KHÁM ĐỊNH KỲ"}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                val quickTapSection: @Composable () -> Unit = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("Ghi nhanh", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                text = "Nhật ký",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .bouncyClick { onOpenTrackingTab(0) }
+                                    .padding(horizontal = 4.dp, vertical = 2.dp)
+                            )
+                        }
+
+                        val pills: List<@Composable (Modifier) -> Unit> = listOf(
+                            { mod ->
+                                OneTapActionPill(Icons.Outlined.LocalDrink, "+${lastBottleMl}ml", "Bú bình", semantic.blueContainer, semantic.onBlueContainer, false, mod) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onQuickBottle(lastBottleMl)
+                                }
+                            },
+                            { mod ->
+                                OneTapActionPill(Icons.Outlined.BabyChangingStation, "+1 Tã", "Nay: $todayDiapers", semantic.mintContainer, semantic.onMintContainer, false, mod) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onQuickDiaper()
+                                }
+                            },
+                            { mod ->
+                                val active = state.activeTimerType == "milk_breast"
+                                OneTapActionPill(Icons.Outlined.ChildCare, "Bú mẹ", if (active) "Đang đo" else "Bấm giờ", semantic.pinkContainer, semantic.onPinkContainer, active, mod) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    if (active) onStopLiveTimer() else onStartLiveTimer("milk_breast")
+                                }
+                            },
+                            { mod ->
+                                val active = state.activeTimerType == "sleep"
+                                OneTapActionPill(Icons.Outlined.Bedtime, "Ngủ", if (active) "Đang đo" else "Bấm giờ", semantic.purpleContainer, semantic.onPurpleContainer, active, mod) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    if (active) onStopLiveTimer() else onStartLiveTimer("sleep")
+                                }
+                            }
                         )
-                        Text(
-                            text = weekData?.advice ?: state.dailyQuote,
-                            style = MaterialTheme.typography.bodyMedium,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
 
-            // Dense 2x2 Bento
-            item {
-                val totalCost = state.profile.examCostVnd + state.profile.shoppingCostVnd
-                val bagDone = state.hospitalBagItems.count { it.isChecked }
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text("Sức khỏe & Chuẩn bị", style = MaterialTheme.typography.titleMedium)
-                    if (isWideScreen) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            BentoMetricTile("HUYẾT ÁP", state.latestBpText ?: "Chưa đo", "Ghi hoặc xem HD", semantic.pinkContainer, semantic.onPinkContainer, Modifier.weight(1f)) {
-                                onOpenTrackingTab(2)
+                        if (isCompactPhone) {
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                pills[0](Modifier.weight(1f))
+                                pills[1](Modifier.weight(1f))
                             }
-                            BentoMetricTile("ĐƯỜNG HUYẾT", state.latestBsText ?: "Chưa đo", "Tiểu đường thai kỳ", semantic.blueContainer, semantic.onBlueContainer, Modifier.weight(1f)) {
-                                onOpenTrackingTab(2)
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                pills[2](Modifier.weight(1f))
+                                pills[3](Modifier.weight(1f))
                             }
-                            BentoMetricTile("KHÁM & SẮM ĐỒ", "${vndFmt.format(totalCost)} đ", "${state.financeTxs.size} khoản chi", semantic.amberContainer, semantic.onAmberContainer, Modifier.weight(1f)) {
-                                onOpenFamilyTab(1)
-                            }
-                            BentoMetricTile("ĐỒ ĐI SINH", "$bagDone / ${state.hospitalBagItems.size} món", "Chạm kiểm tra", semantic.mintContainer, semantic.onMintContainer, Modifier.weight(1f)) {
-                                onOpenTrackingTab(3)
-                            }
-                        }
-                    } else {
-                        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            BentoMetricTile("HUYẾT ÁP", state.latestBpText ?: "Chưa đo", "Theo dõi mỗi tuần", semantic.pinkContainer, semantic.onPinkContainer, Modifier.weight(1f)) {
-                                onOpenTrackingTab(2)
-                            }
-                            BentoMetricTile("ĐƯỜNG HUYẾT", state.latestBsText ?: "Chưa đo", "Kiểm soát thai kỳ", semantic.blueContainer, semantic.onBlueContainer, Modifier.weight(1f)) {
-                                onOpenTrackingTab(2)
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(9.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            BentoMetricTile("KHÁM & SẮM ĐỒ", "${vndFmt.format(totalCost)} đ", "Khám ${vndFmt.format(state.profile.examCostVnd)} đ", semantic.amberContainer, semantic.onAmberContainer, Modifier.weight(1f)) {
-                                onOpenFamilyTab(1)
-                            }
-                            BentoMetricTile("ĐỒ ĐI SINH", "$bagDone / ${state.hospitalBagItems.size} món", state.latestMealContent ?: "Bữa ăn & Đồ sinh", semantic.mintContainer, semantic.onMintContainer, Modifier.weight(1f)) {
-                                onOpenTrackingTab(3)
+                        } else {
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                pills.forEach { renderPill -> renderPill(Modifier.weight(1f)) }
                             }
                         }
                     }
                 }
-            }
 
-            // Compact 1-Line Red Alert Strip
-            item {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .clickable { onOpenKnowledgeTab(2) },
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.errorContainer
-                ) {
-                    Row(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
-                            Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
-                            Text("Cảnh báo đỏ sản khoa & Kiêng kỵ", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
-                        }
-                        Text("Xem nhanh", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error)
-                    }
-                }
-            }
-        } else {
-            // ================= POSTPARTUM ZERO-FRICTION HUB =================
-            val baby = state.profile.babyInfo
-            val babyAge = PregnancyCalculator.computeBabyAgeDetails(baby.dob)
-            val latestPoint = state.growthEntries.lastOrNull()
-            val latestWeightWho = latestPoint?.let {
-                PregnancyCalculator.analyzeWhoPercentile(it.weight, state.whoTables, baby.gender, it.ageMonths, isWeight = true)
-            }
-            val latestMotherWeight = state.motherWeights.lastOrNull()
-
-            val lastBottleMl = state.babyJournalEntries.firstOrNull { it.type == "milk_bottle" && it.amount > 0 }?.amount ?: 120
-            val lastFeedEntry = state.babyJournalEntries.firstOrNull { it.type == "milk_bottle" || it.type == "milk_breast" }
-            val lastDiaperEntry = state.babyJournalEntries.firstOrNull { it.type == "diaper" }
-
-            val lastFeedAgo = lastFeedEntry?.let { PregnancyCalculator.formatRelativeTimeAgo(it.timestamp) }
-            val lastDiaperAgo = lastDiaperEntry?.let { PregnancyCalculator.formatRelativeTimeAgo(it.timestamp) }
-
-            val todayBottleMl = todayJournal.filter { it.type == "milk_bottle" }.sumOf { it.amount }
-            val todayBreastMin = todayJournal.filter { it.type == "milk_breast" }.sumOf { it.duration }
-            val todaySleepMin = todayJournal.filter { it.type == "sleep" }.sumOf { it.duration }
-            val todayDiapers = todayJournal.count { it.type == "diaper" }
-
-            // 1. LIVE TIMER ACTIVE BANNER (When Breastfeeding or Sleep timer is running)
-            item {
-                AnimatedVisibility(visible = state.activeTimerType != null) {
-                    val isBreast = state.activeTimerType == "milk_breast"
-                    val mins = state.activeTimerSeconds / 60
-                    val secs = state.activeTimerSeconds % 60
-                    val timeFmt = String.format(Locale.US, "%02d:%02d", mins, secs)
-
+                val waterCard: @Composable () -> Unit = {
+                    val animatedWaterProgress by animateFloatAsState(
+                        targetValue = (state.waterGlasses / 12f).coerceIn(0f, 1f),
+                        animationSpec = tween(350),
+                        label = "WaterProgress"
+                    )
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(22.dp),
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
-                        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.tertiary)
+                        color = semantic.blueContainer
                     ) {
                         Row(
-                            modifier = Modifier.padding(14.dp),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Icon(Icons.Outlined.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
-                            Column(modifier = Modifier.weight(1f)) {
+                            Icon(Icons.Outlined.WaterDrop, contentDescription = null, tint = semantic.onBlueContainer, modifier = Modifier.size(20.dp))
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text(
-                                    text = if (isBreast) "ĐANG TÍNH GIỜ BÚ MẸ" else "ĐANG TÍNH GIẤC NGỦ BÉ",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.tertiary,
-                                    fontWeight = FontWeight.ExtraBold
+                                    text = "Nước lợi sữa: ${state.waterGlasses}/12 ly (${state.waterGlasses * 250} ml)",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = semantic.onBlueContainer
                                 )
-                                Text(
-                                    text = timeFmt,
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                                LinearProgressIndicator(
+                                    progress = { animatedWaterProgress },
+                                    modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(50)),
+                                    color = semantic.onBlueContainer,
+                                    trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
                                 )
                             }
-                            IconButton(onClick = onCancelLiveTimer) {
-                                Icon(Icons.Outlined.Close, contentDescription = "Hủy đếm", tint = MaterialTheme.colorScheme.onTertiaryContainer)
+                            if (state.waterGlasses > 0) {
+                                IconButton(
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onUpdateWater(-1)
+                                    },
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Icon(Icons.Outlined.Remove, contentDescription = "Giảm", tint = semantic.onBlueContainer, modifier = Modifier.size(18.dp))
+                                }
                             }
                             Button(
                                 onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onStopLiveTimer()
-                                },
-                                shape = RoundedCornerShape(14.dp)
-                            ) {
-                                Text("Dừng & Lưu")
-                            }
-                        }
-                    }
-                }
-            }
-
-            // 2. HERO WHO GROWTH + RELATIVE FEEDING CONTEXT
-            item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(luminousHeroBrush())
-                ) {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
-                        color = Color.Transparent,
-                        border = BorderStroke(1.dp, semantic.heroBorder)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Text(
-                                            text = if (latestPoint != null) "${latestPoint.weight} kg · ${latestPoint.height} cm" else "Chưa đo bé",
-                                            style = MaterialTheme.typography.headlineSmall,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                                        )
-                                        if (latestWeightWho != null) {
-                                            Surface(shape = RoundedCornerShape(50), color = Color(latestWeightWho.colorHex)) {
-                                                Text(
-                                                    text = latestWeightWho.shortBadge,
-                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = Color.White,
-                                                    fontWeight = FontWeight.ExtraBold
-                                                )
-                                            }
-                                        }
-                                    }
-                                    Text(
-                                        text = buildString {
-                                            append(if (lastFeedAgo != null) "Bú cách đây $lastFeedAgo" else "Chưa có cữ bú")
-                                            if (lastDiaperAgo != null) append(" · Tã $lastDiaperAgo")
-                                        },
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-
-                                FilledTonalButton(
-                                    onClick = { onOpenQuickLog(QuickLogKind.BABY_GROWTH, null) },
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.filledTonalButtonColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                        contentColor = MaterialTheme.colorScheme.primary
-                                    )
-                                ) {
-                                    Text("+ Đo bé", maxLines = 1)
-                                }
-                            }
-
-                            if (state.growthEntries.size >= 2) {
-                                BabyGrowthCanvasCurve(entries = state.growthEntries)
-                            }
-                        }
-                    }
-                }
-            }
-
-            // 3. ONE-TAP ZERO-FRICTION ACTIONS
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Ghi nhanh 1 chạm", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            text = "Xem Nhật ký",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.clickable { onOpenTrackingTab(0) }
-                        )
-                    }
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OneTapActionPill(
-                            icon = Icons.Outlined.LocalDrink,
-                            title = "+${lastBottleMl}ml",
-                            sub = "Sữa bình",
-                            active = false,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            onQuickBottle(lastBottleMl)
-                        }
-                        OneTapActionPill(
-                            icon = Icons.Outlined.BabyChangingStation,
-                            title = "+1 Tã",
-                            sub = "Nay: $todayDiapers",
-                            active = false,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            onQuickDiaper()
-                        }
-                        OneTapActionPill(
-                            icon = Icons.Outlined.ChildCare,
-                            title = "Bú mẹ",
-                            sub = if (state.activeTimerType == "milk_breast") "Đang đo" else "Bấm giờ",
-                            active = state.activeTimerType == "milk_breast",
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            if (state.activeTimerType == "milk_breast") onStopLiveTimer() else onStartLiveTimer("milk_breast")
-                        }
-                        OneTapActionPill(
-                            icon = Icons.Outlined.Bedtime,
-                            title = "Ngủ",
-                            sub = if (state.activeTimerType == "sleep") "Đang đo" else "Bấm giờ",
-                            active = state.activeTimerType == "sleep",
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            if (state.activeTimerType == "sleep") onStopLiveTimer() else onStartLiveTimer("sleep")
-                        }
-                    }
-                }
-            }
-
-            // 4. COMPACT 1-LINE WATER TRACKER
-            item {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    color = semantic.blueContainer
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Icon(Icons.Outlined.WaterDrop, contentDescription = null, tint = semantic.onBlueContainer, modifier = Modifier.size(20.dp))
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(
-                                text = "Nước lợi sữa: ${state.waterGlasses}/12 ly (${state.waterGlasses * 250} ml)",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = semantic.onBlueContainer
-                            )
-                            LinearProgressIndicator(
-                                progress = { (state.waterGlasses / 12f).coerceIn(0f, 1f) },
-                                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)),
-                                color = semantic.onBlueContainer,
-                                trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f)
-                            )
-                        }
-                        if (state.waterGlasses > 0) {
-                            IconButton(
-                                onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    onUpdateWater(-1)
+                                    onUpdateWater(1)
                                 },
-                                modifier = Modifier.size(32.dp)
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                shape = RoundedCornerShape(50)
                             ) {
-                                Icon(Icons.Outlined.Remove, contentDescription = "Giảm 1 ly", tint = semantic.onBlueContainer, modifier = Modifier.size(18.dp))
+                                Text("+1 Ly", maxLines = 1, softWrap = false)
                             }
                         }
-                        Button(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onUpdateWater(1)
-                            },
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("+1 Ly")
+                    }
+                }
+
+                val activeMonth = state.selectedBabyMilestoneMonth ?: (babyAge?.months ?: 0).coerceIn(0, 24)
+                val resolvedKey = MILESTONE_KEYS.lastOrNull { it <= activeMonth } ?: 0
+                val milestone = state.babyMilestones.firstOrNull { it.month == resolvedKey }
+
+                val bentoSection: @Composable () -> Unit = {
+                    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            BentoMetricTile(
+                                label = "Hôm nay",
+                                value = "${todayBottleMl}ml + ${todayBreastMin}p",
+                                sub = "Ngủ ${todaySleepMin / 60}h${todaySleepMin % 60}p · $todayDiapers tã",
+                                containerColor = semantic.blueContainer,
+                                labelColor = semantic.onBlueContainer,
+                                modifier = Modifier.weight(1f)
+                            ) { onOpenTrackingTab(0) }
+
+                            BentoMetricTile(
+                                label = "Sơ sinh",
+                                value = "Tháng $resolvedKey · WHO",
+                                sub = milestone?.easyName?.ifBlank { milestone.headline } ?: "12 chuyên đề",
+                                containerColor = semantic.mintContainer,
+                                labelColor = semantic.onMintContainer,
+                                modifier = Modifier.weight(1f)
+                            ) { onOpenKnowledgeTab(0) }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            BentoMetricTile(
+                                label = "Cân nặng mẹ",
+                                value = latestMotherWeight?.let { "${it.weightKg} kg" } ?: "Chưa ghi",
+                                sub = if (state.profile.weightBeforeKg > 0) "Trước bầu ${state.profile.weightBeforeKg} kg" else "Ghi cân",
+                                containerColor = semantic.amberContainer,
+                                labelColor = semantic.onAmberContainer,
+                                modifier = Modifier.weight(1f)
+                            ) { onOpenQuickLog(QuickLogKind.MOTHER_WEIGHT, null) }
+
+                            BentoMetricTile(
+                                label = "Tiêm chủng",
+                                value = "${state.completedVaccines.size}/${state.vaccines.size} mũi",
+                                sub = "Xem lịch",
+                                containerColor = semantic.pinkContainer,
+                                labelColor = semantic.onPinkContainer,
+                                modifier = Modifier.weight(1f)
+                            ) { onOpenTrackingTab(2) }
                         }
                     }
                 }
-            }
 
-            // 5. DENSE BENTO: TODAY SUMMARY + AGE KNOWLEDGE + MOTHER WEIGHT
-            val activeMonth = state.selectedBabyMilestoneMonth ?: (babyAge?.months ?: 0).coerceIn(0, 24)
-            val resolvedKey = MILESTONE_KEYS.lastOrNull { it <= activeMonth } ?: 0
-            val milestone = state.babyMilestones.firstOrNull { it.month == resolvedKey }
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                        BentoMetricTile(
-                            label = "TỔNG HÔM NAY",
-                            value = "${todayBottleMl}ml + ${todayBreastMin}p",
-                            sub = "Ngủ ${todaySleepMin / 60}h${todaySleepMin % 60}p · $todayDiapers tã",
-                            containerColor = semantic.blueContainer,
-                            labelColor = semantic.onBlueContainer,
-                            modifier = Modifier.weight(1f)
-                        ) { onOpenTrackingTab(0) }
-
-                        BentoMetricTile(
-                            label = "SƠ SINH & CỘT MỐC",
-                            value = "Tháng $resolvedKey · WHO",
-                            sub = milestone?.easyName?.ifBlank { milestone.headline } ?: "12 chuyên đề chuẩn",
-                            containerColor = semantic.mintContainer,
-                            labelColor = semantic.onMintContainer,
-                            modifier = Modifier.weight(1f)
-                        ) { onOpenKnowledgeTab(0) }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                        BentoMetricTile(
-                            label = "CÂN NẶNG MẸ",
-                            value = latestMotherWeight?.let { "${it.weightKg} kg" } ?: "Chưa ghi",
-                            sub = if (state.profile.weightBeforeKg > 0) "Trước bầu ${state.profile.weightBeforeKg} kg" else "Chạm ghi cân",
-                            containerColor = semantic.amberContainer,
-                            labelColor = semantic.onAmberContainer,
-                            modifier = Modifier.weight(1f)
-                        ) { onOpenQuickLog(QuickLogKind.MOTHER_WEIGHT, null) }
-
-                        BentoMetricTile(
-                            label = "TIÊM CHỦNG",
-                            value = "${state.completedVaccines.size}/${state.vaccines.size} mũi",
-                            sub = "Mở lịch tiêm chủng",
-                            containerColor = semantic.pinkContainer,
-                            labelColor = semantic.onPinkContainer,
-                            modifier = Modifier.weight(1f)
-                        ) { onOpenTrackingTab(2) }
+                val redAlertCard: @Composable () -> Unit = {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .bouncyClick { onOpenKnowledgeTab(3) },
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.errorContainer
+                    ) {
+                        Row(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
+                                Icon(Icons.Outlined.MedicalServices, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                                Text("Cảnh báo đỏ Mẹ & Bé", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
+                            }
+                            Text("Xem", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error)
+                        }
                     }
                 }
-            }
 
-            // 6. COMPACT POSTPARTUM RED ALERT STRIP
-            item {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .clickable { onOpenKnowledgeTab(3) },
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.errorContainer
-                ) {
-                    Row(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
-                            Icon(Icons.Outlined.MedicalServices, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
-                            Text("Cảnh báo đỏ Mẹ & Bé sơ sinh", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
+                if (isTablet) {
+                    item {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                whoHeroCard()
+                                quickTapSection()
+                            }
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                waterCard()
+                                bentoSection()
+                                redAlertCard()
+                            }
                         }
-                        Text("Xem nhanh", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error)
                     }
+                } else {
+                    item { whoHeroCard() }
+                    item { quickTapSection() }
+                    item { waterCard() }
+                    item { bentoSection() }
+                    item { redAlertCard() }
                 }
             }
         }
@@ -688,41 +787,58 @@ private fun OneTapActionPill(
     icon: ImageVector,
     title: String,
     sub: String,
+    badgeBg: Color,
+    badgeFg: Color,
     active: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val bgColor by animateColorAsState(
+        targetValue = if (active) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest,
+        animationSpec = tween(220),
+        label = "OneTapBg"
+    )
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        color = if (active) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceContainerLow,
-        border = if (!active) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)) else null
+            .clip(RoundedCornerShape(22.dp))
+            .bouncyClick(onClick = onClick),
+        shape = RoundedCornerShape(22.dp),
+        color = bgColor,
+        border = BorderStroke(
+            width = if (active) 1.5.dp else 1.dp,
+            color = if (active) MaterialTheme.colorScheme.tertiary else LocalSemanticColors.current.hairlineBorder
+        )
     ) {
         Column(
             modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (active) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(18.dp)
-            )
+            Surface(
+                modifier = Modifier.size(34.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = if (active) MaterialTheme.colorScheme.tertiary else badgeBg
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = if (active) Color.White else badgeFg,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.ExtraBold,
-                color = if (active) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = sub,
                 style = MaterialTheme.typography.labelSmall,
-                color = if (active) MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (active) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -740,9 +856,14 @@ private fun ArcProgressGauge(
     trackColor: Color,
     textColor: Color
 ) {
+    val animatedFraction by animateFloatAsState(
+        targetValue = fraction.coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 700, easing = FastOutSlowInEasing),
+        label = "WeekArcSweep"
+    )
     Box(modifier = Modifier.size(88.dp), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val strokeWidth = 8.dp.toPx()
+            val strokeWidth = 9.dp.toPx()
             val inset = strokeWidth / 2f
             val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
             drawArc(
@@ -754,19 +875,36 @@ private fun ArcProgressGauge(
                 size = arcSize,
                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
+            val sweep = 360f * animatedFraction
             drawArc(
                 color = activeColor,
                 startAngle = -90f,
-                sweepAngle = 360f * fraction.coerceIn(0f, 1f),
+                sweepAngle = sweep,
                 useCenter = false,
                 topLeft = Offset(inset, inset),
                 size = arcSize,
                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
+            // Tiny glowing tip star-dot on arc end
+            val angleRad = Math.toRadians((-90f + sweep).toDouble())
+            val radius = (size.width - strokeWidth) / 2f
+            val cx = center.x + (radius * cos(angleRad)).toFloat()
+            val cy = center.y + (radius * sin(angleRad)).toFloat()
+            drawCircle(color = Color.White, radius = 3.5.dp.toPx(), center = Offset(cx, cy))
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(primaryLabel, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, color = textColor)
-            Text(secondaryLabel, style = MaterialTheme.typography.labelSmall, color = activeColor)
+        Surface(
+            modifier = Modifier.size(64.dp),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.85f)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(primaryLabel, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = textColor)
+                Text(secondaryLabel, style = MaterialTheme.typography.labelSmall, color = activeColor)
+            }
         }
     }
 }
@@ -781,16 +919,14 @@ private fun BentoMetricTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val semantic = LocalSemanticColors.current
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        color = containerColor,
-        border = BorderStroke(1.dp, semantic.hairlineBorder.copy(alpha = 0.65f))
+            .clip(RoundedCornerShape(22.dp))
+            .bouncyClick(onClick = onClick),
+        shape = RoundedCornerShape(22.dp),
+        color = containerColor
     ) {
-        Column(modifier = Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(label, style = MaterialTheme.typography.labelSmall, color = labelColor, fontWeight = FontWeight.ExtraBold)
             Text(value, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -803,16 +939,17 @@ fun BabyGrowthCanvasCurve(entries: List<GrowthEntry>) {
     val points = entries.filter { it.weight > 0.0 }.takeLast(8)
     if (points.size < 2) return
     val lineColor = MaterialTheme.colorScheme.primary
-    val gridColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.18f)
-    val dotCenter = MaterialTheme.colorScheme.surface
+    val dotAccent = LocalSemanticColors.current.goldAccent
+    val gridColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.14f)
+    val dotCenter = MaterialTheme.colorScheme.surfaceContainerLowest
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.78f)
     ) {
         Column(modifier = Modifier.padding(10.dp)) {
-            Canvas(modifier = Modifier.fillMaxWidth().height(80.dp)) {
+            Canvas(modifier = Modifier.fillMaxWidth().height(76.dp)) {
                 val minW = (points.minOf { it.weight } - 0.5).coerceAtLeast(0.0)
                 val maxW = (points.maxOf { it.weight } + 0.5).coerceAtLeast(minW + 1.0)
                 val padX = 12.dp.toPx()
@@ -838,14 +975,15 @@ fun BabyGrowthCanvasCurve(entries: List<GrowthEntry>) {
                     val y = padY + plotH * (1f - normY)
                     if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
                 }
-                drawPath(path = path, color = lineColor, style = Stroke(width = 2.8.dp.toPx(), cap = StrokeCap.Round))
+                drawPath(path = path, color = lineColor, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round))
 
                 points.forEachIndexed { idx, pt ->
                     val x = padX + (plotW * idx / (points.size - 1).toFloat())
                     val normY = ((pt.weight - minW) / (maxW - minW)).toFloat()
                     val y = padY + plotH * (1f - normY)
-                    drawCircle(color = dotCenter, radius = 5.dp.toPx(), center = Offset(x, y))
-                    drawCircle(color = lineColor, radius = 3.2.dp.toPx(), center = Offset(x, y))
+                    val isLast = idx == points.lastIndex
+                    drawCircle(color = dotCenter, radius = if (isLast) 6.dp.toPx() else 4.5.dp.toPx(), center = Offset(x, y))
+                    drawCircle(color = if (isLast) dotAccent else lineColor, radius = if (isLast) 4.dp.toPx() else 3.dp.toPx(), center = Offset(x, y))
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

@@ -1,20 +1,22 @@
-# Hello Baby — Design System (`Warm Ivory & Rose-Jade Atelier`)
+# Hello Baby — Design System (`Marshmallow & Candy Pastel`)
 
-## 1. Visual World & Aesthetic Direction
-**Hello Baby** is an intimate maternal wellness & infant journal companion designed for expecting and postpartum mothers. Instead of sterile hospital cyan-gray, the interface wraps dense daily tracking in a warm silk-ivory editorial surface inspired by wellness-atelier craft (grounded in `oura` warm-paper calm + Samsung One UI gallery fluidity).
+## 1. Visual World & Mood
+**Hello Baby** adopts a playful, gentle, baby-friendly pastel world (**Marshmallow & Candy Pastel**) paired with **Đêm Sao Ru Bé** (cozy midnight-plum dark mode for night feeds). Instead of stiff adult clinic framing, cards use large pillowy radii (`22–28dp`), soft pastel gradients, subtle Canvas clouds & twinkling stars, and responsive spring-bounce taps.
 
-- **Modes:** `Operate` (daily tracking, settings, safety-guarded medical records), `Read` (weeks, newborn guides, nutrition), and `Experience` (Samsung-style Gallery & in-app Video Theater).
-- **Light Canvas ("Silk Ivory"):** `#FBF8F3` ground, `#FFFFFF` luminous pearl cards, `#F6EFE6` warm linen panels, `#DCD0C2` 1dp hairline dividers.
-- **Pregnancy Accent ("Botanical Jade & Apricot"):** `#0D6B63` primary, `#E3F1EC` container, `#C25976` blossom rose secondary highlight, `#B6722E` honey-gold warm glow.
-- **Postpartum Accent ("Velvet Rose-Coral"):** `#B8385E` primary, `#FCEBF0` rose container, `#0D6B63` soothing jade contrast, `#B6722E` warm amber glow.
-- **Dark Mode ("Velvet Obsidian"):** `#100E10` OLED-friendly dark ground with `#181517` / `#201C1E` warm dark surfaces for 2 AM night feeds.
+- **Light Canvases:** `#FFF9FB` (Postpartum Candy Cloud) · `#F7FCFB` (Pregnancy Mint Sky) · `#FFFFFF` elevated cards.
+- **Mode Accents (WCAG AA compliant on action buttons):**
+  - *Postpartum:* `#D93B6E` (Strawberry Pink), `#FFE2EC -> #FFF3DA` marshmallow gradient hero.
+  - *Pregnancy:* `#0E8C7D` (Fresh Mint Teal), `#D9F7F0 -> #FFF3D8` mint-buttercream hero.
+  - *Dark ("Đêm Sao Ru Bé"):* `#14111D` background, `#1B1728` / `#211C31` tonal layers, glowing `#FF8EB2` / `#6CE5D4` / `#FFD166` highlights.
 
-## 2. Typography & Scale
-- **Editorial Serif (`FontFamily.Serif`):** Brand masthead (`Hello Baby`), hero milestone titles, empty-state headlines, and daily maternal reflections.
-- **Crisp UI Sans (`FontFamily.SansSerif` + `tnum`):** All controls, segmented tabs, cards, labels, timestamps, feeding/sleep counters, and WHO measurements use tabular numerals (`fontFeatureSettings = "tnum"`) so counters never jitter.
-- **Vietnamese Line-Height Guard:** All display headings keep generous line height (`>= 1.25x`) so stacked Vietnamese diacritics never clip.
+## 2. Unified Rounded Typography
+- **Single Font Family:** Bundled offline Google Fonts **`Nunito`** (`nunito_regular`, `nunito_medium`, `nunito_semibold`, `nunito_bold`, `nunito_extrabold`) across **100%** of titles, buttons, body prose, and metrics (`fontFeatureSettings = "tnum"`).
 
-## 3. Shape & Surface Rules
-- **Radius Ladder:** `22.dp` luminous hero cards -> `16.dp` content cards & action tiles -> `12.dp` buttons, inputs, thumbnails -> `50%` pills & avatars.
-- **No Cluttered Nested Boxes:** Cards rely on subtle `1.dp` hairline borders (`outlineVariant`) and gentle gradient sheen (`Brush.linearGradient`) rather than heavy drop shadows or stacked inner cards.
-- **Clean Gallery Thumbnails:** Photo tiles render edge-to-edge without text pills blocking the picture; full captions, dates, album categories, and edit/share/delete actions live clearly in the distraction-free Samsung-style Viewer.
+## 3. Adaptive Multi-Device & Concise Copy Rules
+- **No Duplicate Avatar or Cluttered External Mode Pill:** TopBar stays ultra clean (`[Menu 3 gạch] Hello Baby  [Sync]`); mode switching lives in the 3-stripe Drawer and Settings; Home highlights **1 large centerpiece Avatar (`78dp`)** with rainbow pastel halo.
+- **Compact Circular `+ Thêm` Button:** `58dp` `CircleShape` button with spring press bounce.
+- **Adaptive Breakpoints (`ScreenWidthTier`):**
+  - `< 360dp` (Compact phone): `2x2` action grid so labels never wrap.
+  - `360–599dp` (Standard phone): `1x4` quick actions, `3-col` Samsung photo grid.
+  - `600–839dp` (Foldable / Tablet): `2-column` dashboard layout, `5-col` photo grid, `2-col` video cards, centered forms (`widthIn(max = 720dp)`).
+  - `>= 840dp` (Large tablet / landscape): Permanent side navigation drawer + multi-column grids.

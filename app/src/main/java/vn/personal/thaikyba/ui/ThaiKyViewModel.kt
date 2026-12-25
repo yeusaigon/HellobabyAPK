@@ -40,6 +40,7 @@ import vn.personal.thaikyba.data.LocalTrackerStore
 import vn.personal.thaikyba.data.MotherWeightLog
 import vn.personal.thaikyba.data.NewbornCareGuide
 import vn.personal.thaikyba.data.NutritionMealEntry
+import vn.personal.thaikyba.data.PediatricDiseaseItem
 import vn.personal.thaikyba.data.PrecautionItem
 import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.data.PregnancyProfile
@@ -82,6 +83,7 @@ data class ThaiKyUiState(
     val quotes: List<String> = emptyList(),
     val babyMilestones: List<BabyMilestoneData> = emptyList(),
     val newbornGuides: List<NewbornCareGuide> = emptyList(),
+    val pediatricDiseases: List<PediatricDiseaseItem> = emptyList(),
     val whoTables: WhoTables = WhoTables(),
     val vaccines: List<VaccineItem> = emptyList(),
     val stories: List<ThaiGiaoStory> = emptyList(),
@@ -165,6 +167,7 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
             quotes = dataset.quotes,
             babyMilestones = dataset.babyMilestones,
             newbornGuides = dataset.newbornGuides,
+            pediatricDiseases = dataset.pediatricDiseases,
             whoTables = dataset.whoTables,
             vaccines = dataset.vaccines,
             stories = dataset.stories,
@@ -384,11 +387,11 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun openKnowledgeTab(tabIndex: Int) {
-        _uiState.update { it.copy(activeHub = MainHub.KNOWLEDGE, knowledgeTab = tabIndex.coerceIn(0, 3)) }
+        _uiState.update { it.copy(activeHub = MainHub.KNOWLEDGE, knowledgeTab = tabIndex.coerceIn(0, 4)) }
     }
 
     fun setKnowledgeTab(tabIndex: Int) {
-        _uiState.update { it.copy(knowledgeTab = tabIndex.coerceIn(0, 3)) }
+        _uiState.update { it.copy(knowledgeTab = tabIndex.coerceIn(0, 4)) }
     }
 
     fun openFamilyTab(tabIndex: Int) {

@@ -1,5 +1,9 @@
 package vn.personal.thaikyba.ui.screens
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -15,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -62,6 +67,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -76,6 +82,7 @@ import vn.personal.thaikyba.data.GrowthEntry
 import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.ui.ThaiKyUiState
 import vn.personal.thaikyba.ui.theme.LocalSemanticColors
+import vn.personal.thaikyba.ui.theme.ScreenWidthTier
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -87,6 +94,7 @@ import java.util.Locale
 @Composable
 fun TrackingHubScreen(
     state: ThaiKyUiState,
+    widthTier: ScreenWidthTier,
     onSelectTab: (Int) -> Unit,
     onOpenQuickLog: (QuickLogKind, GrowthEntry?) -> Unit,
     // Pregnancy
@@ -105,6 +113,7 @@ fun TrackingHubScreen(
     onToggleVaccine: (String) -> Unit
 ) {
     val isPostpartum = state.profile.appMode == "postpartum"
+    val isTablet = widthTier >= ScreenWidthTier.TABLET
     val tabTitles = if (isPostpartum) {
         listOf("Ăn / Ngủ / Tã", "WHO & Cân mẹ", "Tiêm chủng", "Sức khỏe & Khám")
     } else {
@@ -129,7 +138,7 @@ fun TrackingHubScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         SecondaryScrollableTabRow(
             selectedTabIndex = pagerState.currentPage,
-            edgePadding = 12.dp,
+            edgePadding = if (isTablet) 24.dp else 12.dp,
             containerColor = MaterialTheme.colorScheme.surface
         ) {
             tabTitles.forEachIndexed { index, title ->
@@ -142,20 +151,25 @@ fun TrackingHubScreen(
         }
 
         HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
-            if (!isPostpartum) {
-                when (page) {
-                    0 -> KickCounterPane(state, onIncrementKick, onFinishKick, onCancelKick, onDeleteKick)
-                    1 -> CheckupsPane(state, onToggleMilestone, onAddVisitNote, onDeleteVisitNote)
-                    2 -> UnifiedHealthAndCheckupsPane(state, includeVisits = false, onOpenQuickLog = onOpenQuickLog, onDeleteVital = onDeleteVital, onAddVisitNote = onAddVisitNote, onDeleteVisitNote = onDeleteVisitNote)
-                    else -> HospitalBagPane(state, onToggleBagItem, onAddBagItem)
-                }
-            } else {
-                when (page) {
-                    0 -> BabyJournalPane(state, onOpenQuickLog, onDeleteJournal)
-                    1 -> GrowthAndMotherWeightPane(state, onOpenQuickLog)
-                    2 -> VaccinesPane(state, onToggleVaccine)
-                    // Zero nested tabs: show Blood Pressure/Sugar + Visit notes seamlessly in 1 list!
-                    else -> UnifiedHealthAndCheckupsPane(state, includeVisits = true, onOpenQuickLog = onOpenQuickLog, onDeleteVital = onDeleteVital, onAddVisitNote = onAddVisitNote, onDeleteVisitNote = onDeleteVisitNote)
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                Box(
+                    modifier = if (isTablet) Modifier.widthIn(max = 960.dp).fillMaxSize() else Modifier.fillMaxSize()
+                ) {
+                    if (!isPostpartum) {
+                        when (page) {
+                            0 -> KickCounterPane(state, onIncrementKick, onFinishKick, onCancelKick, onDeleteKick)
+                            1 -> CheckupsPane(state, isTablet, onToggleMilestone, onAddVisitNote, onDeleteVisitNote)
+                            2 -> UnifiedHealthAndCheckupsPane(state, includeVisits = false, onOpenQuickLog = onOpenQuickLog, onDeleteVital = onDeleteVital, onAddVisitNote = onAddVisitNote, onDeleteVisitNote = onDeleteVisitNote)
+                            else -> HospitalBagPane(state, isTablet, onToggleBagItem, onAddBagItem)
+                        }
+                    } else {
+                        when (page) {
+                            0 -> BabyJournalPane(state, onOpenQuickLog, onDeleteJournal)
+                            1 -> GrowthAndMotherWeightPane(state, onOpenQuickLog)
+                            2 -> VaccinesPane(state, isTablet, onToggleVaccine)
+                            else -> UnifiedHealthAndCheckupsPane(state, includeVisits = true, onOpenQuickLog = onOpenQuickLog, onDeleteVital = onDeleteVital, onAddVisitNote = onAddVisitNote, onDeleteVisitNote = onDeleteVisitNote)
+                        }
+                    }
                 }
             }
         }
@@ -175,6 +189,19 @@ private fun KickCounterPane(
     val mins = state.kickSecondsLeft / 60
     val secs = state.kickSecondsLeft % 60
     val timerText = String.format(Locale.US, "%02d:%02d", mins, secs)
+    var pulseTrigger by remember { mutableStateOf(false) }
+    LaunchedEffect(state.kickCount) {
+        if (state.kickCount > 0) {
+            pulseTrigger = true
+            kotlinx.coroutines.delay(130)
+            pulseTrigger = false
+        }
+    }
+    val heartScale by animateFloatAsState(
+        targetValue = if (pulseTrigger) 1.09f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "kickPulse"
+    )
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -184,7 +211,7 @@ private fun KickCounterPane(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(26.dp),
+                shape = RoundedCornerShape(28.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
             ) {
                 Column(
@@ -193,7 +220,7 @@ private fun KickCounterPane(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = if (state.kickRunning) "ĐANG ĐẾM CỬ ĐỘNG THAI TRONG 1 GIỜ" else "CHẠM TRÁI TIM MỖI KHI BÉ ĐẠP",
+                        text = if (state.kickRunning) "ĐANG ĐẾM THAI MÁY (1 GIỜ)" else "CHẠM KHI BÉ ĐẠP",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -202,8 +229,12 @@ private fun KickCounterPane(
                     Box(
                         modifier = Modifier
                             .size(138.dp)
+                            .graphicsLayer {
+                                scaleX = heartScale
+                                scaleY = heartScale
+                            }
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.tertiary.copy(alpha = if (state.kickRunning) 1f else 0.88f))
+                            .background(MaterialTheme.colorScheme.tertiary.copy(alpha = if (state.kickRunning) 1f else 0.9f))
                             .clickable {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onIncrementKick()
@@ -213,11 +244,11 @@ private fun KickCounterPane(
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(Icons.Outlined.Favorite, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
                             Text("${state.kickCount}", fontSize = 36.sp, fontWeight = FontWeight.Black, color = Color.White)
-                            Text("cử động", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.9f))
+                            Text("lần đạp", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.9f))
                         }
                     }
 
-                    Text("Chuẩn y khoa: >= 4 lần trong 1 giờ là bình thường", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Chuẩn: >= 4 lần/giờ là bình thường", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
                     if (state.kickRunning) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -274,6 +305,7 @@ private fun KickCounterPane(
 @Composable
 private fun CheckupsPane(
     state: ThaiKyUiState,
+    isTablet: Boolean,
     onToggleMilestone: (Int) -> Unit,
     onAddVisitNote: (Int, String, String) -> Unit,
     onDeleteVisitNote: (String) -> Unit
@@ -315,12 +347,29 @@ private fun CheckupsPane(
         }
 
         item { Text("10 mốc khám chuẩn thai kỳ", style = MaterialTheme.typography.titleMedium) }
-        items(state.milestones, key = { it.week }) { milestone ->
-            MilestoneExpandableCard(
-                milestone = milestone,
-                isDone = state.completedMilestones.contains(milestone.week),
-                onToggleDone = { onToggleMilestone(milestone.week) }
-            )
+        if (!isTablet) {
+            items(state.milestones, key = { it.week }) { milestone ->
+                MilestoneExpandableCard(
+                    milestone = milestone,
+                    isDone = state.completedMilestones.contains(milestone.week),
+                    onToggleDone = { onToggleMilestone(milestone.week) }
+                )
+            }
+        } else {
+            items(state.milestones.chunked(2), key = { "mrow_${it.first().week}" }) { rowItems ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    rowItems.forEach { milestone ->
+                        Box(modifier = Modifier.weight(1f)) {
+                            MilestoneExpandableCard(
+                                milestone = milestone,
+                                isDone = state.completedMilestones.contains(milestone.week),
+                                onToggleDone = { onToggleMilestone(milestone.week) }
+                            )
+                        }
+                    }
+                    if (rowItems.size == 1) Spacer(modifier = Modifier.weight(1f))
+                }
+            }
         }
     }
 
@@ -353,11 +402,11 @@ private fun CheckupsPane(
 private fun MilestoneExpandableCard(milestone: CheckupMilestone, isDone: Boolean, onToggleDone: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { expanded = !expanded },
-        shape = RoundedCornerShape(18.dp),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable { expanded = !expanded },
+        shape = RoundedCornerShape(20.dp),
         color = if (isDone) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f) else MaterialTheme.colorScheme.surfaceContainerLow
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.padding(14.dp).animateContentSize()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(checked = isDone, onCheckedChange = { onToggleDone() })
                 Column(modifier = Modifier.weight(1f)) {
@@ -565,12 +614,18 @@ private fun UnifiedHealthAndCheckupsPane(
 @Composable
 private fun HospitalBagPane(
     state: ThaiKyUiState,
+    isTablet: Boolean,
     onToggleItem: (String) -> Unit,
     onAddItem: (String, String) -> Unit
 ) {
     var showAdd by remember { mutableStateOf(false) }
     val done = state.hospitalBagItems.count { it.isChecked }
     val total = state.hospitalBagItems.size.coerceAtLeast(1)
+    val animatedProgress by animateFloatAsState(
+        targetValue = (done.toFloat() / total.toFloat()).coerceIn(0f, 1f),
+        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        label = "bagProgress"
+    )
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -578,44 +633,76 @@ private fun HospitalBagPane(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+            Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column {
                             Text("Giỏ đồ đi sinh", style = MaterialTheme.typography.titleMedium)
-                            Text("Đã chuẩn bị $done / ${state.hospitalBagItems.size} món", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            Text("Đã chuẩn bị $done/${state.hospitalBagItems.size} món", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                         }
                         FilledTonalButton(onClick = { showAdd = true }) { Text("+ Thêm") }
                     }
                     LinearProgressIndicator(
-                        progress = { (done.toFloat() / total.toFloat()).coerceIn(0f, 1f) },
+                        progress = { animatedProgress },
                         modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50))
                     )
                 }
             }
         }
 
-        items(state.hospitalBagItems, key = { it.id }) { item ->
-            Surface(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { onToggleItem(item.id) },
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow
-            ) {
-                Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = item.isChecked, onCheckedChange = { onToggleItem(item.id) })
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(item.label, style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            text = when (item.category) {
-                                "giay-to" -> "Giấy tờ"
-                                "cho-me" -> "Cho Mẹ"
-                                "cho-be" -> "Cho Bé"
-                                else -> "Khác"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+        if (!isTablet) {
+            items(state.hospitalBagItems, key = { it.id }) { item ->
+                Surface(
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { onToggleItem(item.id) },
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow
+                ) {
+                    Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = item.isChecked, onCheckedChange = { onToggleItem(item.id) })
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(item.label, style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                text = when (item.category) {
+                                    "giay-to" -> "Giấy tờ"
+                                    "cho-me" -> "Cho Mẹ"
+                                    "cho-be" -> "Cho Bé"
+                                    else -> "Khác"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
+                }
+            }
+        } else {
+            items(state.hospitalBagItems.chunked(2), key = { "brow_${it.first().id}" }) { rowItems ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    rowItems.forEach { item ->
+                        Surface(
+                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).clickable { onToggleItem(item.id) },
+                            shape = RoundedCornerShape(18.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow
+                        ) {
+                            Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = item.isChecked, onCheckedChange = { onToggleItem(item.id) })
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(item.label, style = MaterialTheme.typography.titleSmall)
+                                    Text(
+                                        text = when (item.category) {
+                                            "giay-to" -> "Giấy tờ"
+                                            "cho-me" -> "Cho Mẹ"
+                                            "cho-be" -> "Cho Bé"
+                                            else -> "Khác"
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    if (rowItems.size == 1) Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -788,7 +875,7 @@ private fun GrowthAndMotherWeightPane(
 }
 
 @Composable
-private fun VaccinesPane(state: ThaiKyUiState, onToggleVaccine: (String) -> Unit) {
+private fun VaccinesPane(state: ThaiKyUiState, isTablet: Boolean, onToggleVaccine: (String) -> Unit) {
     val semantic = LocalSemanticColors.current
     var filterMode by remember { mutableStateOf("all") }
     val filtered = remember(state.vaccines, state.completedVaccines, filterMode) {
@@ -798,6 +885,11 @@ private fun VaccinesPane(state: ThaiKyUiState, onToggleVaccine: (String) -> Unit
             else -> state.vaccines
         }
     }
+    val vaccineProgress by animateFloatAsState(
+        targetValue = (state.completedVaccines.size.toFloat() / state.vaccines.size.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f),
+        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        label = "vaccineProgress"
+    )
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -805,14 +897,14 @@ private fun VaccinesPane(state: ThaiKyUiState, onToggleVaccine: (String) -> Unit
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+            Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Outlined.Vaccines, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Text("Tiêm chủng đã xong ${state.completedVaccines.size}/${state.vaccines.size} mũi", style = MaterialTheme.typography.titleSmall)
                     }
                     LinearProgressIndicator(
-                        progress = { (state.completedVaccines.size.toFloat() / state.vaccines.size.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f) },
+                        progress = { vaccineProgress },
                         modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(50))
                     )
                 }
@@ -825,23 +917,51 @@ private fun VaccinesPane(state: ThaiKyUiState, onToggleVaccine: (String) -> Unit
                 FilterChip(selected = filterMode == "done", onClick = { filterMode = "done" }, label = { Text("Đã tiêm") })
             }
         }
-        items(filtered, key = { it.id }) { v ->
-            val doneDate = state.completedVaccines[v.id]
-            Surface(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { onToggleVaccine(v.id) },
-                shape = RoundedCornerShape(16.dp),
-                color = if (doneDate != null) semantic.mintContainer else MaterialTheme.colorScheme.surfaceContainerLow
-            ) {
-                Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = doneDate != null, onCheckedChange = { onToggleVaccine(v.id) })
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("${v.ageGroup} · ${v.name}", style = MaterialTheme.typography.titleSmall)
-                        Text("Phòng: ${v.disease}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        Text(v.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (doneDate != null) {
-                            Text("Đã tiêm ngày $doneDate", style = MaterialTheme.typography.labelSmall, color = semantic.success)
+        if (!isTablet) {
+            items(filtered, key = { it.id }) { v ->
+                val doneDate = state.completedVaccines[v.id]
+                Surface(
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable { onToggleVaccine(v.id) },
+                    shape = RoundedCornerShape(20.dp),
+                    color = if (doneDate != null) semantic.mintContainer else MaterialTheme.colorScheme.surfaceContainerLow
+                ) {
+                    Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = doneDate != null, onCheckedChange = { onToggleVaccine(v.id) })
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("${v.ageGroup} · ${v.name}", style = MaterialTheme.typography.titleSmall)
+                            Text("Phòng: ${v.disease}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            Text(v.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (doneDate != null) {
+                                Text("Đã tiêm $doneDate", style = MaterialTheme.typography.labelSmall, color = semantic.success)
+                            }
                         }
                     }
+                }
+            }
+        } else {
+            items(filtered.chunked(2), key = { "vacrow_${it.first().id}" }) { rowItems ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    rowItems.forEach { v ->
+                        val doneDate = state.completedVaccines[v.id]
+                        Surface(
+                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).clickable { onToggleVaccine(v.id) },
+                            shape = RoundedCornerShape(20.dp),
+                            color = if (doneDate != null) semantic.mintContainer else MaterialTheme.colorScheme.surfaceContainerLow
+                        ) {
+                            Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = doneDate != null, onCheckedChange = { onToggleVaccine(v.id) })
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("${v.ageGroup} · ${v.name}", style = MaterialTheme.typography.titleSmall)
+                                    Text("Phòng: ${v.disease}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                    Text(v.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    if (doneDate != null) {
+                                        Text("Đã tiêm $doneDate", style = MaterialTheme.typography.labelSmall, color = semantic.success)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (rowItems.size == 1) Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }

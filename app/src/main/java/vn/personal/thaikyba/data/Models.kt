@@ -56,7 +56,13 @@ data class BabyMilestoneData(
     val easyDesc: String,
     val feedingSleep: String,
     val playTips: List<String>,
-    val redFlags: List<String>
+    val redFlags: List<String>,
+    val illustrationKey: String = "",
+    val careTips: List<String> = emptyList(),
+    val sourceName: String = "",
+    val sourceUrl: String = "",
+    val youtubeTitle: String = "",
+    val youtubeUrl: String = ""
 )
 
 data class WhoRecord(
@@ -110,12 +116,38 @@ data class NewbornCareGuide(
     val badge: String,
     val summary: String,
     val keyPoints: List<String>,
-    val warningSigns: List<String> = emptyList()
+    val warningSigns: List<String> = emptyList(),
+    val illustrationKey: String = "",
+    val secondaryIllustrationKey: String = "",
+    val actionSteps: List<String> = emptyList(),
+    val sourceName: String = "",
+    val sourceUrl: String = "",
+    val youtubeTitle: String = "",
+    val youtubeUrl: String = ""
+)
+
+data class PediatricDiseaseItem(
+    val id: String,
+    val name: String,
+    val badge: String,
+    val category: String, // "respiratory_fever" | "digestive" | "skin_oral"
+    val ageRisk: String,
+    val summary: String,
+    val symptoms: List<String>,
+    val homeCareSteps: List<String>,
+    val avoidActions: List<String>,
+    val redFlags: List<String>,
+    val illustrationKey: String = "",
+    val secondaryIllustrationKey: String = "",
+    val sourceName: String = "",
+    val sourceUrl: String = "",
+    val youtubeTitle: String = "",
+    val youtubeUrl: String = ""
 )
 
 data class UnifiedSearchResult(
     val id: String,
-    val kind: String, // "week" | "food" | "precaution" | "milestone" | "vaccine" | "newborn" | "story"
+    val kind: String, // "week" | "food" | "precaution" | "milestone" | "vaccine" | "newborn" | "story" | "disease"
     val title: String,
     val subtitle: String,
     val badge: String,
@@ -169,7 +201,8 @@ data class ThaiKyDataset(
     val vaccines: List<VaccineItem> = emptyList(),
     val stories: List<ThaiGiaoStory> = emptyList(),
     val hospitalBagDefaults: List<HospitalBagItem> = emptyList(),
-    val newbornGuides: List<NewbornCareGuide> = emptyList()
+    val newbornGuides: List<NewbornCareGuide> = emptyList(),
+    val pediatricDiseases: List<PediatricDiseaseItem> = emptyList()
 )
 
 data class BabyInfo(
