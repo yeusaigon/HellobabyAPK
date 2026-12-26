@@ -54,7 +54,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -117,6 +119,10 @@ fun TodayScreen(
     val vndFmt = remember { NumberFormat.getInstance(Locale("vi", "VN")) }
 
     val todayPrefix = remember { LocalDate.now().toString() }
+    var showWhoTableSheet by remember { mutableStateOf(false) }
+    val babyCurrentExactAgeMonths = remember(state.profile.babyInfo.dob, todayPrefix) {
+        PregnancyCalculator.computeExactAgeMonths(state.profile.babyInfo.dob, todayPrefix)
+    }
     val todayJournal = remember(state.babyJournalEntries, todayPrefix) {
         state.babyJournalEntries.filter { it.timestamp.startsWith(todayPrefix) }
     }
@@ -135,6 +141,20 @@ fun TodayScreen(
                 standardMode = state.growthStandard
             )
         }
+    }
+    val fallbackWeightBand = remember(state.profile.babyInfo, state.whoTables, babyCurrentExactAgeMonths) {
+        PregnancyCalculator.computeWeightReferenceBand(
+            tables = state.whoTables,
+            gender = state.profile.babyInfo.gender,
+            exactAgeMonths = babyCurrentExactAgeMonths ?: 0.0
+        )
+    }
+    val fallbackHeightBand = remember(state.profile.babyInfo, state.whoTables, babyCurrentExactAgeMonths) {
+        PregnancyCalculator.computeLengthReferenceBand(
+            tables = state.whoTables,
+            gender = state.profile.babyInfo.gender,
+            exactAgeMonths = babyCurrentExactAgeMonths ?: 0.0
+        )
     }
 
     val horizontalPad = if (isCompactPhone) 12.dp else 16.dp
@@ -580,17 +600,54 @@ fun TodayScreen(
                                         )
                                     }
 
-                                    FilledTonalButton(
-                                        onClick = { onOpenQuickLog(QuickLogKind.BABY_GROWTH, null) },
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                        shape = RoundedCornerShape(14.dp),
-                                        colors = ButtonDefaults.filledTonalButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                            contentColor = MaterialTheme.colorScheme.primary
-                                        )
+                                    Column(
+                                        horizontalAlignment = Alignment.End,
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
-                                        Text("Đo bé", maxLines = 1, softWrap = false)
+                                        FilledTonalButton(
+                                            onClick = { onOpenQuickLog(QuickLogKind.BABY_GROWTH, null) },
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                            shape = RoundedCornerShape(14.dp),
+                                            colors = ButtonDefaults.filledTonalButtonColors(
+                                                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                                contentColor = MaterialTheme.colorScheme.primary
+                                            )
+                                        ) {
+                                            Text("Đo bé", maxLines = 1, softWrap = false)
+                                        }
+                                        OpenWhoTablePillButton(onClick = { showWhoTableSheet = true })
                                     }
+                                }
+
+                                val heroWeightBand = latestAssessment?.weightBand ?: fallbackWeightBand
+                                if (heroWeightBand != null) {
+                                    WhoThreeZoneBandStrip(
+                                        title = if (latestPoint != null) "Cân nặng (${latestAssessment?.ageLabel ?: ""})" else "Chuẩn cân nặng tháng tuổi",
+                                        unit = "kg",
+                                        measuredValue = latestPoint?.weight?.takeIf { it > 0.0 },
+                                        band = heroWeightBand,
+                                        analysis = latestWeightWho
+                                    )
+                                }
+                                val heroHeightBand = latestAssessment?.heightBand ?: fallbackHeightBand
+                                if (heroHeightBand != null) {
+                                    val hTitle = if ((babyCurrentExactAgeMonths ?: 0.0) >= 24.0) "Chiều cao đứng" else "Chiều dài nằm"
+                                    val hSummary = String.format(
+                                        Locale.US,
+                                        "%s chuẩn: -2SD %.1f · TB %.1f · +2SD %.1f cm",
+                                        hTitle,
+                                        heroHeightBand.first,
+                                        heroHeightBand.second,
+                                        heroHeightBand.third
+                                    )
+                                    Text(
+                                        text = buildString {
+                                            append(hSummary)
+                                            latestAssessment?.lengthAnalysis?.let { append(" (${it.shortBadge})") }
+                                        },
+                                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                                    )
                                 }
 
                                 if (state.growthEntries.size >= 2) {
@@ -803,6 +860,15 @@ fun TodayScreen(
                     item { redAlertCard() }
                 }
             }
+        }
+
+        if (showWhoTableSheet) {
+            WhoReferenceTableSheet(
+                tables = state.whoTables,
+                defaultGender = state.profile.babyInfo.gender,
+                babyExactAgeMonths = babyCurrentExactAgeMonths,
+                onDismiss = { showWhoTableSheet = false }
+            )
         }
     }
 }

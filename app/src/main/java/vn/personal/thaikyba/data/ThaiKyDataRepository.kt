@@ -140,8 +140,14 @@ object ThaiKyDataRepository {
                 weightGirlsLms = parseWhoLmsList(whoObj.optJSONArray("weightGirlsLms")),
                 heightBoysLms = parseWhoLmsList(whoObj.optJSONArray("heightBoysLms")),
                 heightGirlsLms = parseWhoLmsList(whoObj.optJSONArray("heightGirlsLms")),
+                heightStandingBoysLms = parseWhoLmsList(whoObj.optJSONArray("heightStandingBoysLms")),
+                heightStandingGirlsLms = parseWhoLmsList(whoObj.optJSONArray("heightStandingGirlsLms")),
                 wflBoysLms = parseWhoLmsList(whoObj.optJSONArray("wflBoysLms")),
-                wflGirlsLms = parseWhoLmsList(whoObj.optJSONArray("wflGirlsLms"))
+                wflGirlsLms = parseWhoLmsList(whoObj.optJSONArray("wflGirlsLms")),
+                wfhBoysLms = parseWhoLmsList(whoObj.optJSONArray("wfhBoysLms")),
+                wfhGirlsLms = parseWhoLmsList(whoObj.optJSONArray("wfhGirlsLms")),
+                bmiBoysLms = parseWhoLmsList(whoObj.optJSONArray("bmiBoysLms")),
+                bmiGirlsLms = parseWhoLmsList(whoObj.optJSONArray("bmiGirlsLms"))
             )
         } else {
             WhoTables()

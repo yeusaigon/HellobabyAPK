@@ -1,20 +1,19 @@
 # Hello Baby — Native Android App (`vn.personal.thaikyba`)
 
-Ứng dụng native Android (Kotlin + Jetpack Compose + Material 3) đồng hành cùng mẹ trong suốt **Thai kỳ (42 tuần)** và **Nuôi con sơ sinh (0–24 tháng)**, thiết kế theo hệ thống nhận diện **Marshmallow & Candy Pastel** ([`DESIGN.md`](DESIGN.md)), đồng bộ thời gian thực qua **Firebase Auth & Cloud Firestore** và tự kiểm tra cập nhật qua **GitHub Releases**.
+Ứng dụng native Android (Kotlin + Jetpack Compose + Material 3) đồng hành cùng mẹ trong suốt **Thai kỳ (42 tuần)** và **Nuôi con (0 – 10 tuổi)**, thiết kế theo hệ thống nhận diện **Marshmallow & Candy Pastel** ([`DESIGN.md`](DESIGN.md)), đồng bộ thời gian thực qua **Firebase Auth & Cloud Firestore** và tự kiểm tra cập nhật qua **GitHub Releases**.
 
 > **Tải bản cài đặt APK mới nhất:** Xem mục [Releases](https://github.com/yeusaigon/HellobabyAPK/releases/latest) để tải file `.apk` đã ký sẵn và cài trực tiếp trên thiết bị Android (`minSdk 26` / Android 8.0+).
 
 ---
 
-## Tính năng nổi bật (v2.5.0 — Codebase v14)
+## Tính năng nổi bật (v2.6.0 — Codebase v15)
 
-- **Chuẩn tăng trưởng Bộ Y tế Việt Nam (`QĐ 3777/QĐ-BYT`) & WHO LMS chính xác:**
-  - Tích hợp đầy đủ bộ tham số **WHO Child Growth Standards (`L, M, S`)** từ CDC/WHO trong `thaiky_data.json`: **25 mốc (0–24 tháng)** cho *Cân nặng/Tuổi* & *Chiều dài/Tuổi* và **131 mốc (45.0–110.0 cm)** cho *Cân nặng/Chiều dài* (`wflBoysLms`, `wflGirlsLms`).
-  - Tính **tuổi thực chính xác theo ngày** (`computeExactAgeMonths`) và nội suy tuyến tính `L, M, S` để không còn làm tròn thô giai đoạn sơ sinh (`0–15 ngày`) và luôn giữ mốc cân nặng lúc chào đời trừ khi cân trùng ngày sinh.
-  - Chọn nhanh 2 chế độ ngay trong tab **Tăng trưởng & Cân mẹ** (`TrackingHubScreen.kt`, lưu vào `LocalTrackerStore`):
-    - **Bộ Y tế VN (`VIETNAM_MOH` — mặc định):** Phân loại theo thang **Z-score SD** chuẩn Viện Dinh dưỡng Quốc gia (*Nhẹ cân Độ I `-3..-2 SD`*, *Độ II `< -3 SD`*, *Đạt chuẩn `-2..+2 SD`*, *Thấp còi*, *Gầy còm / Thừa cân / Béo phì* theo **Cân nặng/Chiều dài** và mốc sinh lý trẻ Việt).
-    - **WHO Quốc tế (`WHO_PERCENTILE`):** Hiển thị bách phân vị `P1–P99` theo $\Phi(Z)$.
-  - Biểu đồ `BabyGrowthCanvasCurve` vẽ kèm **vùng xanh an toàn `-2 SD .. +2 SD`** + **đường trung vị `0 SD`**, và `QuickLogBottomSheet` xem trước đánh giá chuẩn VN/WHO ngay khi nhập số liệu.
+- **Chuẩn tăng trưởng Bộ Y tế Việt Nam (`QĐ 3777/QĐ-BYT`) & WHO LMS 0 – 10 tuổi trực quan:**
+  - Hợp nhất bộ tham số **WHO 2006 (0–60 tháng)** + **WHO Reference 2007 (5–10 tuổi)** trong `thaiky_data.json`: `weight*` (**121 mốc `0–120` tháng**), `height*` (`0–24` tháng đo nằm), `heightStanding*` (`24–120` tháng đo đứng chênh `0.7 cm` ở mốc `24t`), `wfl*` (`45–110 cm`), `wfh*` (`65–120 cm`) và `bmi*` (`5–10 tuổi`).
+  - **Thẻ 3 ngưỡng `-2 SD | TB chuẩn | +2 SD` (`WhoThreeZoneBandStrip`):** Chạm mắt 1 giây biết ngay bé đang ở vùng Nhẹ cân/Thấp còi, Bình thường hay Vượt `+2 SD` kèm thanh kim Z-score ngay ở *Hôm nay*, *Theo dõi* và khung nhập *Đo bé*.
+  - **Bảng chuẩn WHO `0 – 10 tuổi` mở 1 chạm (`WhoReferenceTableSheet`):** Đầy đủ **41 mốc** (*Sơ sinh → 24 tháng → 2,5–10 tuổi*), chuyển *Bé trai* / *Bé gái*, lọc nhóm tuổi, tự đánh dấu dòng tuổi hiện tại của bé.
+  - **Hình minh họa tự vẽ bằng Compose Canvas (`PostureAndProportionIllustrations`):** Minh họa trực quan tư thế *Đo nằm (< 2 tuổi)* vs *Đo đứng (≥ 2 tuổi)* và quy tắc *Nặng > +2 SD kèm cao vượt → To cao cân đối, không coi là béo phì*.
+  - Chọn nhanh 2 chế độ **Bộ Y tế VN (`VIETNAM_MOH`)** và **WHO Quốc tế (`WHO_PERCENTILE`)** trong tab *Tăng trưởng & Cân mẹ* (`LocalTrackerStore`), kết hợp **Cân nặng/Chiều dài (`< 2t`)**, **Cân nặng/Chiều cao (`2–5t`)** và **BMI theo tuổi (`5–10t`)**.
 - **Tác giả tinh gọn & Tự kiểm tra cập nhật GitHub 2 tầng (`v2.4.1–v2.4.2`):**
   - Thẻ Tác giả trong **Cài đặt** hiển thị gọn: *Phan Minh Trí*, tên phần mềm, phiên bản, ngày cập nhật và tự kiểm tra âm thầm bản phát hành mới khi mở trang Cài đặt.
   - Cơ chế dự phòng 2 tầng (`GitHubUpdateChecker.kt`): REST API → Web Redirect `/releases/latest` + `expanded_assets` khi gặp HTTP `403`/`429` trên IP mạng di động.
@@ -62,13 +61,13 @@
 ```text
 ├── DESIGN.md                                # Hệ thống token Marshmallow & Candy Pastel
 ├── app/src/main/
-│   ├── assets/thaiky_data.json              # Dữ liệu thai kỳ, thực phẩm, WHO LMS 0–24t & WFL, chuyên đề sơ sinh
+│   ├── assets/thaiky_data.json              # Dữ liệu thai kỳ, thực phẩm, WHO LMS 0–10 tuổi, WFL/WFH/BMI, sơ sinh
 │   ├── res/font/                            # Bộ font tĩnh Google Fonts Nunito (5 trọng số)
 │   ├── java/vn/personal/thaikyba/
 │   │   ├── MainActivity.kt                  # Menu 3 gạch adaptive (Modal/Permanent Drawer) & Update Dialog
 │   │   ├── data/
-│   │   │   ├── Models.kt                    # Data models, WhoLmsPoint, GrowthStandardMode & BabyGrowthAssessment
-│   │   │   ├── PregnancyCalculator.kt       # Tuổi thực theo ngày, WHO LMS Z-score/SD, chuẩn Bộ Y tế VN, YouTube
+│   │   │   ├── Models.kt                    # Data models, WhoLmsPoint, WhoReferenceRow & BabyGrowthAssessment
+│   │   │   ├── PregnancyCalculator.kt       # Tuổi thực theo ngày, WHO LMS 0–10 tuổi, VN MOH, Bảng 41 mốc, YouTube
 │   │   │   ├── FirebaseSyncRepository.kt    # Đồng bộ Firestore (hỗ trợ Web/Android avatar, note, video)
 │   │   │   ├── LocalTrackerStore.kt         # Bộ nhớ đệm cục bộ, 2 avatar chế độ & chuẩn tăng trưởng
 │   │   │   └── GitHubUpdateChecker.kt       # Kiểm tra phát hành mới 2 tầng (REST API + Web Redirect)
@@ -76,16 +75,17 @@
 │   │       ├── ThaiKyViewModel.kt           # StateFlow, Live Timer, Undo, Auto-update & Growth timeline
 │   │       ├── theme/Theme.kt               # HelloBabyTheme, Nunito FontFamily, ScreenWidthTier & Backdrop
 │   │       └── screens/
-│   │           ├── TodayScreen.kt           # Hôm nay: Avatar lớn, dải -2SD..+2SD & WHO hero, 1-tap, Timer
-│   │           ├── TrackingHubScreen.kt     # Theo dõi đa cột: Nhật ký bé (Bộ Y tế VN / WHO), Khám thai, Vắc-xin
+│   │           ├── TodayScreen.kt           # Hôm nay: Avatar lớn, dải -2SD..+2SD, nút Bảng WHO & Timer
+│   │           ├── TrackingHubScreen.kt     # Theo dõi: Dải 3 vùng, hình minh họa, biểu đồ, vắc-xin & huyết áp
+│   │           ├── GrowthVisualComponents.kt # Dải -2SD|TB|+2SD, Bảng WHO 0–10 tuổi & hình minh họa Canvas
 │   │           ├── KnowledgeHubScreen.kt    # Cẩm nang đa cột: Gợi ý ngày tuổi, Thực phẩm, Thai giáo
 │   │           ├── GalleryComponents.kt     # Album Samsung Gallery vuốt liên tục & Video Player
 │   │           ├── FamilyHubScreen.kt       # Kỷ niệm & Tài nguyên gia đình
 │   │           ├── FinanceVisitsScreen.kt   # Sổ khám bệnh (VNĐ) & Chi tiêu hợp nhất
 │   │           ├── SettingsScreen.kt        # Cài đặt tách riêng: Tác giả, 2 Avatar, Khóa Y tế & Đồng bộ
-│   │           └── QuickLogBottomSheet.kt   # Bottom Sheet nhập liệu + xem trước Z-score/SD trực tiếp
+│   │           └── QuickLogBottomSheet.kt   # Bottom Sheet nhập liệu + xem trước dải -2SD|TB|+2SD trực tiếp
 └── test/java/vn/personal/thaikyba/
-    └── ThaiKyCoreTest.kt                    # 20 JUnit tests (WHO LMS, VN MOH vs WHO, ScreenWidthTier, YouTube...)
+    └── ThaiKyCoreTest.kt                    # 21 JUnit tests (WHO 0–10t LMS, VN MOH vs WHO, ScreenWidthTier...)
 ```
 
 ---

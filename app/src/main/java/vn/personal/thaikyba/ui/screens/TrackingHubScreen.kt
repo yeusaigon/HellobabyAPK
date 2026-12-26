@@ -1,5 +1,6 @@
 package vn.personal.thaikyba.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -88,6 +89,7 @@ import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.ui.ThaiKyUiState
 import vn.personal.thaikyba.ui.theme.LocalSemanticColors
 import vn.personal.thaikyba.ui.theme.ScreenWidthTier
+import java.time.LocalDate
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -550,6 +552,31 @@ private fun GrowthAndMotherWeightPane(
 ) {
     val semantic = LocalSemanticColors.current
     val baby = state.profile.babyInfo
+    var showWhoTableSheet by remember { mutableStateOf(false) }
+    var showGuideIllustrations by remember { mutableStateOf(false) }
+    val todayIso = remember { LocalDate.now().toString() }
+    val currentExactAge = remember(baby.dob, todayIso) {
+        PregnancyCalculator.computeExactAgeMonths(baby.dob, todayIso)
+    }
+    val latestPoint = remember(state.growthEntries) {
+        state.growthEntries.lastOrNull { it.weight > 0.0 || it.height > 0.0 }
+    }
+    val latestAssessment = remember(latestPoint, baby, state.whoTables, state.growthStandard) {
+        latestPoint?.let {
+            PregnancyCalculator.evaluateBabyGrowth(
+                entry = it,
+                baby = baby,
+                tables = state.whoTables,
+                standardMode = state.growthStandard
+            )
+        }
+    }
+    val fallbackWeightBand = remember(baby.gender, currentExactAge, state.whoTables) {
+        PregnancyCalculator.computeWeightReferenceBand(state.whoTables, baby.gender, currentExactAge ?: 0.0)
+    }
+    val fallbackHeightBand = remember(baby.gender, currentExactAge, state.whoTables) {
+        PregnancyCalculator.computeLengthReferenceBand(state.whoTables, baby.gender, currentExactAge ?: 0.0)
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -574,7 +601,14 @@ private fun GrowthAndMotherWeightPane(
                 border = BorderStroke(1.dp, semantic.hairlineBorder)
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Tiêu chuẩn đánh giá", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Tiêu chuẩn đánh giá (0 – 10 tuổi)", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        OpenWhoTablePillButton(onClick = { showWhoTableSheet = true })
+                    }
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         SegmentedButton(
                             selected = state.growthStandard == GrowthStandardMode.VIETNAM_MOH,
@@ -591,15 +625,71 @@ private fun GrowthAndMotherWeightPane(
                             Text("WHO (Phân vị)", maxLines = 1)
                         }
                     }
-                    Text(
-                        text = if (state.growthStandard == GrowthStandardMode.VIETNAM_MOH) {
-                            "Áp dụng QĐ 3777/QĐ-BYT & Viện Dinh dưỡng Quốc gia trên chuẩn WHO 2006: vùng bình thường từ -2 SD đến +2 SD. Trẻ Việt 0–12 tháng thường gọn hơn Median WHO ~3–9%, tăng đều song song đường chuẩn là khỏe mạnh."
-                        } else {
-                            "Tính chính xác theo từng ngày tuổi bằng tham số LMS chính thức WHO 2006, hiển thị Bách phân vị (P1–P99) và Z-score cho Cân nặng/Tuổi, Chiều dài/Tuổi và Cân nặng/Chiều dài."
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = if (state.growthStandard == GrowthStandardMode.VIETNAM_MOH) {
+                                "Chuẩn QĐ 3777/QĐ-BYT & WHO 2006/2007: đạt chuẩn từ -2 SD đến +2 SD. Chạm \"Bảng WHO\" để tra toàn bộ 41 mốc tuổi."
+                            } else {
+                                "Tính theo từng ngày bằng LMS WHO (0–10 tuổi), hỗ trợ Bách phân vị (P1–P99), Cân/Cao và BMI từ 5 tuổi."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        )
+                        FilterChip(
+                            selected = showGuideIllustrations,
+                            onClick = { showGuideIllustrations = !showGuideIllustrations },
+                            label = { Text("Minh họa", maxLines = 1) }
+                        )
+                    }
+                    AnimatedVisibility(visible = showGuideIllustrations) {
+                        PostureAndProportionIllustrations()
+                    }
+                }
+            }
+        }
+
+        val liveWeightBand = latestAssessment?.weightBand ?: fallbackWeightBand
+        val liveHeightBand = latestAssessment?.heightBand ?: fallbackHeightBand
+        if (liveWeightBand != null || liveHeightBand != null) {
+            item {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, semantic.hairlineBorder)
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        val isStanding = latestAssessment?.isStandingMeasurement ?: ((currentExactAge ?: 0.0) >= 24.0)
+                        val titleAge = latestAssessment?.ageLabel ?: PregnancyCalculator.formatMilestoneMonthLabel((currentExactAge ?: 0.0).toInt())
+                        Text(
+                            text = "Đối chiếu nhanh · $titleAge (${if (isStanding) "Đo đứng" else "Đo nằm"})",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        liveWeightBand?.let { band ->
+                            WhoThreeZoneBandStrip(
+                                title = "Cân nặng",
+                                unit = "kg",
+                                measuredValue = latestPoint?.weight?.takeIf { it > 0.0 },
+                                band = band,
+                                analysis = latestAssessment?.weightAnalysis
+                            )
+                        }
+                        liveHeightBand?.let { band ->
+                            WhoThreeZoneBandStrip(
+                                title = if (isStanding) "Chiều cao đứng" else "Chiều dài nằm",
+                                unit = "cm",
+                                measuredValue = latestPoint?.height?.takeIf { it > 0.0 },
+                                band = band,
+                                analysis = latestAssessment?.lengthAnalysis
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -687,10 +777,10 @@ private fun GrowthAndMotherWeightPane(
                             GrowthBadgePill(prefix = "CN/Tuổi", analysis = it)
                         }
                         assessment.lengthAnalysis?.let {
-                            GrowthBadgePill(prefix = "Dài/Tuổi", analysis = it)
+                            GrowthBadgePill(prefix = if (assessment.isStandingMeasurement) "Cao/Tuổi" else "Dài/Tuổi", analysis = it)
                         }
                         assessment.proportionAnalysis?.let {
-                            GrowthBadgePill(prefix = "CN/Dài", analysis = it)
+                            GrowthBadgePill(prefix = assessment.proportionKindLabel, analysis = it)
                         }
                     }
 
@@ -700,7 +790,14 @@ private fun GrowthAndMotherWeightPane(
                     if (assessment.weightRefSummary.isNotBlank()) {
                         Text(
                             text = assessment.weightRefSummary,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    if (assessment.lengthRefSummary.isNotBlank()) {
+                        Text(
+                            text = assessment.lengthRefSummary,
+                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -727,6 +824,15 @@ private fun GrowthAndMotherWeightPane(
                 }
             }
         }
+    }
+
+    if (showWhoTableSheet) {
+        WhoReferenceTableSheet(
+            tables = state.whoTables,
+            defaultGender = baby.gender,
+            babyExactAgeMonths = currentExactAge,
+            onDismiss = { showWhoTableSheet = false }
+        )
     }
 }
 

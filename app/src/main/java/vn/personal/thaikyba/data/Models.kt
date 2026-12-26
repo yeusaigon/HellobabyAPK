@@ -74,7 +74,7 @@ data class WhoRecord(
 )
 
 data class WhoLmsPoint(
-    val x: Double, // month (0..24) or length cm (45.0..110.0)
+    val x: Double, // month (0..120), length/height cm
     val l: Double,
     val m: Double,
     val s: Double
@@ -89,8 +89,14 @@ data class WhoTables(
     val weightGirlsLms: List<WhoLmsPoint> = emptyList(),
     val heightBoysLms: List<WhoLmsPoint> = emptyList(),
     val heightGirlsLms: List<WhoLmsPoint> = emptyList(),
+    val heightStandingBoysLms: List<WhoLmsPoint> = emptyList(),
+    val heightStandingGirlsLms: List<WhoLmsPoint> = emptyList(),
     val wflBoysLms: List<WhoLmsPoint> = emptyList(),
-    val wflGirlsLms: List<WhoLmsPoint> = emptyList()
+    val wflGirlsLms: List<WhoLmsPoint> = emptyList(),
+    val wfhBoysLms: List<WhoLmsPoint> = emptyList(),
+    val wfhGirlsLms: List<WhoLmsPoint> = emptyList(),
+    val bmiBoysLms: List<WhoLmsPoint> = emptyList(),
+    val bmiGirlsLms: List<WhoLmsPoint> = emptyList()
 )
 
 enum class GrowthStandardMode(val shortLabel: String, val fullLabel: String) {
@@ -116,7 +122,24 @@ data class BabyGrowthAssessment(
     val proportionAnalysis: PercentileAnalysis? = null,
     val weightRefSummary: String = "",
     val lengthRefSummary: String = "",
-    val vnMilestoneNote: String? = null
+    val vnMilestoneNote: String? = null,
+    val weightBand: Triple<Double, Double, Double>? = null, // (-2SD, TB, +2SD)
+    val heightBand: Triple<Double, Double, Double>? = null, // (-2SD, TB, +2SD)
+    val isStandingMeasurement: Boolean = false,
+    val proportionKindLabel: String = "CN/Dài"
+)
+
+data class WhoReferenceRow(
+    val ageMonths: Int,
+    val ageLabel: String,
+    val groupKey: String, // "infant" | "toddler" | "preschool" | "school"
+    val isStanding: Boolean,
+    val weightNeg2Sd: Double,
+    val weightMedian: Double,
+    val weightPos2Sd: Double,
+    val heightNeg2Sd: Double,
+    val heightMedian: Double,
+    val heightPos2Sd: Double
 )
 
 data class VaccineItem(

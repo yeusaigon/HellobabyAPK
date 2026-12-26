@@ -77,10 +77,13 @@ object PregnancyCalculator {
         val period = if (today.isAfter(dob)) Period.between(dob, today) else Period.ZERO
         val months = period.years * 12 + period.months
         val days = period.days
-        val display = if (months == 0) {
-            "$totalDays ngày tuổi ($totalWeeks tuần)"
-        } else {
-            "$months tháng $days ngày tuổi ($totalWeeks tuần)"
+        val yrs = months / 12
+        val remMonths = months % 12
+        val display = when {
+            months == 0 -> "$totalDays ngày tuổi ($totalWeeks tuần)"
+            months < 24 -> "$months tháng $days ngày tuổi ($totalWeeks tuần)"
+            remMonths == 0 -> "$yrs tuổi ($months tháng)"
+            else -> "$yrs tuổi $remMonths tháng ($months tháng)"
         }
         return BabyAgeDetails(
             months = months,
@@ -93,36 +96,50 @@ object PregnancyCalculator {
 
     fun computeAgeMonthsAtDate(dobIso: String?, measureDateIso: String?): Int {
         val exact = computeExactAgeMonths(dobIso, measureDateIso) ?: return 0
-        return kotlin.math.floor(exact + 1e-6).toInt().coerceIn(0, 24)
+        return kotlin.math.floor(exact + 1e-6).toInt().coerceIn(0, 120)
     }
 
     /**
      * Tính số tháng tuổi chính xác đến từng ngày (`diffDays / 30.4375`),
-     * trả về `null` nếu thiếu hoặc sai định dạng ngày sinh.
+     * hỗ trợ đầy đủ từ sơ sinh đến 10 tuổi (`0..120 tháng`).
      */
     fun computeExactAgeMonths(dobIso: String?, measureDateIso: String?): Double? {
         if (dobIso.isNullOrBlank() || measureDateIso.isNullOrBlank()) return null
         val dob = runCatching { LocalDate.parse(dobIso.trim().take(10)) }.getOrNull() ?: return null
         val measure = runCatching { LocalDate.parse(measureDateIso.trim().take(10)) }.getOrNull() ?: return null
         val diffDays = ChronoUnit.DAYS.between(dob, measure).coerceAtLeast(0L)
-        return (diffDays.toDouble() / 30.4375).coerceIn(0.0, 24.0)
+        return (diffDays.toDouble() / 30.4375).coerceIn(0.0, 120.0)
     }
 
     fun formatAgeAtMeasurement(dobIso: String?, measureDateIso: String?, fallbackAgeMonths: Int = 0): String {
         val dob = dobIso?.trim()?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         val measure = measureDateIso?.trim()?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         if (dob == null || measure == null) {
-            return if (fallbackAgeMonths <= 0) "Sơ sinh" else "$fallbackAgeMonths tháng"
+            return formatMilestoneMonthLabel(fallbackAgeMonths)
         }
         val totalDays = ChronoUnit.DAYS.between(dob, measure).coerceAtLeast(0L).toInt()
         if (totalDays == 0) return "Lúc chào đời"
         val period = if (measure.isAfter(dob)) Period.between(dob, measure) else Period.ZERO
         val months = period.years * 12 + period.months
         val days = period.days
+        val yrs = months / 12
+        val remMonths = months % 12
         return when {
             months == 0 -> "$totalDays ngày tuổi"
-            days == 0 -> "$months tháng tuổi"
-            else -> "$months tháng $days ngày"
+            months < 24 && days == 0 -> "$months tháng tuổi"
+            months < 24 -> "$months tháng $days ngày"
+            remMonths == 0 -> "$yrs tuổi ($months tháng)"
+            else -> "$yrs tuổi $remMonths tháng"
+        }
+    }
+
+    fun formatMilestoneMonthLabel(ageMonths: Int): String {
+        return when {
+            ageMonths <= 0 -> "Sơ sinh"
+            ageMonths <= 24 -> "$ageMonths tháng"
+            ageMonths % 12 == 0 -> "${ageMonths / 12} tuổi"
+            ageMonths % 12 == 6 -> "${ageMonths / 12},5 tuổi"
+            else -> "${ageMonths / 12} tuổi ${ageMonths % 12}t"
         }
     }
 
@@ -206,10 +223,14 @@ object PregnancyCalculator {
     fun computeLengthReferenceBand(
         tables: WhoTables,
         gender: String,
-        exactAgeMonths: Double
+        exactAgeMonths: Double,
+        forceStanding: Boolean? = null
     ): Triple<Double, Double, Double>? {
         val isBoy = gender == "boy" || gender == "male"
-        val lmsList = if (isBoy) tables.heightBoysLms else tables.heightGirlsLms
+        val useStanding = forceStanding ?: (exactAgeMonths >= 24.0)
+        val standingList = if (isBoy) tables.heightStandingBoysLms else tables.heightStandingGirlsLms
+        val lyingList = if (isBoy) tables.heightBoysLms else tables.heightGirlsLms
+        val lmsList = if (useStanding && standingList.isNotEmpty()) standingList else lyingList
         val pt = interpolateLms(lmsList, exactAgeMonths)
         if (pt != null) {
             return Triple(
@@ -254,15 +275,18 @@ object PregnancyCalculator {
         isWeight: Boolean,
         isProportion: Boolean,
         mode: GrowthStandardMode,
-        wflZ: Double? = null
+        wflZ: Double? = null,
+        isBmi5to19: Boolean = false
     ): PercentileAnalysis {
         val pct = normalCdfPercent(z)
+        val proportionUpperNormal = if (isBmi5to19) 1.0 else 2.0
+        val proportionObesityCutoff = if (isBmi5to19) 2.0 else 3.0
         if (mode == GrowthStandardMode.WHO_PERCENTILE) {
             val pctBadge = if (pct < 1.0) "< 1st" else "P${pct.roundToInt().coerceIn(1, 99)}"
             return when {
                 z < -3.0 -> PercentileAnalysis(
                     shortBadge = "< -3 SD ($pctBadge)",
-                    label = if (isProportion) "Severe wasting" else if (isWeight) "Dưới -3 SD" else "Thấp còi nặng",
+                    label = if (isProportion) "Gầy còm nặng" else if (isWeight) "Dưới -3 SD" else "Thấp còi nặng",
                     colorHex = 0xFFDC2626L,
                     desc = "Dưới -3 SD ($pctBadge WHO). Cần kiểm tra dinh dưỡng / nhi khoa sớm.",
                     zScore = z,
@@ -273,6 +297,22 @@ object PregnancyCalculator {
                     label = if (isProportion) "Gầy còm vừa" else if (isWeight) "Dưới chuẩn (-2 SD)" else "Thấp so với tuổi",
                     colorHex = 0xFFEA580CL,
                     desc = "Nằm dưới -2 SD WHO ($pctBadge). Cần theo dõi sát tốc độ tăng trưởng.",
+                    zScore = z,
+                    percentile = pct
+                )
+                isProportion && z > proportionObesityCutoff -> PercentileAnalysis(
+                    shortBadge = "$pctBadge (> +${proportionObesityCutoff.roundToInt()} SD)",
+                    label = "Béo phì",
+                    colorHex = 0xFFBE185DL,
+                    desc = "Chỉ số cân đối vượt +${proportionObesityCutoff.roundToInt()} SD WHO ($pctBadge, ${formatZLabel(z)}).",
+                    zScore = z,
+                    percentile = pct
+                )
+                isProportion && z > proportionUpperNormal -> PercentileAnalysis(
+                    shortBadge = "$pctBadge (> +${proportionUpperNormal.roundToInt()} SD)",
+                    label = "Thừa cân",
+                    colorHex = 0xFFD97706L,
+                    desc = "Chỉ số cân đối vượt +${proportionUpperNormal.roundToInt()} SD WHO ($pctBadge, ${formatZLabel(z)}).",
                     zScore = z,
                     percentile = pct
                 )
@@ -289,10 +329,10 @@ object PregnancyCalculator {
                 }
                 z <= 3.0 -> PercentileAnalysis(
                     shortBadge = "$pctBadge (> +2 SD)",
-                    label = if (isProportion) "Nguy cơ thừa cân" else "Trên +2 SD",
-                    colorHex = 0xFFD97706L,
-                    desc = if (isWeight && wflZ != null && wflZ <= 2.0) {
-                        "Cân nặng > +2 SD ($pctBadge) nhưng cân đối với chiều dài (${formatZLabel(wflZ)})."
+                    label = if (isWeight && wflZ != null && wflZ <= proportionUpperNormal) "To cao cân đối" else "Trên +2 SD",
+                    colorHex = if (isWeight && wflZ != null && wflZ <= proportionUpperNormal) 0xFF2563EBL else 0xFFD97706L,
+                    desc = if (isWeight && wflZ != null && wflZ <= proportionUpperNormal) {
+                        "Cân nặng > +2 SD ($pctBadge) nhưng cân đối với chiều cao (${formatZLabel(wflZ)}), không coi là béo phì."
                     } else {
                         "Vượt +2 SD chuẩn WHO ($pctBadge, ${formatZLabel(z)})."
                     },
@@ -301,9 +341,13 @@ object PregnancyCalculator {
                 )
                 else -> PercentileAnalysis(
                     shortBadge = "$pctBadge (> +3 SD)",
-                    label = if (isProportion) "Thừa cân / Béo phì" else "Vượt +3 SD",
-                    colorHex = 0xFF9333EAL,
-                    desc = "Vượt +3 SD chuẩn WHO ($pctBadge, ${formatZLabel(z)}).",
+                    label = if (isWeight && wflZ != null && wflZ <= proportionUpperNormal) "To cao cân đối" else "Vượt +3 SD",
+                    colorHex = if (isWeight && wflZ != null && wflZ <= proportionUpperNormal) 0xFF2563EBL else 0xFF9333EAL,
+                    desc = if (isWeight && wflZ != null && wflZ <= proportionUpperNormal) {
+                        "Cân nặng vượt +3 SD ($pctBadge) nhưng vẫn cân đối với chiều cao (${formatZLabel(wflZ)})."
+                    } else {
+                        "Vượt +3 SD chuẩn WHO ($pctBadge, ${formatZLabel(z)})."
+                    },
                     zScore = z,
                     percentile = pct
                 )
@@ -317,7 +361,7 @@ object PregnancyCalculator {
                     shortBadge = "< -3 SD",
                     label = "Gầy còm nặng",
                     colorHex = 0xFFDC2626L,
-                    desc = "Cân nặng theo chiều dài < -3 SD (${formatZLabel(z)}): suy dinh dưỡng cấp nặng, cần đi khám ngay.",
+                    desc = "Chỉ số cân đối < -3 SD (${formatZLabel(z)}): suy dinh dưỡng cấp nặng, cần đi khám sớm.",
                     zScore = z,
                     percentile = pct
                 )
@@ -325,31 +369,39 @@ object PregnancyCalculator {
                     shortBadge = "-3..-2 SD",
                     label = "Gầy còm vừa",
                     colorHex = 0xFFEA580CL,
-                    desc = "Cân nặng theo chiều dài < -2 SD (${formatZLabel(z)}): có dấu hiệu gầy còm cấp tính.",
+                    desc = "Chỉ số cân đối < -2 SD (${formatZLabel(z)}): có dấu hiệu gầy còm.",
                     zScore = z,
                     percentile = pct
                 )
-                z <= 2.0 -> PercentileAnalysis(
+                z <= proportionUpperNormal -> PercentileAnalysis(
                     shortBadge = "Cân đối",
                     label = "Cân đối Bộ Y tế",
                     colorHex = 0xFF10B981L,
-                    desc = "Tỷ lệ Cân nặng / Chiều dài đạt chuẩn cân đối (${formatZLabel(z)}).",
+                    desc = "Tỷ lệ chiều cao – cân nặng đạt chuẩn cân đối (${formatZLabel(z)}).",
                     zScore = z,
                     percentile = pct
                 )
-                z <= 3.0 -> PercentileAnalysis(
-                    shortBadge = "+2..+3 SD",
+                z <= proportionObesityCutoff -> PercentileAnalysis(
+                    shortBadge = if (isBmi5to19) "+1..+2 SD" else "+2..+3 SD",
                     label = "Thừa cân",
                     colorHex = 0xFFD97706L,
-                    desc = "Cân nặng theo chiều dài từ +2 đến +3 SD (${formatZLabel(z)}): ngưỡng thừa cân theo Bộ Y tế VN.",
+                    desc = if (isBmi5to19) {
+                        "BMI theo tuổi từ +1 đến +2 SD (${formatZLabel(z)}): ngưỡng thừa cân chuẩn WHO 5–19 tuổi / Bộ Y tế VN."
+                    } else {
+                        "Cân nặng theo chiều cao từ +2 đến +3 SD (${formatZLabel(z)}): ngưỡng thừa cân theo Bộ Y tế VN."
+                    },
                     zScore = z,
                     percentile = pct
                 )
                 else -> PercentileAnalysis(
-                    shortBadge = "> +3 SD",
+                    shortBadge = if (isBmi5to19) "> +2 SD" else "> +3 SD",
                     label = "Béo phì",
                     colorHex = 0xFFBE185DL,
-                    desc = "Cân nặng theo chiều dài > +3 SD (${formatZLabel(z)}): cảnh báo béo phì, cần tư vấn dinh dưỡng.",
+                    desc = if (isBmi5to19) {
+                        "BMI theo tuổi > +2 SD (${formatZLabel(z)}): ngưỡng béo phì chuẩn WHO 5–19 tuổi / Bộ Y tế VN."
+                    } else {
+                        "Cân nặng theo chiều cao > +3 SD (${formatZLabel(z)}): cảnh báo béo phì, cần tư vấn dinh dưỡng."
+                    },
                     zScore = z,
                     percentile = pct
                 )
@@ -444,12 +496,13 @@ object PregnancyCalculator {
                 percentile = pct
             )
             else -> {
-                if (wflZ != null && wflZ <= 2.0) {
+                val safePropLimit = if (isBmi5to19) 1.0 else 2.0
+                if (wflZ != null && wflZ <= safePropLimit) {
                     PercentileAnalysis(
                         shortBadge = "> +2 SD · Cân đối",
                         label = "To cao cân đối",
                         colorHex = 0xFF2563EBL,
-                        desc = "Cân nặng > +2 SD tuổi (${formatZLabel(z)}) nhưng Cân/Chiều dài vẫn cân đối (${formatZLabel(wflZ)}).",
+                        desc = "Cân nặng > +2 SD tuổi (${formatZLabel(z)}) nhưng vẫn cân đối với chiều cao (${formatZLabel(wflZ)}), không coi là béo phì.",
                         zScore = z,
                         percentile = pct
                     )
@@ -459,9 +512,9 @@ object PregnancyCalculator {
                         label = "Cân nặng cao hơn tuổi",
                         colorHex = 0xFF9333EAL,
                         desc = if (wflZ != null) {
-                            "Cân nặng vượt +2 SD tuổi (${formatZLabel(z)}) và Cân/Chiều dài = ${formatZLabel(wflZ)}."
+                            "Cân nặng vượt +2 SD tuổi (${formatZLabel(z)}) và chỉ số cân đối = ${formatZLabel(wflZ)}."
                         } else {
-                            "Cân nặng vượt +2 SD tuổi (${formatZLabel(z)}). Nên đo kèm chiều dài để kiểm tra độ cân đối."
+                            "Cân nặng vượt +2 SD tuổi (${formatZLabel(z)}). Cần nhập kèm chiều cao để phân biệt với to cao cân đối."
                         },
                         zScore = z,
                         percentile = pct
@@ -479,15 +532,26 @@ object PregnancyCalculator {
     ): BabyGrowthAssessment {
         val exactAge = computeExactAgeMonths(baby.dob, entry.measuredDate)
         val hasValidDob = exactAge != null
-        val resolvedAge = exactAge ?: entry.ageMonths.toDouble().coerceIn(0.0, 24.0)
+        val resolvedAge = exactAge ?: entry.ageMonths.toDouble().coerceIn(0.0, 120.0)
         val isBoy = baby.gender == "boy" || baby.gender == "male"
+        val isStanding = resolvedAge >= 24.0
         val ageLabel = if (entry.isBirthBaseline) "Lúc chào đời" else formatAgeAtMeasurement(baby.dob, entry.measuredDate, entry.ageMonths)
 
         val weightLms = interpolateLms(if (isBoy) tables.weightBoysLms else tables.weightGirlsLms, resolvedAge)
-        val lengthLms = interpolateLms(if (isBoy) tables.heightBoysLms else tables.heightGirlsLms, resolvedAge)
-        val wflLms = if (entry.height in 45.0..110.0) {
-            interpolateLms(if (isBoy) tables.wflBoysLms else tables.wflGirlsLms, entry.height)
-        } else null
+        val lengthList = if (isStanding) {
+            (if (isBoy) tables.heightStandingBoysLms else tables.heightStandingGirlsLms)
+                .ifEmpty { if (isBoy) tables.heightBoysLms else tables.heightGirlsLms }
+        } else {
+            if (isBoy) tables.heightBoysLms else tables.heightGirlsLms
+        }
+        val lengthLms = interpolateLms(lengthList, resolvedAge)
+
+        val isBmi5to19 = resolvedAge > 60.0
+        val proportionKindLabel = when {
+            resolvedAge < 24.0 -> "CN/Dài"
+            resolvedAge <= 60.0 -> "CN/Cao"
+            else -> "BMI/Tuổi"
+        }
 
         val wZ = if (entry.weight > 0.0) {
             weightLms?.let { computeLmsZScore(entry.weight, it.l, it.m, it.s) }
@@ -501,16 +565,37 @@ object PregnancyCalculator {
                     ?.let { estimateZFromLegacyRecord(entry.height, it) }
         } else null
 
-        val wflZ = if (entry.weight > 0.0 && wflLms != null) {
-            computeLmsZScore(entry.weight, wflLms.l, wflLms.m, wflLms.s)
+        val pZ = if (entry.weight > 0.0 && entry.height > 0.0) {
+            when {
+                resolvedAge < 24.0 && entry.height in 45.0..110.0 -> {
+                    interpolateLms(if (isBoy) tables.wflBoysLms else tables.wflGirlsLms, entry.height)
+                        ?.let { computeLmsZScore(entry.weight, it.l, it.m, it.s) }
+                }
+                resolvedAge in 24.0..60.0 && entry.height in 65.0..120.0 -> {
+                    val wfh = if (isBoy) tables.wfhBoysLms else tables.wfhGirlsLms
+                    interpolateLms(wfh, entry.height)?.let { computeLmsZScore(entry.weight, it.l, it.m, it.s) }
+                }
+                resolvedAge > 60.0 && entry.height >= 80.0 -> {
+                    val bmi = entry.weight / (entry.height / 100.0).pow(2)
+                    val bmiList = if (isBoy) tables.bmiBoysLms else tables.bmiGirlsLms
+                    interpolateLms(bmiList, resolvedAge)?.let { computeLmsZScore(bmi, it.l, it.m, it.s) }
+                }
+                else -> null
+            }
         } else null
 
         val wBand = computeWeightReferenceBand(tables, baby.gender, resolvedAge)
-        val lBand = computeLengthReferenceBand(tables, baby.gender, resolvedAge)
+        val lBand = computeLengthReferenceBand(tables, baby.gender, resolvedAge, forceStanding = isStanding)
 
-        val wSummary = wZ?.let { classifyByStandard(it, isWeight = true, isProportion = false, mode = standardMode, wflZ = wflZ) }
-        val lSummary = lZ?.let { classifyByStandard(it, isWeight = false, isProportion = false, mode = standardMode) }
-        val pSummary = wflZ?.let { classifyByStandard(it, isWeight = false, isProportion = true, mode = standardMode) }
+        val wSummary = wZ?.let {
+            classifyByStandard(it, isWeight = true, isProportion = false, mode = standardMode, wflZ = pZ, isBmi5to19 = isBmi5to19)
+        }
+        val lSummary = lZ?.let {
+            classifyByStandard(it, isWeight = false, isProportion = false, mode = standardMode)
+        }
+        val pSummary = pZ?.let {
+            classifyByStandard(it, isWeight = false, isProportion = true, mode = standardMode, isBmi5to19 = isBmi5to19)
+        }
 
         val wRefLabel = wBand?.let { (lo, med, hi) ->
             String.format(Locale.US, "TB chuẩn %.1f kg · Dải -2..+2 SD: %.1f–%.1f kg", med, lo, hi)
@@ -547,8 +632,41 @@ object PregnancyCalculator {
             proportionAnalysis = pSummary,
             weightRefSummary = wRefLabel,
             lengthRefSummary = lRefLabel,
-            vnMilestoneNote = milestoneNote
+            vnMilestoneNote = milestoneNote,
+            weightBand = wBand,
+            heightBand = lBand,
+            isStandingMeasurement = isStanding,
+            proportionKindLabel = proportionKindLabel
         )
+    }
+
+    fun buildWhoReferenceTable(tables: WhoTables, gender: String): List<WhoReferenceRow> {
+        val milestones = (0..24).toList() + (30..120 step 6).toList()
+        fun round1(v: Double): Double = (v * 10.0).roundToInt() / 10.0
+        return milestones.mapNotNull { m ->
+            val wBand = computeWeightReferenceBand(tables, gender, m.toDouble()) ?: return@mapNotNull null
+            val isStanding = m >= 24
+            val hBand = computeLengthReferenceBand(tables, gender, m.toDouble(), forceStanding = isStanding)
+                ?: return@mapNotNull null
+            val group = when {
+                m <= 12 -> "infant"
+                m <= 24 -> "toddler"
+                m <= 60 -> "preschool"
+                else -> "school"
+            }
+            WhoReferenceRow(
+                ageMonths = m,
+                ageLabel = formatMilestoneMonthLabel(m),
+                groupKey = group,
+                isStanding = isStanding,
+                weightNeg2Sd = round1(wBand.first),
+                weightMedian = round1(wBand.second),
+                weightPos2Sd = round1(wBand.third),
+                heightNeg2Sd = round1(hBand.first),
+                heightMedian = round1(hBand.second),
+                heightPos2Sd = round1(hBand.third)
+            )
+        }
     }
 
     fun analyzeWhoPercentile(
@@ -565,6 +683,8 @@ object PregnancyCalculator {
         val lmsList = when {
             isWeight && isBoy -> tables.weightBoysLms
             isWeight -> tables.weightGirlsLms
+            exactAgeMonths >= 24.0 && isBoy -> tables.heightStandingBoysLms.ifEmpty { tables.heightBoysLms }
+            exactAgeMonths >= 24.0 -> tables.heightStandingGirlsLms.ifEmpty { tables.heightGirlsLms }
             isBoy -> tables.heightBoysLms
             else -> tables.heightGirlsLms
         }

@@ -309,7 +309,7 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
     private fun buildGrowthTimelineWithBirth(entries: List<GrowthEntry>, baby: BabyInfo): List<GrowthEntry> {
         val rawCustom = entries.filterNot { it.isBirthBaseline }.map { item ->
             val exact = PregnancyCalculator.computeExactAgeMonths(baby.dob, item.measuredDate)
-            val resolvedAge = exact?.let { kotlin.math.floor(it + 1e-6).toInt().coerceIn(0, 24) } ?: item.ageMonths
+            val resolvedAge = exact?.let { kotlin.math.floor(it + 1e-6).toInt().coerceIn(0, 120) } ?: item.ageMonths
             item.copy(
                 gender = baby.gender.ifBlank { item.gender },
                 ageMonths = resolvedAge,
@@ -539,7 +539,7 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
     fun saveBabyGrowthEntry(weightKg: Double, heightCm: Double, dateIso: String, notes: String, editId: String? = null) {
         val state = _uiState.value
         val exactAge = PregnancyCalculator.computeExactAgeMonths(state.profile.babyInfo.dob, dateIso)
-        val ageMonths = exactAge?.let { kotlin.math.floor(it + 1e-6).toInt().coerceIn(0, 24) } ?: 0
+        val ageMonths = exactAge?.let { kotlin.math.floor(it + 1e-6).toInt().coerceIn(0, 120) } ?: 0
         val gender = state.profile.babyInfo.gender
         val uid = state.authUid
         if (uid != null) {
@@ -791,8 +791,8 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
             val app = getApplication<Application>()
             val (verName, verCode) = runCatching {
                 val info = app.packageManager.getPackageInfo(app.packageName, 0)
-                (info.versionName ?: "2.5.0") to PackageInfoCompat.getLongVersionCode(info)
-            }.getOrDefault("2.5.0" to 14L)
+                (info.versionName ?: "2.6.0") to PackageInfoCompat.getLongVersionCode(info)
+            }.getOrDefault("2.6.0" to 15L)
 
             val result = withContext(Dispatchers.IO) {
                 GitHubUpdateChecker.checkLatestRelease(app, verName, verCode, manual, ignoreThrottle)

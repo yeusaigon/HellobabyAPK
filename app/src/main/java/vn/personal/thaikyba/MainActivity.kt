@@ -184,8 +184,8 @@ fun HelloBabyNativeApp(
     val appVersionLabel = remember(activity) {
         runCatching {
             val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
-            "v${info.versionName ?: "2.5.0"}"
-        }.getOrDefault("v2.5.0")
+            "v${info.versionName ?: "2.6.0"}"
+        }.getOrDefault("v2.6.0")
     }
     val appVersionShort = appVersionLabel
 

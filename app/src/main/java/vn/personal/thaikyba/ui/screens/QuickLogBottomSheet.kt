@@ -318,9 +318,13 @@ fun QuickLogBottomSheet(
                         }
 
                         QuickLogKind.BABY_GROWTH -> {
+                            val previewExactAge = remember(dateInput, state.profile.babyInfo.dob) {
+                                PregnancyCalculator.computeExactAgeMonths(state.profile.babyInfo.dob, dateInput) ?: 0.0
+                            }
+                            val heightFieldLabel = if (previewExactAge >= 24.0) "Chiều cao đứng (cm)" else "Chiều dài nằm (cm)"
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 OutlinedTextField(value = primaryInput, onValueChange = { primaryInput = it }, label = { Text("Cân nặng (kg)") }, singleLine = true, modifier = Modifier.weight(1f))
-                                OutlinedTextField(value = secondaryInput, onValueChange = { secondaryInput = it }, label = { Text("Chiều dài (cm)") }, singleLine = true, modifier = Modifier.weight(1f))
+                                OutlinedTextField(value = secondaryInput, onValueChange = { secondaryInput = it }, label = { Text(heightFieldLabel) }, singleLine = true, modifier = Modifier.weight(1f))
                             }
                             OutlinedTextField(value = dateInput, onValueChange = { dateInput = it }, label = { Text("Ngày đo (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
 
@@ -353,31 +357,35 @@ fun QuickLogBottomSheet(
                                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                             ) {
-                                Column(modifier = Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Column(modifier = Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text(
                                         text = "${assessment.ageLabel} · ${state.growthStandard.shortLabel}",
                                         style = MaterialTheme.typography.labelLarge,
                                         color = MaterialTheme.colorScheme.primary
                                     )
-                                    if (assessment.weightRefSummary.isNotBlank()) {
-                                        Text(
-                                            text = assessment.weightRefSummary,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    assessment.weightBand?.let { wb ->
+                                        WhoThreeZoneBandStrip(
+                                            title = "Cân nặng",
+                                            unit = "kg",
+                                            measuredValue = previewWeight.takeIf { it > 0.0 },
+                                            band = wb,
+                                            analysis = assessment.weightAnalysis
                                         )
                                     }
-                                    assessment.weightAnalysis?.let { wa ->
-                                        Text(
-                                            text = "Cân nặng: ${wa.shortBadge} — ${wa.label}",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color(wa.colorHex)
+                                    assessment.heightBand?.let { hb ->
+                                        WhoThreeZoneBandStrip(
+                                            title = if (assessment.isStandingMeasurement) "Chiều cao đứng" else "Chiều dài nằm",
+                                            unit = "cm",
+                                            measuredValue = previewHeight.takeIf { it > 0.0 },
+                                            band = hb,
+                                            analysis = assessment.lengthAnalysis
                                         )
                                     }
                                     assessment.proportionAnalysis?.let { pa ->
                                         Text(
-                                            text = "Cân/Chiều dài: ${pa.shortBadge} — ${pa.label}",
+                                            text = "${assessment.proportionKindLabel}: ${pa.shortBadge} — ${pa.label}",
                                             style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
                                             color = Color(pa.colorHex)
                                         )
                                     }

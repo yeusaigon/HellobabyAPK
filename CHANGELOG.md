@@ -1,5 +1,16 @@
 # Changelog — Hello Baby Android
 
+## [2.6.0] - 2026-12-26 (versionCode: 15)
+### Mở rộng chuẩn WHO 0 – 10 tuổi, Thẻ 3 ngưỡng (-2SD | TB | +2SD) & Hình minh họa trực quan
+- **Mở rộng dữ liệu chuẩn WHO chính thức đến `10 tuổi` (`0–120 tháng`, `thaiky_data.json`):**
+  - Hợp nhất bộ LMS **WHO Child Growth Standards (0–60 tháng)** và **WHO Reference 2007 (5–10 tuổi)**: `weightBoysLms`/`weightGirlsLms` (**121 mốc** `0–120` tháng), `heightBoysLms`/`heightGirlsLms` (**25 mốc `0–24` tháng đo nằm**), `heightStandingBoysLms`/`heightStandingGirlsLms` (**97 mốc `24–120` tháng đo đứng**, phân biệt rõ chênh lệch `0.7 cm` tại mốc `24 tháng`).
+  - Hỗ trợ đánh giá tỷ lệ cơ thể theo từng độ tuổi: **CN/Dài** (`< 2 tuổi`, `wfl*`), **CN/Cao** (`2–5 tuổi`, `wfh*` `65–120 cm`) và **BMI theo tuổi** (`5–10 tuổi`, `bmi*` với ngưỡng thừa cân `> +1 SD`, béo phì `> +2 SD` chuẩn WHO/Bộ Y tế).
+- **Thiết kế trực quan, ít thao tác (`GrowthVisualComponents.kt`, `TodayScreen.kt`, `TrackingHubScreen.kt`, `QuickLogBottomSheet.kt`):**
+  - **Thẻ 3 ngưỡng `-2 SD | TB chuẩn | +2 SD` (`WhoThreeZoneBandStrip`):** Tô nổi vùng đang đứng + thanh kim Z-score ngay tại màn hình *Hôm nay*, *Theo dõi* và khung nhập *Đo bé*.
+  - **Bảng chuẩn WHO `0 – 10 tuổi` mở 1 chạm (`WhoReferenceTableSheet`):** Đầy đủ **41 mốc** (*Sơ sinh → 24 tháng → 2,5–10 tuổi*), chuyển *Bé trai* / *Bé gái*, lọc nhóm tuổi, tự đánh dấu dòng tuổi hiện tại của bé và giải thích ngắn khi chạm.
+  - **Hình minh họa tự vẽ (`PostureAndProportionIllustrations`):** Minh họa trực quan tư thế *Đo nằm (< 2 tuổi)* vs *Đo đứng (≥ 2 tuổi)* và quy tắc *Nặng > +2 SD kèm cao vượt → To cao cân đối, không coi là béo phì*.
+- Mở rộng bộ kiểm thử `ThaiKyCoreTest` lên **21/21 JUnit tests** đối chiếu chính xác từng mốc chuẩn (Sơ sinh, 10 tháng, 24 tháng, 4 tuổi, 8 tuổi, 10 tuổi).
+
 ## [2.5.0] - 2026-12-26 (versionCode: 14)
 ### Chuẩn tăng trưởng Bộ Y tế Việt Nam (QĐ 3777/QĐ-BYT) & Nâng cấp WHO LMS Chính xác
 - **Bổ sung bộ tham số WHO Child Growth Standards chính thức (`L, M, S`) từ CDC/WHO (`thaiky_data.json`):**

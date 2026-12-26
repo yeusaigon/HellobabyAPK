@@ -95,12 +95,18 @@ class ThaiKyCoreTest {
         assertEquals(15, dataset.babyMilestones.size)
         assertEquals(33, dataset.vaccines.size)
         assertEquals(25, dataset.whoTables.weightBoys.size)
-        assertEquals(25, dataset.whoTables.weightBoysLms.size)
-        assertEquals(25, dataset.whoTables.weightGirlsLms.size)
+        assertEquals(121, dataset.whoTables.weightBoysLms.size)
+        assertEquals(121, dataset.whoTables.weightGirlsLms.size)
         assertEquals(25, dataset.whoTables.heightBoysLms.size)
         assertEquals(25, dataset.whoTables.heightGirlsLms.size)
+        assertEquals(97, dataset.whoTables.heightStandingBoysLms.size)
+        assertEquals(97, dataset.whoTables.heightStandingGirlsLms.size)
         assertEquals(131, dataset.whoTables.wflBoysLms.size)
         assertEquals(131, dataset.whoTables.wflGirlsLms.size)
+        assertEquals(111, dataset.whoTables.wfhBoysLms.size)
+        assertEquals(111, dataset.whoTables.wfhGirlsLms.size)
+        assertEquals(60, dataset.whoTables.bmiBoysLms.size)
+        assertEquals(60, dataset.whoTables.bmiGirlsLms.size)
         assertEquals(13, dataset.stories.size)
         assertEquals(21, dataset.hospitalBagDefaults.size)
         assertEquals(14, dataset.newbornGuides.size)
@@ -468,5 +474,100 @@ class ThaiKyCoreTest {
             standardMode = GrowthStandardMode.VIETNAM_MOH
         )
         assertTrue(noDob.missingDobWarning)
+    }
+
+    @Test
+    fun `WHO 0 to 10 years reference table matches video chart benchmarks and age-specific proportion rules`() {
+        val candidates = listOf(
+            File("src/main/assets/thaiky_data.json"),
+            File("app/src/main/assets/thaiky_data.json")
+        )
+        val dataset = candidates.first { it.exists() }.inputStream().use { ThaiKyDataRepository.parseJsonStream(it) }
+        val tables = dataset.whoTables
+
+        val boyRows = PregnancyCalculator.buildWhoReferenceTable(tables, "boy")
+        val girlRows = PregnancyCalculator.buildWhoReferenceTable(tables, "girl")
+        assertEquals(41, boyRows.size)
+        assertEquals(41, girlRows.size)
+        assertEquals("Sơ sinh", boyRows.first().ageLabel)
+        assertEquals("10 tuổi", boyRows.last().ageLabel)
+
+        // Exact benchmark from reference chart: 10-month-old boy
+        val boy10m = boyRows.first { it.ageMonths == 10 }
+        assertEquals(7.4, boy10m.weightNeg2Sd, 0.01)
+        assertEquals(9.2, boy10m.weightMedian, 0.01)
+        assertEquals(11.4, boy10m.weightPos2Sd, 0.01)
+        assertEquals(68.7, boy10m.heightNeg2Sd, 0.01)
+        assertEquals(73.3, boy10m.heightMedian, 0.01)
+        assertEquals(77.9, boy10m.heightPos2Sd, 0.01)
+
+        // Exact benchmark: 24-month standing height (0.7 cm below lying length)
+        val boy24m = boyRows.first { it.ageMonths == 24 }
+        assertTrue(boy24m.isStanding)
+        assertEquals(81.0, boy24m.heightNeg2Sd, 0.01)
+        assertEquals(87.1, boy24m.heightMedian, 0.01)
+        assertEquals(93.2, boy24m.heightPos2Sd, 0.01)
+        val lying24m = PregnancyCalculator.computeLengthReferenceBand(tables, "boy", 24.0, forceStanding = false)!!
+        assertEquals(87.8, lying24m.second, 0.05)
+
+        val girl24m = girlRows.first { it.ageMonths == 24 }
+        assertEquals(9.0, girl24m.weightNeg2Sd, 0.01)
+        assertEquals(11.5, girl24m.weightMedian, 0.01)
+        assertEquals(14.8, girl24m.weightPos2Sd, 0.01)
+        assertEquals(79.3, girl24m.heightNeg2Sd, 0.01)
+        assertEquals(85.7, girl24m.heightMedian, 0.01)
+        assertEquals(92.2, girl24m.heightPos2Sd, 0.01)
+
+        // Exact benchmark: 10-year (120 months) boy & girl
+        val boy10y = boyRows.last()
+        assertEquals(23.2, boy10y.weightNeg2Sd, 0.01)
+        assertEquals(31.2, boy10y.weightMedian, 0.01)
+        assertEquals(45.0, boy10y.weightPos2Sd, 0.01)
+        assertEquals(125.0, boy10y.heightNeg2Sd, 0.01)
+        assertEquals(137.8, boy10y.heightMedian, 0.01)
+        assertEquals(150.5, boy10y.heightPos2Sd, 0.01)
+
+        val girl10y = girlRows.last()
+        assertEquals(23.3, girl10y.weightNeg2Sd, 0.01)
+        assertEquals(31.9, girl10y.weightMedian, 0.01)
+        assertEquals(46.9, girl10y.weightPos2Sd, 0.01)
+        assertEquals(125.8, girl10y.heightNeg2Sd, 0.01)
+        assertEquals(138.6, girl10y.heightMedian, 0.01)
+        assertEquals(151.4, girl10y.heightPos2Sd, 0.01)
+
+        // 10-month boy at 7.5 kg (>= 7.4) is still normal ("Bình thường (Gọn)"), not underweight
+        val dob10m = "2026-02-01"
+        val boy75 = PregnancyCalculator.evaluateBabyGrowth(
+            entry = GrowthEntry(id = "b75", gender = "boy", weight = 7.5, height = 72.0, measuredDate = "2026-12-01"),
+            baby = BabyInfo(name = "Bi", gender = "boy", dob = dob10m),
+            tables = tables,
+            standardMode = GrowthStandardMode.VIETNAM_MOH
+        )
+        assertEquals("-2..-1 SD", boy75.weightAnalysis?.shortBadge)
+        assertEquals("Bình thường (Gọn)", boy75.weightAnalysis?.label)
+
+        // 4-year preschooler (48m) uses standing height + WFH 2–5y
+        val dob4y = "2022-12-01"
+        val kid4y = PregnancyCalculator.evaluateBabyGrowth(
+            entry = GrowthEntry(id = "k4", gender = "girl", weight = 16.2, height = 103.0, measuredDate = "2026-12-01"),
+            baby = BabyInfo(name = "Bông", gender = "girl", dob = dob4y),
+            tables = tables,
+            standardMode = GrowthStandardMode.VIETNAM_MOH
+        )
+        assertTrue(kid4y.isStandingMeasurement)
+        assertEquals("CN/Cao", kid4y.proportionKindLabel)
+        assertEquals("Đạt chuẩn Bộ Y tế", kid4y.weightAnalysis?.label)
+        assertEquals("Cân đối Bộ Y tế", kid4y.proportionAnalysis?.label)
+
+        // 8-year schoolchild (96m) uses WHO 2007 BMI-for-age (+1 SD overweight, +2 SD obesity)
+        val dob8y = "2018-12-01"
+        val tallHeavyBoy8y = PregnancyCalculator.evaluateBabyGrowth(
+            entry = GrowthEntry(id = "k8", gender = "boy", weight = 36.0, height = 144.0, measuredDate = "2026-12-01"),
+            baby = BabyInfo(name = "Ken", gender = "boy", dob = dob8y),
+            tables = tables,
+            standardMode = GrowthStandardMode.VIETNAM_MOH
+        )
+        assertEquals("BMI/Tuổi", tallHeavyBoy8y.proportionKindLabel)
+        assertEquals("To cao cân đối", tallHeavyBoy8y.weightAnalysis?.label)
     }
 }
