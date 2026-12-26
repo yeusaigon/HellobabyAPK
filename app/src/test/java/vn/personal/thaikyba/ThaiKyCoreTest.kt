@@ -7,8 +7,11 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import vn.personal.thaikyba.data.BabyInfo
 import vn.personal.thaikyba.data.FoodItem
 import vn.personal.thaikyba.data.GitHubUpdateChecker
+import vn.personal.thaikyba.data.GrowthEntry
+import vn.personal.thaikyba.data.GrowthStandardMode
 import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.data.PregnancyProfile
 import vn.personal.thaikyba.data.ThaiKyDataRepository
@@ -92,6 +95,12 @@ class ThaiKyCoreTest {
         assertEquals(15, dataset.babyMilestones.size)
         assertEquals(33, dataset.vaccines.size)
         assertEquals(25, dataset.whoTables.weightBoys.size)
+        assertEquals(25, dataset.whoTables.weightBoysLms.size)
+        assertEquals(25, dataset.whoTables.weightGirlsLms.size)
+        assertEquals(25, dataset.whoTables.heightBoysLms.size)
+        assertEquals(25, dataset.whoTables.heightGirlsLms.size)
+        assertEquals(131, dataset.whoTables.wflBoysLms.size)
+        assertEquals(131, dataset.whoTables.wflGirlsLms.size)
         assertEquals(13, dataset.stories.size)
         assertEquals(21, dataset.hospitalBagDefaults.size)
         assertEquals(14, dataset.newbornGuides.size)
@@ -382,5 +391,82 @@ class ThaiKyCoreTest {
             "https://github.com/yeusaigon/HellobabyAPK/releases/download/v2.4.1/Hello-Baby_2026-12-25_v12_release.apk",
             GitHubUpdateChecker.extractApkUrlFromExpandedAssetsHtml(html)
         )
+    }
+
+    @Test
+    fun `evaluateBabyGrowth interpolates WHO LMS accurately and supports Vietnam MOH plus WHO modes`() {
+        val candidates = listOf(
+            File("src/main/assets/thaiky_data.json"),
+            File("app/src/main/assets/thaiky_data.json")
+        )
+        val dataset = candidates.first { it.exists() }.inputStream().use { ThaiKyDataRepository.parseJsonStream(it) }
+
+        // 1. 16-day-old baby must use exact ~0.53 months (not rounded to 1m!)
+        val dob = "2026-12-01"
+        val day16 = PregnancyCalculator.computeExactAgeMonths(dob, "2026-12-17")!!
+        assertTrue(day16 in 0.5..0.56)
+        assertEquals(0, PregnancyCalculator.computeAgeMonthsAtDate(dob, "2026-12-17"))
+
+        val newbornAssessment = PregnancyCalculator.evaluateBabyGrowth(
+            entry = GrowthEntry(id = "n1", gender = "boy", weight = 3.9, height = 52.0, measuredDate = "2026-12-17"),
+            baby = BabyInfo(name = "Bi", gender = "boy", dob = dob, birthWeightKg = 3.2, birthHeightCm = 50.0),
+            tables = dataset.whoTables,
+            standardMode = GrowthStandardMode.VIETNAM_MOH
+        )
+        assertFalse(newbornAssessment.missingDobWarning)
+        assertTrue((newbornAssessment.weightAnalysis?.zScore ?: 9.0) in -0.5..0.5)
+        assertEquals("Đạt chuẩn Bộ Y tế", newbornAssessment.weightAnalysis?.label)
+
+        // 2. 6-month boy weighing 6.8 kg (-1.35 SD): Normal under Vietnam MOH (-2..+2 SD)
+        val sixMonthDob = "2026-06-01"
+        val leanNormalVn = PregnancyCalculator.evaluateBabyGrowth(
+            entry = GrowthEntry(id = "g6", gender = "boy", weight = 6.8, height = 67.0, measuredDate = "2026-12-01"),
+            baby = BabyInfo(name = "Bi", gender = "boy", dob = sixMonthDob, birthWeightKg = 3.1, birthHeightCm = 49.5),
+            tables = dataset.whoTables,
+            standardMode = GrowthStandardMode.VIETNAM_MOH
+        )
+        assertEquals("-2..-1 SD", leanNormalVn.weightAnalysis?.shortBadge)
+        assertEquals("Bình thường (Gọn)", leanNormalVn.weightAnalysis?.label)
+        assertEquals("Cân đối Bộ Y tế", leanNormalVn.proportionAnalysis?.label)
+        assertTrue(leanNormalVn.vnMilestoneNote?.contains("≥ 2x") == true)
+
+        val leanWho = PregnancyCalculator.evaluateBabyGrowth(
+            entry = GrowthEntry(id = "g6w", gender = "boy", weight = 6.8, height = 67.0, measuredDate = "2026-12-01"),
+            baby = BabyInfo(name = "Bi", gender = "boy", dob = sixMonthDob),
+            tables = dataset.whoTables,
+            standardMode = GrowthStandardMode.WHO_PERCENTILE
+        )
+        assertTrue(leanWho.weightAnalysis?.label?.startsWith("Bình thường") == true)
+
+        // 3. Severe underweight (< -3 SD) flagged as Grade II under Vietnam MOH
+        val severe = PregnancyCalculator.evaluateBabyGrowth(
+            entry = GrowthEntry(id = "s1", gender = "boy", weight = 5.4, height = 62.0, measuredDate = "2026-12-01"),
+            baby = BabyInfo(name = "Bi", gender = "boy", dob = sixMonthDob),
+            tables = dataset.whoTables,
+            standardMode = GrowthStandardMode.VIETNAM_MOH
+        )
+        assertEquals("< -3 SD", severe.weightAnalysis?.shortBadge)
+        assertEquals("Nhẹ cân nặng (Độ II)", severe.weightAnalysis?.label)
+
+        // 4. Heavy & tall 12-month boy (12.5 kg, 83.0 cm -> >+2SD for age, but balanced Weight-for-Length!)
+        val tallDob = "2025-12-01"
+        val tallBalanced = PregnancyCalculator.evaluateBabyGrowth(
+            entry = GrowthEntry(id = "t1", gender = "boy", weight = 12.5, height = 83.0, measuredDate = "2026-12-01"),
+            baby = BabyInfo(name = "Bi", gender = "boy", dob = tallDob, birthWeightKg = 3.5),
+            tables = dataset.whoTables,
+            standardMode = GrowthStandardMode.VIETNAM_MOH
+        )
+        assertEquals("To cao cân đối", tallBalanced.weightAnalysis?.label)
+        assertEquals("Cân đối Bộ Y tế", tallBalanced.proportionAnalysis?.label)
+        assertTrue(tallBalanced.vnMilestoneNote?.contains("≥ 3x") == true)
+
+        // 5. Missing DOB warning triggered safely
+        val noDob = PregnancyCalculator.evaluateBabyGrowth(
+            entry = GrowthEntry(id = "nd", gender = "girl", weight = 6.5, height = 64.0, measuredDate = "2026-12-01"),
+            baby = BabyInfo(name = "Bông", gender = "girl", dob = ""),
+            tables = dataset.whoTables,
+            standardMode = GrowthStandardMode.VIETNAM_MOH
+        )
+        assertTrue(noDob.missingDobWarning)
     }
 }

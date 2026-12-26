@@ -1,5 +1,18 @@
 # Changelog — Hello Baby Android
 
+## [2.5.0] - 2026-12-26 (versionCode: 14)
+### Chuẩn tăng trưởng Bộ Y tế Việt Nam (QĐ 3777/QĐ-BYT) & Nâng cấp WHO LMS Chính xác
+- **Bổ sung bộ tham số WHO Child Growth Standards chính thức (`L, M, S`) từ CDC/WHO (`thaiky_data.json`):**
+  - Đầy đủ **25 mốc (0–24 tháng)** cho *Cân nặng/Tuổi* & *Chiều dài/Tuổi* và **131 mốc (45.0–110.0 cm bước 0.5 cm)** cho *Cân nặng/Chiều dài* (`wflBoysLms`, `wflGirlsLms`), chuẩn hóa lại các ngưỡng SD.
+  - Tính **tuổi thực chính xác theo ngày** (`computeExactAgeMonths`, nội suy tuyến tính `L, M, S`) thay cho làm tròn `.roundToInt()` vốn gây lệch giai đoạn sơ sinh.
+- **Tích hợp 2 chế độ chuẩn đánh giá (`GrowthStandardMode`, chọn 1 chạm trong *Theo dõi* & lưu vào `LocalTrackerStore`):**
+  - **Bộ Y tế VN (`VIETNAM_MOH` — mặc định):** Phân loại theo thang Z-score SD chuẩn Bộ Y tế / Viện Dinh dưỡng Quốc gia (*Sổ Mẹ & Bé*, QĐ 3777/QĐ-BYT): tách rõ *Nhẹ cân vừa Độ I (`-3..-2 SD`)*, *Nhẹ cân nặng Độ II (`< -3 SD`)*, *Đạt chuẩn Bộ Y tế (`-2..+2 SD`)*, *Thấp còi*, *Gầy còm / Thừa cân / Béo phì* theo **Cân nặng/Chiều dài** và ghi nhận mốc sinh học VN (*sụt cân sinh lý 7–14 ngày, tăng ≥ 2x lúc 5–6 tháng, ≥ 3x lúc 12 tháng*).
+  - **WHO Quốc tế (`WHO_PERCENTILE`):** Tính bách phân vị chính xác bằng phân phối chuẩn $\Phi(Z)$ (`P1–P99`).
+- **Sửa lỗi đồng bộ & nâng cấp biểu đồ (`BabyGrowthCanvasCurve`, `QuickLogBottomSheet`, `ThaiKyViewModel`):**
+  - Tự tính lại `ageMonths` và `exactAgeMonths` khi đổi ngày sinh / giới tính bé; không để mất cân nặng lúc chào đời khi cân bé trong 15 ngày đầu; cảnh báo rõ nếu chưa nhập ngày sinh bé.
+  - Vẽ nền **vùng xanh an toàn `-2 SD .. +2 SD`** & **đường trung vị `0 SD`** trên biểu đồ cân nặng; hiển thị xem trước chỉ số Z-score/chuẩn ngay trong `QuickLogBottomSheet`.
+  - Mở rộng bộ kiểm thử `ThaiKyCoreTest` lên **20/20 JUnit tests**.
+
 ## [2.4.2] - 2026-12-26 (versionCode: 13)
 ### Tinh gọn mục Tác giả & Tự kiểm tra cập nhật khi mở Cài đặt
 - **Thiết kế lại thẻ Tác giả & Thông tin phần mềm (`SettingsScreen.kt`):**

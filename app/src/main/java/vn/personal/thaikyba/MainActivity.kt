@@ -184,8 +184,8 @@ fun HelloBabyNativeApp(
     val appVersionLabel = remember(activity) {
         runCatching {
             val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
-            "v${info.versionName ?: "2.4.2"}"
-        }.getOrDefault("v2.4.2")
+            "v${info.versionName ?: "2.5.0"}"
+        }.getOrDefault("v2.5.0")
     }
     val appVersionShort = appVersionLabel
 
@@ -739,7 +739,9 @@ private fun MainScaffoldContent(
                         onDeleteVital = vm::deleteHealthVital,
                         onToggleBagItem = vm::toggleHospitalBag,
                         onAddBagItem = vm::addHospitalBag,
-                        onToggleVaccine = vm::toggleVaccine
+                        onToggleVaccine = vm::toggleVaccine,
+                        onSetGrowthStandard = vm::setGrowthStandardMode,
+                        onOpenSettings = vm::openSettings
                     )
 
                     MainHub.FINANCE -> FinanceVisitsScreen(

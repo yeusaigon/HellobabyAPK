@@ -73,8 +73,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import vn.personal.thaikyba.data.BabyInfo
 import vn.personal.thaikyba.data.GrowthEntry
 import vn.personal.thaikyba.data.PregnancyCalculator
+import vn.personal.thaikyba.data.WhoTables
 import vn.personal.thaikyba.ui.ThaiKyUiState
 import vn.personal.thaikyba.ui.theme.CandyCloudBackdrop
 import vn.personal.thaikyba.ui.theme.LocalSemanticColors
@@ -120,6 +122,19 @@ fun TodayScreen(
     }
     val babyAge = remember(state.profile.babyInfo.dob) {
         PregnancyCalculator.computeBabyAgeDetails(state.profile.babyInfo.dob)
+    }
+    val latestPoint = remember(state.growthEntries) {
+        state.growthEntries.lastOrNull { it.weight > 0.0 || it.height > 0.0 }
+    }
+    val latestAssessment = remember(latestPoint, state.profile.babyInfo, state.whoTables, state.growthStandard) {
+        latestPoint?.let {
+            PregnancyCalculator.evaluateBabyGrowth(
+                entry = it,
+                baby = state.profile.babyInfo,
+                tables = state.whoTables,
+                standardMode = state.growthStandard
+            )
+        }
     }
 
     val horizontalPad = if (isCompactPhone) 12.dp else 16.dp
@@ -419,10 +434,7 @@ fun TodayScreen(
             } else {
                 // ================= POSTPARTUM ZERO-FRICTION HUB =================
                 val baby = state.profile.babyInfo
-                val latestPoint = state.growthEntries.lastOrNull()
-                val latestWeightWho = latestPoint?.let {
-                    PregnancyCalculator.analyzeWhoPercentile(it.weight, state.whoTables, baby.gender, it.ageMonths, isWeight = true)
-                }
+                val latestWeightWho = latestAssessment?.weightAnalysis
                 val latestMotherWeight = state.motherWeights.lastOrNull()
 
                 val lastBottleMl = state.babyJournalEntries.firstOrNull { it.type == "milk_bottle" && it.amount > 0 }?.amount ?: 120
@@ -548,6 +560,18 @@ fun TodayScreen(
                                         }
                                         Text(
                                             text = buildString {
+                                                val statusPart = when {
+                                                    latestAssessment?.missingDobWarning == true -> "Chưa nhập ngày sinh bé"
+                                                    latestWeightWho != null -> {
+                                                        val prop = latestAssessment?.proportionAnalysis?.label
+                                                        if (!prop.isNullOrBlank()) "${latestWeightWho.label} · $prop" else latestWeightWho.label
+                                                    }
+                                                    else -> null
+                                                }
+                                                if (!statusPart.isNullOrBlank()) {
+                                                    append(statusPart)
+                                                    append(" · ")
+                                                }
                                                 append(if (lastFeedAgo != null) "Bú $lastFeedAgo" else "Chưa ghi cữ bú")
                                                 if (lastDiaperAgo != null) append(" · Tã $lastDiaperAgo")
                                             },
@@ -570,7 +594,11 @@ fun TodayScreen(
                                 }
 
                                 if (state.growthEntries.size >= 2) {
-                                    BabyGrowthCanvasCurve(entries = state.growthEntries)
+                                    BabyGrowthCanvasCurve(
+                                        entries = state.growthEntries,
+                                        baby = baby,
+                                        whoTables = state.whoTables
+                                    )
                                 }
                             }
                         }
@@ -582,7 +610,7 @@ fun TodayScreen(
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text("Ghi nhanh", style = MaterialTheme.typography.titleMedium)
                             Text(
-                                text = "WHO & Cân mẹ",
+                                text = "Tăng trưởng & Cân mẹ",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
@@ -932,28 +960,59 @@ private fun BentoMetricTile(
 }
 
 @Composable
-fun BabyGrowthCanvasCurve(entries: List<GrowthEntry>) {
+fun BabyGrowthCanvasCurve(
+    entries: List<GrowthEntry>,
+    baby: BabyInfo? = null,
+    whoTables: WhoTables? = null
+) {
     val points = entries.filter { it.weight > 0.0 }.takeLast(8)
     if (points.size < 2) return
     val lineColor = MaterialTheme.colorScheme.primary
     val dotAccent = LocalSemanticColors.current.goldAccent
     val gridColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.14f)
+    val bandFillColor = LocalSemanticColors.current.success.copy(alpha = 0.16f)
+    val medianLineColor = LocalSemanticColors.current.success.copy(alpha = 0.6f)
     val dotCenter = MaterialTheme.colorScheme.surfaceContainerLowest
     val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(8f, 8f)) }
+
+    val refBands = remember(points, baby, whoTables) {
+        if (baby != null && whoTables != null && baby.dob.isNotBlank()) {
+            points.map { pt ->
+                PregnancyCalculator.computeWeightReferenceBand(whoTables, baby.gender, pt.exactAgeMonths)
+            }
+        } else {
+            emptyList()
+        }
+    }
+    val hasValidBands = refBands.size == points.size && refBands.all { it != null }
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.78f)
     ) {
-        Column(modifier = Modifier.padding(10.dp)) {
-            Canvas(modifier = Modifier.fillMaxWidth().height(76.dp)) {
-                val minW = (points.minOf { it.weight } - 0.5).coerceAtLeast(0.0)
-                val maxW = (points.maxOf { it.weight } + 0.5).coerceAtLeast(minW + 1.0)
+        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Canvas(modifier = Modifier.fillMaxWidth().height(86.dp)) {
+                val allValues = buildList {
+                    points.forEach { add(it.weight) }
+                    if (hasValidBands) {
+                        refBands.filterNotNull().forEach { (lo, _, hi) ->
+                            add(lo)
+                            add(hi)
+                        }
+                    }
+                }
+                val minW = ((allValues.minOrNull() ?: 2.0) - 0.4).coerceAtLeast(0.0)
+                val maxW = ((allValues.maxOrNull() ?: 12.0) + 0.4).coerceAtLeast(minW + 1.0)
                 val padX = 12.dp.toPx()
                 val padY = 8.dp.toPx()
                 val plotW = size.width - padX * 2
                 val plotH = size.height - padY * 2
+
+                fun yFor(v: Double): Float {
+                    val normY = ((v - minW) / (maxW - minW)).toFloat().coerceIn(0f, 1f)
+                    return padY + plotH * (1f - normY)
+                }
 
                 for (i in 0..2) {
                     val y = padY + (plotH * i / 2f)
@@ -966,19 +1025,47 @@ fun BabyGrowthCanvasCurve(entries: List<GrowthEntry>) {
                     )
                 }
 
+                if (hasValidBands) {
+                    val bands = refBands.filterNotNull()
+                    val bandPath = Path()
+                    val medianPath = Path()
+                    bands.forEachIndexed { idx, (_, med, hi) ->
+                        val x = padX + (plotW * idx / (bands.size - 1).toFloat())
+                        val yHi = yFor(hi)
+                        val yMed = yFor(med)
+                        if (idx == 0) {
+                            bandPath.moveTo(x, yHi)
+                            medianPath.moveTo(x, yMed)
+                        } else {
+                            bandPath.lineTo(x, yHi)
+                            medianPath.lineTo(x, yMed)
+                        }
+                    }
+                    for (idx in bands.lastIndex downTo 0) {
+                        val x = padX + (plotW * idx / (bands.size - 1).toFloat())
+                        val yLo = yFor(bands[idx].first)
+                        bandPath.lineTo(x, yLo)
+                    }
+                    bandPath.close()
+                    drawPath(path = bandPath, color = bandFillColor)
+                    drawPath(
+                        path = medianPath,
+                        color = medianLineColor,
+                        style = Stroke(width = 1.5.dp.toPx(), pathEffect = dashEffect)
+                    )
+                }
+
                 val path = Path()
                 points.forEachIndexed { idx, pt ->
                     val x = padX + (plotW * idx / (points.size - 1).toFloat())
-                    val normY = ((pt.weight - minW) / (maxW - minW)).toFloat()
-                    val y = padY + plotH * (1f - normY)
+                    val y = yFor(pt.weight)
                     if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
                 }
                 drawPath(path = path, color = lineColor, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round))
 
                 points.forEachIndexed { idx, pt ->
                     val x = padX + (plotW * idx / (points.size - 1).toFloat())
-                    val normY = ((pt.weight - minW) / (maxW - minW)).toFloat()
-                    val y = padY + plotH * (1f - normY)
+                    val y = yFor(pt.weight)
                     val isLast = idx == points.lastIndex
                     drawCircle(color = dotCenter, radius = if (isLast) 6.dp.toPx() else 4.5.dp.toPx(), center = Offset(x, y))
                     drawCircle(color = if (isLast) dotAccent else lineColor, radius = if (isLast) 4.dp.toPx() else 3.dp.toPx(), center = Offset(x, y))
@@ -986,8 +1073,15 @@ fun BabyGrowthCanvasCurve(entries: List<GrowthEntry>) {
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(points.first().displayDate, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("${points.first().weight}kg → ${points.last().weight}kg", style = MaterialTheme.typography.labelSmall, color = lineColor)
+                Text("${points.first().weight}kg → ${points.last().weight}kg", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = lineColor)
                 Text(points.last().displayDate, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (hasValidBands) {
+                Text(
+                    text = "Vùng xanh: dải chuẩn -2 SD đến +2 SD · Đường nét đứt: trung vị 0 SD",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

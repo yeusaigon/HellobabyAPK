@@ -6,16 +6,26 @@
 
 ---
 
-## Tính năng nổi bật (v2.4.0 — Codebase v11)
+## Tính năng nổi bật (v2.5.0 — Codebase v14)
 
+- **Chuẩn tăng trưởng Bộ Y tế Việt Nam (`QĐ 3777/QĐ-BYT`) & WHO LMS chính xác:**
+  - Tích hợp đầy đủ bộ tham số **WHO Child Growth Standards (`L, M, S`)** từ CDC/WHO trong `thaiky_data.json`: **25 mốc (0–24 tháng)** cho *Cân nặng/Tuổi* & *Chiều dài/Tuổi* và **131 mốc (45.0–110.0 cm)** cho *Cân nặng/Chiều dài* (`wflBoysLms`, `wflGirlsLms`).
+  - Tính **tuổi thực chính xác theo ngày** (`computeExactAgeMonths`) và nội suy tuyến tính `L, M, S` để không còn làm tròn thô giai đoạn sơ sinh (`0–15 ngày`) và luôn giữ mốc cân nặng lúc chào đời trừ khi cân trùng ngày sinh.
+  - Chọn nhanh 2 chế độ ngay trong tab **Tăng trưởng & Cân mẹ** (`TrackingHubScreen.kt`, lưu vào `LocalTrackerStore`):
+    - **Bộ Y tế VN (`VIETNAM_MOH` — mặc định):** Phân loại theo thang **Z-score SD** chuẩn Viện Dinh dưỡng Quốc gia (*Nhẹ cân Độ I `-3..-2 SD`*, *Độ II `< -3 SD`*, *Đạt chuẩn `-2..+2 SD`*, *Thấp còi*, *Gầy còm / Thừa cân / Béo phì* theo **Cân nặng/Chiều dài** và mốc sinh lý trẻ Việt).
+    - **WHO Quốc tế (`WHO_PERCENTILE`):** Hiển thị bách phân vị `P1–P99` theo $\Phi(Z)$.
+  - Biểu đồ `BabyGrowthCanvasCurve` vẽ kèm **vùng xanh an toàn `-2 SD .. +2 SD`** + **đường trung vị `0 SD`**, và `QuickLogBottomSheet` xem trước đánh giá chuẩn VN/WHO ngay khi nhập số liệu.
+- **Tác giả tinh gọn & Tự kiểm tra cập nhật GitHub 2 tầng (`v2.4.1–v2.4.2`):**
+  - Thẻ Tác giả trong **Cài đặt** hiển thị gọn: *Phan Minh Trí*, tên phần mềm, phiên bản, ngày cập nhật và tự kiểm tra âm thầm bản phát hành mới khi mở trang Cài đặt.
+  - Cơ chế dự phòng 2 tầng (`GitHubUpdateChecker.kt`): REST API → Web Redirect `/releases/latest` + `expanded_assets` khi gặp HTTP `403`/`429` trên IP mạng di động.
 - **Màn hình khởi động thương hiệu (kiểu Facebook Launch Screen):** Tích hợp `androidx.core:core-splashscreen` đồng bộ màu nền Sáng/Tối không nháy trắng, kết hợp `HelloBabySplashOverlay` chuyển cảnh mượt với logo **Hello Baby** mỗi lần mở app (chỉ chạy 1 lần khi cold start, không lặp lại khi xoay màn hình).
 - **Tái cấu trúc Menu 3 gạch 6 mục rõ ràng (`MainActivity.kt`):**
   - **Hôm nay:** Tổng quan, avatar lớn duy nhất, lối tắt 1 chạm và tổng hợp chi khám & mua sắm.
-  - **Theo dõi (`TrackingHubScreen.kt`):** Đã bỏ hoàn toàn tab **Ăn / Ngủ / Tã** — *Thai kỳ* (Thai máy, Huyết áp / Đường, Đồ đi sinh) · *Nuôi con* (WHO & Cân mẹ, Tiêm chủng, Huyết áp / Đường).
+  - **Theo dõi (`TrackingHubScreen.kt`):** Đã bỏ hoàn toàn tab **Ăn / Ngủ / Tã** — *Thai kỳ* (Thai máy, Huyết áp / Đường, Đồ đi sinh) · *Nuôi con* (Tăng trưởng & Cân mẹ, Tiêm chủng, Huyết áp / Đường).
   - **Sổ khám & Chi tiêu (`FinanceVisitsScreen.kt`):** Gộp riêng **Sổ khám** (Ngày, Giờ, Địa điểm, Lý do, Bác sĩ, Dặn dò & Chi phí VNĐ + 10 mốc khám thai) và **Chi tiêu** (tổng cộng gộp **Khám bệnh + Mua sắm**), đồng bộ `users/{uid}/visits`.
   - **Cẩm nang (`KnowledgeHubScreen.kt`):** 35 ảnh minh họa offline, 15 mốc tháng tuổi, 14 thao tác sơ cứu, 10 bệnh thường gặp.
   - **Kỷ niệm (`FamilyHubScreen.kt`):** Toàn màn hình cho Album kiểu Samsung Gallery & Video.
-  - **Cài đặt & Đồng bộ (`SettingsScreen.kt`, `AuthAndSyncPane.kt`):** Gồm 2 tab **Hồ sơ & Giao diện** (*đã tích hợp thẻ Tác giả tinh gọn: Phan Minh Trí, tên phần mềm, phiên bản, ngày cập nhật & tự kiểm tra cập nhật khi mở trang*) và **Tài khoản & Đồng bộ Vợ–Chồng**.
+  - **Cài đặt & Đồng bộ (`SettingsScreen.kt`, `AuthAndSyncPane.kt`):** Gồm 2 tab **Hồ sơ & Giao diện** (*thẻ Tác giả tinh gọn & tự kiểm tra cập nhật khi mở trang*) và **Tài khoản & Đồng bộ Vợ–Chồng**.
 - **Tinh giản giao diện Nuôi con & Nút dấu `+` gọn sạch:**
   - Bỏ mục **Nước lợi sữa** khỏi trang chủ *Hôm nay* ở chế độ *Nuôi con*.
   - Bỏ chữ thừa `"Thêm"` trong nút tròn nổi `+` (chỉ giữ biểu tượng `+` trực quan) cùng các nút `+` trong *Album/Video*, *Sổ khám & Chi tiêu* và *Giỏ đồ đi sinh*.
@@ -52,29 +62,30 @@
 ```text
 ├── DESIGN.md                                # Hệ thống token Marshmallow & Candy Pastel
 ├── app/src/main/
-│   ├── assets/thaiky_data.json              # Dữ liệu thai kỳ, thực phẩm, WHO, 12 chuyên đề sơ sinh
+│   ├── assets/thaiky_data.json              # Dữ liệu thai kỳ, thực phẩm, WHO LMS 0–24t & WFL, chuyên đề sơ sinh
 │   ├── res/font/                            # Bộ font tĩnh Google Fonts Nunito (5 trọng số)
 │   ├── java/vn/personal/thaikyba/
 │   │   ├── MainActivity.kt                  # Menu 3 gạch adaptive (Modal/Permanent Drawer) & Update Dialog
 │   │   ├── data/
-│   │   │   ├── Models.kt                    # Data models & activeAvatarBase64() 2 chế độ
-│   │   │   ├── PregnancyCalculator.kt       # Tuổi thai/bé, WHO, tìm kiếm không dấu, YouTube & mask ID
+│   │   │   ├── Models.kt                    # Data models, WhoLmsPoint, GrowthStandardMode & BabyGrowthAssessment
+│   │   │   ├── PregnancyCalculator.kt       # Tuổi thực theo ngày, WHO LMS Z-score/SD, chuẩn Bộ Y tế VN, YouTube
 │   │   │   ├── FirebaseSyncRepository.kt    # Đồng bộ Firestore (hỗ trợ Web/Android avatar, note, video)
-│   │   │   ├── LocalTrackerStore.kt         # Bộ nhớ đệm cục bộ & 2 avatar chế độ
-│   │   │   └── GitHubUpdateChecker.kt       # Kiểm tra phát hành mới từ GitHub Releases API
+│   │   │   ├── LocalTrackerStore.kt         # Bộ nhớ đệm cục bộ, 2 avatar chế độ & chuẩn tăng trưởng
+│   │   │   └── GitHubUpdateChecker.kt       # Kiểm tra phát hành mới 2 tầng (REST API + Web Redirect)
 │   │   └── ui/
-│   │       ├── ThaiKyViewModel.kt           # StateFlow, Live Timer, Undo, Avatar & Gallery batch actions
+│   │       ├── ThaiKyViewModel.kt           # StateFlow, Live Timer, Undo, Auto-update & Growth timeline
 │   │       ├── theme/Theme.kt               # HelloBabyTheme, Nunito FontFamily, ScreenWidthTier & Backdrop
 │   │       └── screens/
-│   │           ├── TodayScreen.kt           # Hôm nay: Avatar lớn duy nhất, Arc/WHO hero, 1-tap & Live Timer
-│   │           ├── TrackingHubScreen.kt     # Theo dõi đa cột: Nhật ký bé, WHO, Khám thai, Vắc-xin
+│   │           ├── TodayScreen.kt           # Hôm nay: Avatar lớn, dải -2SD..+2SD & WHO hero, 1-tap, Timer
+│   │           ├── TrackingHubScreen.kt     # Theo dõi đa cột: Nhật ký bé (Bộ Y tế VN / WHO), Khám thai, Vắc-xin
 │   │           ├── KnowledgeHubScreen.kt    # Cẩm nang đa cột: Gợi ý ngày tuổi, Thực phẩm, Thai giáo
 │   │           ├── GalleryComponents.kt     # Album Samsung Gallery vuốt liên tục & Video Player
-│   │           ├── FamilyHubScreen.kt       # Kỷ niệm, Tài chính & Đồng bộ Vợ–Chồng
-│   │           ├── SettingsScreen.kt        # Cài đặt tách riêng: Đổi chế độ, 2 Avatar & Khóa Y tế/CCCD
-│   │           └── QuickLogBottomSheet.kt   # Bottom Sheet nhập liệu hợp nhất 10 loại
+│   │           ├── FamilyHubScreen.kt       # Kỷ niệm & Tài nguyên gia đình
+│   │           ├── FinanceVisitsScreen.kt   # Sổ khám bệnh (VNĐ) & Chi tiêu hợp nhất
+│   │           ├── SettingsScreen.kt        # Cài đặt tách riêng: Tác giả, 2 Avatar, Khóa Y tế & Đồng bộ
+│   │           └── QuickLogBottomSheet.kt   # Bottom Sheet nhập liệu + xem trước Z-score/SD trực tiếp
 └── test/java/vn/personal/thaikyba/
-    └── ThaiKyCoreTest.kt                    # 17 JUnit tests (ScreenWidthTier, Viewer, YouTube, WHO...)
+    └── ThaiKyCoreTest.kt                    # 20 JUnit tests (WHO LMS, VN MOH vs WHO, ScreenWidthTier, YouTube...)
 ```
 
 ---

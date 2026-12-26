@@ -46,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -54,6 +55,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import vn.personal.thaikyba.data.GrowthEntry
+import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.ui.ThaiKyUiState
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -321,6 +323,73 @@ fun QuickLogBottomSheet(
                                 OutlinedTextField(value = secondaryInput, onValueChange = { secondaryInput = it }, label = { Text("Chiều dài (cm)") }, singleLine = true, modifier = Modifier.weight(1f))
                             }
                             OutlinedTextField(value = dateInput, onValueChange = { dateInput = it }, label = { Text("Ngày đo (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+
+                            val previewWeight = primaryInput.replace(',', '.').toDoubleOrNull() ?: 0.0
+                            val previewHeight = secondaryInput.replace(',', '.').toDoubleOrNull() ?: 0.0
+                            val previewEntry = GrowthEntry(
+                                id = "preview",
+                                gender = state.profile.babyInfo.gender,
+                                weight = previewWeight,
+                                height = previewHeight,
+                                measuredDate = dateInput
+                            )
+                            val assessment = remember(
+                                previewWeight,
+                                previewHeight,
+                                dateInput,
+                                state.profile.babyInfo,
+                                state.whoTables,
+                                state.growthStandard
+                            ) {
+                                PregnancyCalculator.evaluateBabyGrowth(
+                                    entry = previewEntry,
+                                    baby = state.profile.babyInfo,
+                                    tables = state.whoTables,
+                                    standardMode = state.growthStandard
+                                )
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            ) {
+                                Column(modifier = Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(
+                                        text = "${assessment.ageLabel} · ${state.growthStandard.shortLabel}",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    if (assessment.weightRefSummary.isNotBlank()) {
+                                        Text(
+                                            text = assessment.weightRefSummary,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    assessment.weightAnalysis?.let { wa ->
+                                        Text(
+                                            text = "Cân nặng: ${wa.shortBadge} — ${wa.label}",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(wa.colorHex)
+                                        )
+                                    }
+                                    assessment.proportionAnalysis?.let { pa ->
+                                        Text(
+                                            text = "Cân/Chiều dài: ${pa.shortBadge} — ${pa.label}",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = Color(pa.colorHex)
+                                        )
+                                    }
+                                    if (assessment.missingDobWarning) {
+                                        Text(
+                                            text = "Chưa có ngày sinh bé trong Cài đặt nên đang tạm tính theo mốc sơ sinh.",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.error
+                                        )
+                                    }
+                                }
+                            }
                         }
 
                         QuickLogKind.BP -> {

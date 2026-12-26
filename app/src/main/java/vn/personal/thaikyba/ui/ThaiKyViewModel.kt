@@ -33,6 +33,7 @@ import vn.personal.thaikyba.data.FoodItem
 import vn.personal.thaikyba.data.GitHubReleaseInfo
 import vn.personal.thaikyba.data.GitHubUpdateChecker
 import vn.personal.thaikyba.data.GrowthEntry
+import vn.personal.thaikyba.data.GrowthStandardMode
 import vn.personal.thaikyba.data.HealthVitalItem
 import vn.personal.thaikyba.data.HospitalBagItem
 import vn.personal.thaikyba.data.KickSession
@@ -75,6 +76,7 @@ data class ThaiKyUiState(
     val settingsTab: Int = 0,
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val dynamicColorEnabled: Boolean = false,
+    val growthStandard: GrowthStandardMode = GrowthStandardMode.VIETNAM_MOH,
     val profile: PregnancyProfile = PregnancyProfile(),
     val progress: PregnancyProgress = PregnancyCalculator.calculateProgress(null),
     val selectedGuideWeek: Int = 12,
@@ -160,6 +162,7 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.value = ThaiKyUiState(
             themeMode = store.loadThemeMode(),
             dynamicColorEnabled = store.loadDynamicColor(),
+            growthStandard = store.loadGrowthStandard(),
             profile = profile,
             progress = progress,
             selectedGuideWeek = progress.currentWeek,
@@ -304,25 +307,41 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun buildGrowthTimelineWithBirth(entries: List<GrowthEntry>, baby: BabyInfo): List<GrowthEntry> {
-        if (baby.dob.isBlank() || (baby.birthWeightKg <= 0.0 && baby.birthHeightCm <= 0.0)) {
-            return entries
+        val rawCustom = entries.filterNot { it.isBirthBaseline }.map { item ->
+            val exact = PregnancyCalculator.computeExactAgeMonths(baby.dob, item.measuredDate)
+            val resolvedAge = exact?.let { kotlin.math.floor(it + 1e-6).toInt().coerceIn(0, 24) } ?: item.ageMonths
+            item.copy(
+                gender = baby.gender.ifBlank { item.gender },
+                ageMonths = resolvedAge,
+                exactAgeMonths = exact ?: item.exactAgeMonths
+            )
         }
-        val alreadyHasBirth = entries.any { it.measuredDate == baby.dob || it.ageMonths == 0 }
-        if (alreadyHasBirth) return entries
-        val birthEntry = GrowthEntry(
-            id = "birth_baseline",
-            gender = baby.gender,
-            ageMonths = 0,
-            weight = baby.birthWeightKg,
-            height = baby.birthHeightCm,
-            measuredDate = baby.dob,
-            displayDate = runCatching {
-                LocalDate.parse(baby.dob.take(10)).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-            }.getOrDefault(baby.dob),
-            notes = "Chỉ số lúc bé chào đời (từ Hồ sơ)",
-            isBirthBaseline = true
-        )
-        val combined = (listOf(birthEntry) + entries).sortedBy { it.measuredDate }
+        val shouldIncludeBirth = baby.dob.isNotBlank() &&
+            (baby.birthWeightKg > 0.0 || baby.birthHeightCm > 0.0) &&
+            rawCustom.none { it.measuredDate == baby.dob }
+
+        val combined = buildList {
+            if (shouldIncludeBirth) {
+                add(
+                    GrowthEntry(
+                        id = "birth_baseline",
+                        gender = baby.gender,
+                        ageMonths = 0,
+                        weight = baby.birthWeightKg,
+                        height = baby.birthHeightCm,
+                        measuredDate = baby.dob,
+                        displayDate = runCatching {
+                            LocalDate.parse(baby.dob.take(10)).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                        }.getOrDefault(baby.dob),
+                        notes = "Chỉ số lúc bé chào đời (từ Hồ sơ)",
+                        isBirthBaseline = true,
+                        exactAgeMonths = 0.0
+                    )
+                )
+            }
+            addAll(rawCustom)
+        }.sortedWith(compareBy<GrowthEntry> { it.measuredDate }.thenByDescending { it.isBirthBaseline })
+
         return combined.mapIndexed { idx, item ->
             val prev = combined.getOrNull(idx - 1)
             item.copy(
@@ -445,6 +464,11 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(dynamicColorEnabled = enabled) }
     }
 
+    fun setGrowthStandardMode(mode: GrowthStandardMode) {
+        store.saveGrowthStandard(mode)
+        _uiState.update { it.copy(growthStandard = mode) }
+    }
+
     fun toggleMode() {
         val nextMode = if (_uiState.value.profile.appMode == "postpartum") "pregnancy" else "postpartum"
         val updated = _uiState.value.profile.copy(appMode = nextMode)
@@ -487,7 +511,12 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
         )
         val updated = _uiState.value.profile.copy(babyInfo = updatedBaby)
         store.saveProfile(updated)
-        _uiState.update { it.copy(profile = updated) }
+        _uiState.update { curState ->
+            curState.copy(
+                profile = updated,
+                growthEntries = buildGrowthTimelineWithBirth(curState.growthEntries, updatedBaby)
+            )
+        }
         val uid = _uiState.value.authUid
         if (uid != null) {
             viewModelScope.launch {
@@ -509,7 +538,8 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
 
     fun saveBabyGrowthEntry(weightKg: Double, heightCm: Double, dateIso: String, notes: String, editId: String? = null) {
         val state = _uiState.value
-        val ageMonths = PregnancyCalculator.computeAgeMonthsAtDate(state.profile.babyInfo.dob, dateIso)
+        val exactAge = PregnancyCalculator.computeExactAgeMonths(state.profile.babyInfo.dob, dateIso)
+        val ageMonths = exactAge?.let { kotlin.math.floor(it + 1e-6).toInt().coerceIn(0, 24) } ?: 0
         val gender = state.profile.babyInfo.gender
         val uid = state.authUid
         if (uid != null) {
@@ -529,10 +559,12 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
                 displayDate = runCatching {
                     LocalDate.parse(dateIso.take(10)).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
                 }.getOrDefault(dateIso),
-                notes = notes
+                notes = notes,
+                exactAgeMonths = exactAge ?: 0.0
             )
-            val list = (state.growthEntries.filterNot { it.id == newItem.id } + newItem).sortedBy { it.measuredDate }
-            _uiState.update { it.copy(growthEntries = list) }
+            val baseList = state.growthEntries.filterNot { it.id == newItem.id || it.isBirthBaseline } + newItem
+            val timeline = buildGrowthTimelineWithBirth(baseList, state.profile.babyInfo)
+            _uiState.update { it.copy(growthEntries = timeline) }
         }
     }
 
@@ -759,8 +791,8 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
             val app = getApplication<Application>()
             val (verName, verCode) = runCatching {
                 val info = app.packageManager.getPackageInfo(app.packageName, 0)
-                (info.versionName ?: "2.4.2") to PackageInfoCompat.getLongVersionCode(info)
-            }.getOrDefault("2.4.2" to 13L)
+                (info.versionName ?: "2.5.0") to PackageInfoCompat.getLongVersionCode(info)
+            }.getOrDefault("2.5.0" to 14L)
 
             val result = withContext(Dispatchers.IO) {
                 GitHubUpdateChecker.checkLatestRelease(app, verName, verCode, manual, ignoreThrottle)

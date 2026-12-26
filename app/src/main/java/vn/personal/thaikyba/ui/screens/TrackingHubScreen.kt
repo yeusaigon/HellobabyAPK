@@ -3,12 +3,15 @@ package vn.personal.thaikyba.ui.screens
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -49,6 +52,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SecondaryScrollableTabRow
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -76,6 +82,8 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import vn.personal.thaikyba.R
 import vn.personal.thaikyba.data.GrowthEntry
+import vn.personal.thaikyba.data.GrowthStandardMode
+import vn.personal.thaikyba.data.PercentileAnalysis
 import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.ui.ThaiKyUiState
 import vn.personal.thaikyba.ui.theme.LocalSemanticColors
@@ -98,12 +106,14 @@ fun TrackingHubScreen(
     onToggleBagItem: (String) -> Unit,
     onAddBagItem: (String, String) -> Unit,
     // Postpartum
-    onToggleVaccine: (String) -> Unit
+    onToggleVaccine: (String) -> Unit,
+    onSetGrowthStandard: (GrowthStandardMode) -> Unit = {},
+    onOpenSettings: () -> Unit = {}
 ) {
     val isPostpartum = state.profile.appMode == "postpartum"
     val isTablet = widthTier >= ScreenWidthTier.TABLET
     val tabTitles = if (isPostpartum) {
-        listOf("WHO & Cân mẹ", "Tiêm chủng", "Huyết áp / Đường")
+        listOf("Tăng trưởng & Cân mẹ", "Tiêm chủng", "Huyết áp / Đường")
     } else {
         listOf("Thai máy", "Huyết áp / Đường", "Đồ đi sinh")
     }
@@ -152,7 +162,7 @@ fun TrackingHubScreen(
                             }
                         } else {
                             when (page) {
-                                0 -> GrowthAndMotherWeightPane(state, onOpenQuickLog)
+                                0 -> GrowthAndMotherWeightPane(state, onOpenQuickLog, onSetGrowthStandard, onOpenSettings)
                                 1 -> VaccinesPane(state, isTablet, onToggleVaccine)
                                 else -> UnifiedHealthAndCheckupsPane(state, onOpenQuickLog = onOpenQuickLog, onDeleteVital = onDeleteVital)
                             }
@@ -530,11 +540,17 @@ private fun HospitalBagPane(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GrowthAndMotherWeightPane(
     state: ThaiKyUiState,
-    onOpenQuickLog: (QuickLogKind, GrowthEntry?) -> Unit
+    onOpenQuickLog: (QuickLogKind, GrowthEntry?) -> Unit,
+    onSetGrowthStandard: (GrowthStandardMode) -> Unit,
+    onOpenSettings: () -> Unit
 ) {
+    val semantic = LocalSemanticColors.current
+    val baby = state.profile.babyInfo
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 96.dp),
@@ -551,25 +567,150 @@ private fun GrowthAndMotherWeightPane(
             }
         }
 
+        item {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, semantic.hairlineBorder)
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Tiêu chuẩn đánh giá", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        SegmentedButton(
+                            selected = state.growthStandard == GrowthStandardMode.VIETNAM_MOH,
+                            onClick = { onSetGrowthStandard(GrowthStandardMode.VIETNAM_MOH) },
+                            shape = SegmentedButtonDefaults.itemShape(0, 2)
+                        ) {
+                            Text("Bộ Y tế VN (SD)", maxLines = 1)
+                        }
+                        SegmentedButton(
+                            selected = state.growthStandard == GrowthStandardMode.WHO_PERCENTILE,
+                            onClick = { onSetGrowthStandard(GrowthStandardMode.WHO_PERCENTILE) },
+                            shape = SegmentedButtonDefaults.itemShape(1, 2)
+                        ) {
+                            Text("WHO (Phân vị)", maxLines = 1)
+                        }
+                    }
+                    Text(
+                        text = if (state.growthStandard == GrowthStandardMode.VIETNAM_MOH) {
+                            "Áp dụng QĐ 3777/QĐ-BYT & Viện Dinh dưỡng Quốc gia trên chuẩn WHO 2006: vùng bình thường từ -2 SD đến +2 SD. Trẻ Việt 0–12 tháng thường gọn hơn Median WHO ~3–9%, tăng đều song song đường chuẩn là khỏe mạnh."
+                        } else {
+                            "Tính chính xác theo từng ngày tuổi bằng tham số LMS chính thức WHO 2006, hiển thị Bách phân vị (P1–P99) và Z-score cho Cân nặng/Tuổi, Chiều dài/Tuổi và Cân nặng/Chiều dài."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        if (baby.dob.isBlank()) {
+            item {
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.errorContainer
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Chưa nhập ngày sinh bé trong Cài đặt nên kết quả chưa đối chiếu đúng tháng tuổi.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        )
+                        FilledTonalButton(onClick = onOpenSettings) {
+                            Text("Cài đặt")
+                        }
+                    }
+                }
+            }
+        }
+
         if (state.growthEntries.size >= 2) {
-            item { BabyGrowthCanvasCurve(entries = state.growthEntries) }
+            item {
+                BabyGrowthCanvasCurve(
+                    entries = state.growthEntries,
+                    baby = baby,
+                    whoTables = state.whoTables
+                )
+            }
         }
 
         items(state.growthEntries.reversed(), key = { it.id }) { pt ->
-            val wPct = PregnancyCalculator.analyzeWhoPercentile(pt.weight, state.whoTables, state.profile.babyInfo.gender, pt.ageMonths, isWeight = true)
-            Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("${pt.displayDate} · ${if (pt.isBirthBaseline) "Lúc sinh" else "${pt.ageMonths} tháng"}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        Text("${pt.weight} kg · ${pt.height} cm", style = MaterialTheme.typography.titleMedium)
-                        if (wPct != null) {
-                            Text("${wPct.shortBadge}: ${wPct.desc}", style = MaterialTheme.typography.bodySmall, color = Color(wPct.colorHex))
+            val assessment = PregnancyCalculator.evaluateBabyGrowth(
+                entry = pt,
+                baby = baby,
+                tables = state.whoTables,
+                standardMode = state.growthStandard
+            )
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, semantic.hairlineBorder)
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "${pt.displayDate} · ${assessment.ageLabel}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            val wDelta = pt.weightDeltaKg?.let { PregnancyCalculator.formatSignedWeightDelta(it) }
+                            val hDelta = pt.heightDeltaCm?.let { PregnancyCalculator.formatSignedCmDelta(it) }
+                            Text(
+                                text = buildString {
+                                    append(if (pt.weight > 0) "${pt.weight} kg" else "-- kg")
+                                    if (!wDelta.isNullOrBlank()) append(" ($wDelta)")
+                                    append(" · ")
+                                    append(if (pt.height > 0) "${pt.height} cm" else "-- cm")
+                                    if (!hDelta.isNullOrBlank()) append(" ($hDelta)")
+                                },
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        }
+                        if (!pt.isBirthBaseline) {
+                            IconButton(onClick = { onOpenQuickLog(QuickLogKind.BABY_GROWTH, pt) }) {
+                                Icon(Icons.Outlined.Edit, contentDescription = "Sửa")
+                            }
                         }
                     }
-                    if (!pt.isBirthBaseline) {
-                        IconButton(onClick = { onOpenQuickLog(QuickLogKind.BABY_GROWTH, pt) }) {
-                            Icon(Icons.Outlined.Edit, contentDescription = "Sửa")
+
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        assessment.weightAnalysis?.let {
+                            GrowthBadgePill(prefix = "CN/Tuổi", analysis = it)
                         }
+                        assessment.lengthAnalysis?.let {
+                            GrowthBadgePill(prefix = "Dài/Tuổi", analysis = it)
+                        }
+                        assessment.proportionAnalysis?.let {
+                            GrowthBadgePill(prefix = "CN/Dài", analysis = it)
+                        }
+                    }
+
+                    assessment.weightAnalysis?.let { wa ->
+                        Text(wa.desc, style = MaterialTheme.typography.bodySmall, color = Color(wa.colorHex))
+                    }
+                    if (assessment.weightRefSummary.isNotBlank()) {
+                        Text(
+                            text = assessment.weightRefSummary,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    assessment.vnMilestoneNote?.let { note ->
+                        Text(
+                            text = note,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
                     }
                 }
             }
@@ -586,6 +727,25 @@ private fun GrowthAndMotherWeightPane(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun GrowthBadgePill(prefix: String, analysis: PercentileAnalysis) {
+    val badgeColor = Color(analysis.colorHex)
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = badgeColor.copy(alpha = 0.14f),
+        border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.4f))
+    ) {
+        Text(
+            text = "$prefix: ${analysis.shortBadge}",
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = badgeColor,
+            maxLines = 1
+        )
     }
 }
 

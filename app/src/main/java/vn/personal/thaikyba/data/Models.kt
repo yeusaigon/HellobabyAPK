@@ -73,18 +73,50 @@ data class WhoRecord(
     val m97: Double
 )
 
+data class WhoLmsPoint(
+    val x: Double, // month (0..24) or length cm (45.0..110.0)
+    val l: Double,
+    val m: Double,
+    val s: Double
+)
+
 data class WhoTables(
     val weightBoys: Map<Int, WhoRecord> = emptyMap(),
     val weightGirls: Map<Int, WhoRecord> = emptyMap(),
     val heightBoys: Map<Int, WhoRecord> = emptyMap(),
-    val heightGirls: Map<Int, WhoRecord> = emptyMap()
+    val heightGirls: Map<Int, WhoRecord> = emptyMap(),
+    val weightBoysLms: List<WhoLmsPoint> = emptyList(),
+    val weightGirlsLms: List<WhoLmsPoint> = emptyList(),
+    val heightBoysLms: List<WhoLmsPoint> = emptyList(),
+    val heightGirlsLms: List<WhoLmsPoint> = emptyList(),
+    val wflBoysLms: List<WhoLmsPoint> = emptyList(),
+    val wflGirlsLms: List<WhoLmsPoint> = emptyList()
 )
+
+enum class GrowthStandardMode(val shortLabel: String, val fullLabel: String) {
+    VIETNAM_MOH("Bộ Y tế VN", "Chuẩn Bộ Y tế Việt Nam (Z-score SD)"),
+    WHO_PERCENTILE("WHO Quốc tế", "Chuẩn WHO Quốc tế (Bách phân vị)")
+}
 
 data class PercentileAnalysis(
     val shortBadge: String,
     val label: String,
     val colorHex: Long,
-    val desc: String
+    val desc: String,
+    val zScore: Double? = null,
+    val percentile: Double? = null
+)
+
+data class BabyGrowthAssessment(
+    val exactAgeMonths: Double,
+    val ageLabel: String,
+    val missingDobWarning: Boolean = false,
+    val weightAnalysis: PercentileAnalysis? = null,
+    val lengthAnalysis: PercentileAnalysis? = null,
+    val proportionAnalysis: PercentileAnalysis? = null,
+    val weightRefSummary: String = "",
+    val lengthRefSummary: String = "",
+    val vnMilestoneNote: String? = null
 )
 
 data class VaccineItem(
@@ -232,7 +264,8 @@ data class GrowthEntry(
     val weightDeltaKg: Double? = null,
     val heightDeltaCm: Double? = null,
     val notes: String = "",
-    val isBirthBaseline: Boolean = false
+    val isBirthBaseline: Boolean = false,
+    val exactAgeMonths: Double = ageMonths.toDouble()
 )
 
 data class MotherWeightLog(

@@ -135,7 +135,13 @@ object ThaiKyDataRepository {
                 weightBoys = parseWhoMap(whoObj.optJSONObject("weightBoys")),
                 weightGirls = parseWhoMap(whoObj.optJSONObject("weightGirls")),
                 heightBoys = parseWhoMap(whoObj.optJSONObject("heightBoys")),
-                heightGirls = parseWhoMap(whoObj.optJSONObject("heightGirls"))
+                heightGirls = parseWhoMap(whoObj.optJSONObject("heightGirls")),
+                weightBoysLms = parseWhoLmsList(whoObj.optJSONArray("weightBoysLms")),
+                weightGirlsLms = parseWhoLmsList(whoObj.optJSONArray("weightGirlsLms")),
+                heightBoysLms = parseWhoLmsList(whoObj.optJSONArray("heightBoysLms")),
+                heightGirlsLms = parseWhoLmsList(whoObj.optJSONArray("heightGirlsLms")),
+                wflBoysLms = parseWhoLmsList(whoObj.optJSONArray("wflBoysLms")),
+                wflGirlsLms = parseWhoLmsList(whoObj.optJSONArray("wflGirlsLms"))
             )
         } else {
             WhoTables()
@@ -272,6 +278,23 @@ object ThaiKyDataRepository {
             )
         }
         return result
+    }
+
+    private fun parseWhoLmsList(arr: JSONArray?): List<WhoLmsPoint> {
+        if (arr == null) return emptyList()
+        return buildList(arr.length()) {
+            for (i in 0 until arr.length()) {
+                val obj = arr.optJSONObject(i) ?: continue
+                add(
+                    WhoLmsPoint(
+                        x = obj.optDouble("x", 0.0),
+                        l = obj.optDouble("l", 1.0),
+                        m = obj.optDouble("m", 0.0),
+                        s = obj.optDouble("s", 0.0)
+                    )
+                )
+            }
+        }.sortedBy { it.x }
     }
 
     private fun JSONObject.optStringList(key: String): List<String> {

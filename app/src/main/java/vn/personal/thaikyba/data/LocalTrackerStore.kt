@@ -191,6 +191,16 @@ class LocalTrackerStore(context: Context) {
         prefs.edit().putBoolean(KEY_DYNAMIC_COLOR, enabled).apply()
     }
 
+    fun loadGrowthStandard(): GrowthStandardMode {
+        val raw = prefs.getString(KEY_GROWTH_STANDARD, GrowthStandardMode.VIETNAM_MOH.name)
+            ?: GrowthStandardMode.VIETNAM_MOH.name
+        return runCatching { GrowthStandardMode.valueOf(raw) }.getOrDefault(GrowthStandardMode.VIETNAM_MOH)
+    }
+
+    fun saveGrowthStandard(mode: GrowthStandardMode) {
+        prefs.edit().putString(KEY_GROWTH_STANDARD, mode.name).apply()
+    }
+
     private companion object {
         const val KEY_MOTHER_NAME = "mother_name"
         const val KEY_DUE_EPOCH_DAY = "due_epoch_day"
@@ -212,6 +222,7 @@ class LocalTrackerStore(context: Context) {
         const val KEY_PARTNER_NAME = "partner_name"
         const val KEY_THEME_MODE = "ui_theme_mode"
         const val KEY_DYNAMIC_COLOR = "ui_dynamic_color"
+        const val KEY_GROWTH_STANDARD = "growth_standard_mode"
         const val KEY_MOTHER_AVATAR = "mother_avatar_b64"
         const val KEY_BABY_AVATAR = "baby_avatar_b64"
         const val KEY_BABY_NAME = "baby_name"
