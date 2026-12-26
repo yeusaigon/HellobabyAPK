@@ -141,6 +141,7 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
     private var kickTimerJob: Job? = null
     private var liveTimerJob: Job? = null
     private var authListener: FirebaseAuth.AuthStateListener? = null
+    private var promptedSettingsUpdateTag: String? = null
 
     private val _uiState = MutableStateFlow(ThaiKyUiState())
     val uiState: StateFlow<ThaiKyUiState> = _uiState.asStateFlow()
@@ -719,31 +720,63 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun checkForUpdates(manual: Boolean) {
+        checkForUpdatesInternal(
+            manual = manual,
+            ignoreThrottle = manual,
+            showDialogIfFound = manual
+        )
+    }
+
+    fun checkForUpdatesOnSettingsOpen() {
+        val existing = _uiState.value.availableUpdate
+        if (existing != null) {
+            if (promptedSettingsUpdateTag != existing.tagName) {
+                promptedSettingsUpdateTag = existing.tagName
+                _uiState.update { it.copy(showUpdateDialog = true) }
+            }
+            return
+        }
+        checkForUpdatesInternal(
+            manual = false,
+            ignoreThrottle = true,
+            showDialogIfFound = true
+        )
+    }
+
+    private fun checkForUpdatesInternal(
+        manual: Boolean,
+        ignoreThrottle: Boolean,
+        showDialogIfFound: Boolean
+    ) {
         if (_uiState.value.isCheckingUpdate) return
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
                     isCheckingUpdate = true,
-                    updateStatusMessage = if (manual) "Đang kiểm tra GitHub..." else it.updateStatusMessage
+                    updateStatusMessage = if (manual) "Đang kiểm tra…" else it.updateStatusMessage
                 )
             }
             val app = getApplication<Application>()
             val (verName, verCode) = runCatching {
                 val info = app.packageManager.getPackageInfo(app.packageName, 0)
-                (info.versionName ?: "2.4.1") to PackageInfoCompat.getLongVersionCode(info)
-            }.getOrDefault("2.4.1" to 12L)
+                (info.versionName ?: "2.4.2") to PackageInfoCompat.getLongVersionCode(info)
+            }.getOrDefault("2.4.2" to 13L)
 
             val result = withContext(Dispatchers.IO) {
-                GitHubUpdateChecker.checkLatestRelease(app, verName, verCode, manual)
+                GitHubUpdateChecker.checkLatestRelease(app, verName, verCode, manual, ignoreThrottle)
             }
             when (result) {
                 is GitHubUpdateChecker.CheckResult.UpdateAvailable -> {
+                    val shouldOpenDialog = showDialogIfFound && (manual || promptedSettingsUpdateTag != result.release.tagName)
+                    if (shouldOpenDialog) {
+                        promptedSettingsUpdateTag = result.release.tagName
+                    }
                     _uiState.update {
                         it.copy(
                             isCheckingUpdate = false,
                             availableUpdate = result.release,
                             updateStatusMessage = "Có phiên bản mới ${result.release.tagName}",
-                            showUpdateDialog = manual
+                            showUpdateDialog = shouldOpenDialog
                         )
                     }
                 }
@@ -752,7 +785,7 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
                         it.copy(
                             isCheckingUpdate = false,
                             availableUpdate = null,
-                            updateStatusMessage = if (manual) "Bạn đang dùng bản mới nhất ($verName)." else it.updateStatusMessage
+                            updateStatusMessage = if (manual) "Đã là bản mới nhất" else null
                         )
                     }
                 }
@@ -763,7 +796,7 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
                     _uiState.update {
                         it.copy(
                             isCheckingUpdate = false,
-                            updateStatusMessage = if (manual) "Không kiểm tra được (${result.reason}). Bạn có thể mở trực tiếp GitHub." else it.updateStatusMessage
+                            updateStatusMessage = if (manual) "Không kiểm tra được (${result.reason})" else it.updateStatusMessage
                         )
                     }
                 }

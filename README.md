@@ -15,7 +15,7 @@
   - **Sổ khám & Chi tiêu (`FinanceVisitsScreen.kt`):** Gộp riêng **Sổ khám** (Ngày, Giờ, Địa điểm, Lý do, Bác sĩ, Dặn dò & Chi phí VNĐ + 10 mốc khám thai) và **Chi tiêu** (tổng cộng gộp **Khám bệnh + Mua sắm**), đồng bộ `users/{uid}/visits`.
   - **Cẩm nang (`KnowledgeHubScreen.kt`):** 35 ảnh minh họa offline, 15 mốc tháng tuổi, 14 thao tác sơ cứu, 10 bệnh thường gặp.
   - **Kỷ niệm (`FamilyHubScreen.kt`):** Toàn màn hình cho Album kiểu Samsung Gallery & Video.
-  - **Cài đặt & Đồng bộ (`SettingsScreen.kt`, `AuthAndSyncPane.kt`):** Gồm 2 tab **Hồ sơ & Giao diện** và **Tài khoản & Đồng bộ Vợ–Chồng**.
+  - **Cài đặt & Đồng bộ (`SettingsScreen.kt`, `AuthAndSyncPane.kt`):** Gồm 2 tab **Hồ sơ & Giao diện** (*đã tích hợp thẻ Tác giả tinh gọn: Phan Minh Trí, tên phần mềm, phiên bản, ngày cập nhật & tự kiểm tra cập nhật khi mở trang*) và **Tài khoản & Đồng bộ Vợ–Chồng**.
 - **Tinh giản giao diện Nuôi con & Nút dấu `+` gọn sạch:**
   - Bỏ mục **Nước lợi sữa** khỏi trang chủ *Hôm nay* ở chế độ *Nuôi con*.
   - Bỏ chữ thừa `"Thêm"` trong nút tròn nổi `+` (chỉ giữ biểu tượng `+` trực quan) cùng các nút `+` trong *Album/Video*, *Sổ khám & Chi tiêu* và *Giỏ đồ đi sinh*.

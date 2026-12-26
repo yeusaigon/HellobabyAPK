@@ -39,11 +39,12 @@ object GitHubUpdateChecker {
         context: Context,
         currentVersionName: String,
         currentVersionCode: Long,
-        manual: Boolean
+        manual: Boolean,
+        ignoreThrottle: Boolean = false
     ): CheckResult {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
-        if (!manual) {
+        if (!manual && !ignoreThrottle) {
             val last = prefs.getLong(KEY_LAST_CHECK_MS, 0L)
             if (now - last < AUTO_CHECK_INTERVAL_MS) return CheckResult.SkippedOrThrottled
         }

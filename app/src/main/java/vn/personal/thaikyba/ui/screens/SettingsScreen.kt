@@ -1,6 +1,5 @@
 package vn.personal.thaikyba.ui.screens
 
-import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -8,6 +7,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,12 +71,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import vn.personal.thaikyba.BuildConfig
+import vn.personal.thaikyba.R
 import vn.personal.thaikyba.data.AppThemeMode
-import vn.personal.thaikyba.data.GitHubUpdateChecker
 import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.ui.ThaiKyUiState
 import vn.personal.thaikyba.ui.theme.LocalSemanticColors
@@ -121,6 +123,7 @@ fun SettingsScreen(
     onSaveMotherByWeek: (String, Int) -> Unit,
     onSaveMotherMedical: (String, String, String, String, String) -> Unit,
     onSaveBabyProfile: (String, String, String, Double, Double) -> Unit,
+    onAutoCheckUpdates: () -> Unit,
     onCheckUpdates: () -> Unit,
     onOpenUpdateDialog: () -> Unit,
     onGoogleIdToken: (String) -> Unit,
@@ -132,6 +135,10 @@ fun SettingsScreen(
     val tabTitles = listOf("Hồ sơ & Giao diện", "Tài khoản & Đồng bộ")
     val pagerState = rememberPagerState(initialPage = state.settingsTab.coerceIn(0, 1)) { 2 }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        onAutoCheckUpdates()
+    }
 
     LaunchedEffect(state.settingsTab) {
         val target = state.settingsTab.coerceIn(0, 1)
@@ -211,7 +218,6 @@ private fun SettingsProfilePane(
 ) {
     val isPostpartum = state.profile.appMode == "postpartum"
     val semantic = LocalSemanticColors.current
-    val context = LocalContext.current
 
     // Dual-Mode Avatar Picker target: false = Pregnancy (Mother), true = Postpartum (Baby)
     var avatarPickForBaby by remember { mutableStateOf(false) }
@@ -604,51 +610,100 @@ private fun SettingsProfilePane(
             }
         }
 
-        // 6. APP VERSION & GITHUB UPDATE CHECKER
+        // 6. AUTHOR, VERSION & AUTO UPDATE
         item {
             Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.primaryContainer,
-                border = BorderStroke(1.dp, semantic.heroBorder)
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                border = BorderStroke(1.dp, semantic.hairlineBorder)
             ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Outlined.SystemUpdate, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Hello Baby $appVersionLabel", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                            Text(GitHubUpdateChecker.REPO_URL.removePrefix("https://"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                Column(
+                    modifier = Modifier
+                        .padding(16.dp)
+                        .animateContentSize(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.hello_baby_logo),
+                            contentDescription = "Hello Baby",
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(RoundedCornerShape(12.dp)),
+                            contentScale = ContentScale.Crop
+                        )
+                        Text(
+                            text = "Hello Baby",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (state.availableUpdate != null) {
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = MaterialTheme.colorScheme.primaryContainer
+                            ) {
+                                Text(
+                                    text = "Mới ${state.availableUpdate.tagName}",
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
                         }
                     }
 
-                    if (!state.updateStatusMessage.isNullOrBlank()) {
-                        Text(state.updateStatusMessage, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    HorizontalDivider(color = semantic.hairlineBorder)
+
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        ProtectedInfoRow("Tác giả", "Phan Minh Trí")
+                        ProtectedInfoRow("Phiên bản", appVersionLabel)
+                        ProtectedInfoRow("Ngày cập nhật", BuildConfig.UPDATE_DATE)
                     }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val status = state.updateStatusMessage
+                    if (!status.isNullOrBlank() && state.availableUpdate == null && !state.isCheckingUpdate) {
+                        Text(
+                            text = status,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    if (state.availableUpdate != null) {
                         Button(
+                            onClick = onOpenUpdateDialog,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(44.dp),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Icon(Icons.Outlined.SystemUpdate, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Cập nhật ${state.availableUpdate.tagName}")
+                        }
+                    } else {
+                        FilledTonalButton(
                             onClick = onCheckUpdates,
                             enabled = !state.isCheckingUpdate,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(44.dp),
+                            shape = RoundedCornerShape(14.dp)
                         ) {
                             if (state.isCheckingUpdate) {
-                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Đang kiểm tra…")
                             } else {
+                                Icon(Icons.Outlined.SystemUpdate, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Text("Kiểm tra cập nhật")
-                            }
-                        }
-                        if (state.availableUpdate != null) {
-                            FilledTonalButton(onClick = onOpenUpdateDialog, modifier = Modifier.weight(1f)) {
-                                Text("Tải ${state.availableUpdate.tagName}")
-                            }
-                        } else {
-                            OutlinedButton(
-                                onClick = {
-                                    runCatching {
-                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GitHubUpdateChecker.RELEASES_URL)))
-                                    }
-                                }
-                            ) {
-                                Text("Mở GitHub")
                             }
                         }
                     }

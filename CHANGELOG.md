@@ -1,5 +1,13 @@
 # Changelog — Hello Baby Android
 
+## [2.4.2] - 2026-12-26 (versionCode: 13)
+### Tinh gọn mục Tác giả & Tự kiểm tra cập nhật khi mở Cài đặt
+- **Thiết kế lại thẻ Tác giả & Thông tin phần mềm (`SettingsScreen.kt`):**
+  - Bố cục tinh gọn, chuyên nghiệp: logo & tên phần mềm (**Hello Baby**), **Tác giả** (*Phan Minh Trí*), **Phiên bản** (`v2.4.2`), **Ngày cập nhật** (`26/12/2026` từ `BuildConfig.UPDATE_DATE`) và 1 nút cập nhật duy nhất.
+  - Lược bỏ liên kết repo và nút phụ thừa.
+- **Tự động kiểm tra cập nhật khi mở Cài đặt (`ThaiKyViewModel.kt`, `GitHubUpdateChecker.kt`):**
+  - Khi mở trang *Cài đặt*, app tự kiểm tra âm thầm bản phát hành mới nhất (bỏ qua giới hạn 12 giờ nhưng vẫn tôn trọng phiên bản đã chọn *Bỏ qua*) và tự động bật hộp thoại cập nhật ngay khi có bản mới.
+
 ## [2.4.1] - 2026-12-25 (versionCode: 12)
 ### Khắc phục kiểm tra cập nhật GitHub Releases
 - **Bổ sung cơ chế 2 tầng chống lỗi `"vui lòng thử lại sau"` (`GitHubUpdateChecker.kt`):**

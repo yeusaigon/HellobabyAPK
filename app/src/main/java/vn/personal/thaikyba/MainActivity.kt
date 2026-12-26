@@ -43,11 +43,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Collections
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material.icons.outlined.AutoStories
@@ -55,7 +56,6 @@ import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.rounded.Add
@@ -111,7 +111,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
@@ -185,15 +184,10 @@ fun HelloBabyNativeApp(
     val appVersionLabel = remember(activity) {
         runCatching {
             val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
-            "v${info.versionName ?: "2.4.1"} (build ${PackageInfoCompat.getLongVersionCode(info)})"
-        }.getOrDefault("v2.4.1 (build 12)")
+            "v${info.versionName ?: "2.4.2"}"
+        }.getOrDefault("v2.4.2")
     }
-    val appVersionShort = remember(activity) {
-        runCatching {
-            val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
-            "v${info.versionName ?: "2.4.1"}"
-        }.getOrDefault("v2.4.1")
-    }
+    val appVersionShort = appVersionLabel
 
     LaunchedEffect(isDark) {
         activity.enableEdgeToEdge(
@@ -228,7 +222,7 @@ fun HelloBabyNativeApp(
         listOf(
             DrawerDestination(MainHub.TODAY, "Hôm nay", "Tổng quan", Icons.Filled.Home, Icons.Outlined.Home),
             DrawerDestination(MainHub.TRACKING, "Theo dõi", "Chỉ số sức khỏe & lịch", Icons.Filled.Assessment, Icons.Outlined.Assessment),
-            DrawerDestination(MainHub.FINANCE, "Sổ khám & Chi tiêu", "Khám bệnh & mua sắm", Icons.Filled.ReceiptLong, Icons.Outlined.ReceiptLong),
+            DrawerDestination(MainHub.FINANCE, "Sổ khám & Chi tiêu", "Khám bệnh & mua sắm", Icons.AutoMirrored.Filled.ReceiptLong, Icons.AutoMirrored.Outlined.ReceiptLong),
             DrawerDestination(MainHub.KNOWLEDGE, "Cẩm nang", "Kiến thức Mẹ & Bé", Icons.Filled.AutoStories, Icons.Outlined.AutoStories),
             DrawerDestination(MainHub.FAMILY, "Kỷ niệm", "Album ảnh & Video", Icons.Filled.Collections, Icons.Outlined.Collections),
             DrawerDestination(MainHub.SETTINGS, "Cài đặt & Đồng bộ", "Hồ sơ, Giao diện & Tài khoản", Icons.Filled.Settings, Icons.Outlined.Settings)
@@ -792,6 +786,7 @@ private fun MainScaffoldContent(
                         onSaveMotherByWeek = vm::updateProfileByWeek,
                         onSaveMotherMedical = vm::updateMotherMedicalProfile,
                         onSaveBabyProfile = vm::updateBabyProfile,
+                        onAutoCheckUpdates = vm::checkForUpdatesOnSettingsOpen,
                         onCheckUpdates = { vm.checkForUpdates(manual = true) },
                         onOpenUpdateDialog = vm::openUpdateDialog,
                         onGoogleIdToken = vm::signInWithGoogleIdToken,
