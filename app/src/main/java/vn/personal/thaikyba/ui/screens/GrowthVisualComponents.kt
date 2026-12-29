@@ -86,7 +86,8 @@ fun WhoThreeZoneBandStrip(
     measuredValue: Double?,
     band: Triple<Double, Double, Double>,
     analysis: PercentileAnalysis?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showStatusLabel: Boolean = true
 ) {
     val semantic = LocalSemanticColors.current
     val (neg2Sd, median, pos2Sd) = band
@@ -120,7 +121,7 @@ fun WhoThreeZoneBandStrip(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
-            if (analysis != null) {
+            if (analysis != null && showStatusLabel) {
                 Text(
                     text = analysis.label,
                     style = MaterialTheme.typography.labelSmall,
@@ -143,7 +144,6 @@ fun WhoThreeZoneBandStrip(
             WhoZoneCell(
                 zoneLabel = "-2 SD",
                 valueText = "${fmt(neg2Sd)} $unit",
-                hintText = "Ngưỡng thấp",
                 isActive = activeZone == 0,
                 activeBg = semantic.amberContainer,
                 activeFg = semantic.danger,
@@ -152,13 +152,12 @@ fun WhoThreeZoneBandStrip(
             Box(
                 modifier = Modifier
                     .width(1.dp)
-                    .height(38.dp)
+                    .height(34.dp)
                     .background(semantic.hairlineBorder)
             )
             WhoZoneCell(
                 zoneLabel = "TB chuẩn",
                 valueText = "${fmt(median)} $unit",
-                hintText = "Trung vị",
                 isActive = activeZone == 1,
                 activeBg = semantic.mintContainer,
                 activeFg = semantic.onMintContainer,
@@ -167,13 +166,12 @@ fun WhoThreeZoneBandStrip(
             Box(
                 modifier = Modifier
                     .width(1.dp)
-                    .height(38.dp)
+                    .height(34.dp)
                     .background(semantic.hairlineBorder)
             )
             WhoZoneCell(
                 zoneLabel = "+2 SD",
                 valueText = "${fmt(pos2Sd)} $unit",
-                hintText = "Ngưỡng cao",
                 isActive = activeZone == 2,
                 activeBg = semantic.blueContainer,
                 activeFg = semantic.onBlueContainer,
@@ -232,7 +230,6 @@ fun WhoThreeZoneBandStrip(
 private fun WhoZoneCell(
     zoneLabel: String,
     valueText: String,
-    hintText: String,
     isActive: Boolean,
     activeBg: Color,
     activeFg: Color,
@@ -245,9 +242,9 @@ private fun WhoZoneCell(
     Column(
         modifier = modifier
             .background(bg)
-            .padding(horizontal = 6.dp, vertical = 6.dp),
+            .padding(horizontal = 6.dp, vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(1.dp)
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Text(
             text = zoneLabel,
@@ -262,13 +259,6 @@ private fun WhoZoneCell(
             fontWeight = FontWeight.ExtraBold,
             color = fg,
             maxLines = 1
-        )
-        Text(
-            text = if (isActive) "Đang ở vùng này" else hintText,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-            color = subFg,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
         )
     }
 }

@@ -1,5 +1,17 @@
 # Changelog — Hello Baby Android
 
+## [2.8.0] - 2026-12-29 (versionCode: 17)
+### Tinh gọn toàn diện, bỏ mô tả trùng lặp & giữ trọn phần trực quan
+- **Trang chủ (`TodayScreen.kt`, `GrowthVisualComponents.kt`):**
+  - Bỏ trùng lặp trạng thái WHO trên `WhoThreeZoneBandStrip` trong thẻ hero (`showStatusLabel = false`), bỏ chữ phụ `"Ngưỡng thấp / Đang ở vùng này / Ngưỡng cao"` trong 3 ô `WhoZoneCell`, và rút gọn dải chiều dài thành 1 dòng ngắn (`Dài chuẩn` / `Cao chuẩn`).
+  - Thay nhãn lặp `"Ghi chỉ số"` trên 2 ô Huyết áp & Đường huyết chế độ Thai kỳ bằng ngưỡng chuẩn nhanh (`Chuẩn < 120/80`, `Đói < 5.1 mmol/L`).
+- **Menu 3 gạch, Đăng nhập & Cài đặt (`MainActivity.kt`, `AuthAndSyncPane.kt`, `SettingsScreen.kt`):**
+  - Bỏ 6 dòng phụ đề thừa dưới các mục điều hướng trong Menu 3 gạch giúp menu gọn thoáng hơn.
+  - Gỡ thẻ kỹ thuật `SHA-1 Firebase` khỏi màn hình Đăng nhập; bỏ chú thích dư dưới *Ảnh đại diện 2 chế độ* và rút gọn mô tả *Material You*.
+- **Theo dõi, Sổ khám & Kỷ niệm (`TrackingHubScreen.kt`, `FinanceVisitsScreen.kt`, `GalleryComponents.kt`):**
+  - Bỏ đoạn văn dài trong thẻ *Chuẩn (0–10t)*, bỏ lặp `weightRefSummary` / `lengthRefSummary` ở từng thẻ lịch sử đo tăng trưởng, thu gọn 2 ảnh hướng dẫn Huyết áp / Đường huyết thành 2 nút chip gọn gàng, và gộp thanh tiến độ tiêm chủng vào thẻ *Mũi ưu tiên* (không lặp lại mũi đang ghim trong tab *Kế tiếp*).
+  - Sửa chữ sót `"Nhấn + Thêm và dán link YouTube."` thành `"Nhấn + để thêm video."` và bỏ các câu hướng dẫn thừa ở trạng thái trống của Sổ khám & Chi tiêu.
+
 ## [2.7.0] - 2026-12-29 (versionCode: 16)
 ### Tinh giản toàn diện cho mẹ bận, Avatar nảy phóng to & Cẩm nang Infographic
 - **Tùy chọn ẩn/hiện Ghi nhanh Bú / Tã / Giấc ngủ trong Cài đặt (`SettingsScreen.kt`, `TodayScreen.kt`, `QuickLogBottomSheet.kt`):**

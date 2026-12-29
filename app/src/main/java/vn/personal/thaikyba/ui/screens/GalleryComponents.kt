@@ -688,7 +688,7 @@ fun SamsungGalleryPane(
                                     )
                                     Text("Chưa có video", style = MaterialTheme.typography.titleMedium)
                                     Text(
-                                        "Nhấn + Thêm và dán link YouTube.",
+                                        "Nhấn + để thêm video.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

@@ -808,8 +808,8 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
             val app = getApplication<Application>()
             val (verName, verCode) = runCatching {
                 val info = app.packageManager.getPackageInfo(app.packageName, 0)
-                (info.versionName ?: "2.7.0") to PackageInfoCompat.getLongVersionCode(info)
-            }.getOrDefault("2.7.0" to 16L)
+                (info.versionName ?: "2.8.0") to PackageInfoCompat.getLongVersionCode(info)
+            }.getOrDefault("2.8.0" to 17L)
 
             val result = withContext(Dispatchers.IO) {
                 GitHubUpdateChecker.checkLatestRelease(app, verName, verCode, manual, ignoreThrottle)

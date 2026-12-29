@@ -66,8 +66,6 @@ import vn.personal.thaikyba.ui.ThaiKyUiState
 import vn.personal.thaikyba.ui.theme.LocalSemanticColors
 import vn.personal.thaikyba.ui.theme.ScreenWidthTier
 
-private const val RELEASE_SHA1 = "3E:38:33:8E:98:63:AE:41:9C:92:7D:24:25:A0:68:D3:0C:25:42:A2"
-
 @Composable
 internal fun AuthAndSyncPane(
     state: ThaiKyUiState,
@@ -86,7 +84,6 @@ internal fun AuthAndSyncPane(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var isSignUp by remember { mutableStateOf(false) }
-    var copiedSha by remember { mutableStateOf(false) }
     var copiedUid by remember { mutableStateOf(false) }
     var syncRole by remember(state.profile.syncRole) { mutableStateOf(state.profile.syncRole.ifBlank { "primary" }) }
     var partnerUid by remember(state.profile.partnerUid) { mutableStateOf(state.profile.partnerUid) }
@@ -239,27 +236,6 @@ internal fun AuthAndSyncPane(
                             }
                             if (!state.authMessage.isNullOrBlank()) {
                                 Text(state.authMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                            }
-                        }
-                    }
-                }
-                item {
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        border = BorderStroke(1.dp, semantic.hairlineBorder)
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("SHA-1 Firebase", style = MaterialTheme.typography.labelLarge)
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(RELEASE_SHA1, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                                IconButton(onClick = {
-                                    val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    cb.setPrimaryClip(ClipData.newPlainText("SHA-1", RELEASE_SHA1))
-                                    copiedSha = true
-                                }) {
-                                    Icon(if (copiedSha) Icons.Outlined.CheckCircle else Icons.Outlined.ContentCopy, contentDescription = "Sao chép SHA-1", modifier = Modifier.size(18.dp))
-                                }
                             }
                         }
                     }

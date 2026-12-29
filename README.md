@@ -6,8 +6,9 @@
 
 ---
 
-## Tính năng nổi bật (v2.7.0 — Codebase v16)
+## Tính năng nổi bật (v2.8.0 — Codebase v17)
 
+- **Giao diện tinh gọn, không trùng lặp (`v2.8.0`):** Loại bỏ toàn bộ dòng giải thích lặp lại ở Trang chủ WHO, Menu 3 gạch, thẻ *SHA-1 Firebase* kỹ thuật trên màn hình Đăng nhập, lịch sử đo tăng trưởng, gộp tiến độ Tiêm chủng vào thẻ ưu tiên và thu gọn 2 hướng dẫn đo Huyết áp / Đường huyết thành nút chip.
 - **Avatar phóng to & Tùy chọn ẩn/hiện Ghi nhanh (`TodayScreen.kt`, `SettingsScreen.kt`, `QuickLogBottomSheet.kt`):**
   - Tăng cỡ Avatar Trang chủ (`92dp` / `102dp` tablet) kèm hiệu ứng **Spring bounce** phóng to `210dp` khi chạm vào ảnh.
   - Trang chủ *Nuôi con* mặc định ẩn phần ghi nhanh *Bú bình, Bú mẹ, Thay tã, Giấc ngủ* (chuyển ô thống kê sang **Huyết áp / Đường** và rút gọn nút `+`); bật lại qua công tắc **`Ghi nhanh Bú / Tã / Giấc ngủ`** trong *Cài đặt → Chế độ & Giao diện*.

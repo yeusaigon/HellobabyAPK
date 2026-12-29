@@ -412,10 +412,10 @@ fun TodayScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text("Sức khỏe", style = MaterialTheme.typography.titleMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            BentoMetricTile("Huyết áp", state.latestBpText ?: "Chưa đo", "Ghi chỉ số", semantic.pinkContainer, semantic.onPinkContainer, Modifier.weight(1f)) {
+                            BentoMetricTile("Huyết áp", state.latestBpText ?: "Chưa đo", "Chuẩn < 120/80", semantic.pinkContainer, semantic.onPinkContainer, Modifier.weight(1f)) {
                                 onOpenTrackingTab(1)
                             }
-                            BentoMetricTile("Đường huyết", state.latestBsText ?: "Chưa đo", "Ghi chỉ số", semantic.blueContainer, semantic.onBlueContainer, Modifier.weight(1f)) {
+                            BentoMetricTile("Đường huyết", state.latestBsText ?: "Chưa đo", "Đói < 5.1 mmol/L", semantic.blueContainer, semantic.onBlueContainer, Modifier.weight(1f)) {
                                 onOpenTrackingTab(1)
                             }
                         }
@@ -605,7 +605,8 @@ fun TodayScreen(
                                                     latestAssessment?.missingDobWarning == true -> "Chưa nhập ngày sinh bé"
                                                     latestWeightWho != null -> {
                                                         val prop = latestAssessment?.proportionAnalysis?.label
-                                                        if (!prop.isNullOrBlank()) "${latestWeightWho.label} · $prop" else latestWeightWho.label
+                                                        val ageStr = latestAssessment?.ageLabel?.takeIf { it.isNotBlank() }
+                                                        listOfNotNull(ageStr, prop ?: latestWeightWho.label).joinToString(" · ")
                                                     }
                                                     else -> null
                                                 }
@@ -651,27 +652,30 @@ fun TodayScreen(
                                         unit = "kg",
                                         measuredValue = latestPoint?.weight?.takeIf { it > 0.0 },
                                         band = heroWeightBand,
-                                        analysis = latestWeightWho
+                                        analysis = latestWeightWho,
+                                        showStatusLabel = false
                                     )
                                 }
                                 val heroHeightBand = latestAssessment?.heightBand ?: fallbackHeightBand
                                 if (heroHeightBand != null) {
-                                    val hTitle = if ((babyCurrentExactAgeMonths ?: 0.0) >= 24.0) "Chiều cao đứng" else "Chiều dài nằm"
+                                    val hTitle = if ((babyCurrentExactAgeMonths ?: 0.0) >= 24.0) "Cao chuẩn" else "Dài chuẩn"
                                     val hSummary = String.format(
                                         Locale.US,
-                                        "%s chuẩn: -2SD %.1f · TB %.1f · +2SD %.1f cm",
+                                        "%s: %.1f–%.1f cm (TB %.1f)",
                                         hTitle,
                                         heroHeightBand.first,
-                                        heroHeightBand.second,
-                                        heroHeightBand.third
+                                        heroHeightBand.third,
+                                        heroHeightBand.second
                                     )
                                     Text(
                                         text = buildString {
                                             append(hSummary)
-                                            latestAssessment?.lengthAnalysis?.let { append(" (${it.shortBadge})") }
+                                            latestAssessment?.lengthAnalysis?.let { append(" · ${it.shortBadge}") }
                                         },
                                         style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
 

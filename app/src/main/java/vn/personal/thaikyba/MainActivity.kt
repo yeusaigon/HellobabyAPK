@@ -153,7 +153,6 @@ class MainActivity : ComponentActivity() {
 private data class DrawerDestination(
     val hub: MainHub,
     val label: String,
-    val subtitle: String,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector
 )
@@ -184,8 +183,8 @@ fun HelloBabyNativeApp(
     val appVersionLabel = remember(activity) {
         runCatching {
             val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
-            "v${info.versionName ?: "2.7.0"}"
-        }.getOrDefault("v2.7.0")
+            "v${info.versionName ?: "2.8.0"}"
+        }.getOrDefault("v2.8.0")
     }
     val appVersionShort = appVersionLabel
 
@@ -220,12 +219,12 @@ fun HelloBabyNativeApp(
 
     val destinations = remember {
         listOf(
-            DrawerDestination(MainHub.TODAY, "Hôm nay", "Tổng quan", Icons.Filled.Home, Icons.Outlined.Home),
-            DrawerDestination(MainHub.TRACKING, "Theo dõi", "Chỉ số sức khỏe & lịch", Icons.Filled.Assessment, Icons.Outlined.Assessment),
-            DrawerDestination(MainHub.FINANCE, "Sổ khám & Chi tiêu", "Khám bệnh & mua sắm", Icons.AutoMirrored.Filled.ReceiptLong, Icons.AutoMirrored.Outlined.ReceiptLong),
-            DrawerDestination(MainHub.KNOWLEDGE, "Cẩm nang", "Kiến thức Mẹ & Bé", Icons.Filled.AutoStories, Icons.Outlined.AutoStories),
-            DrawerDestination(MainHub.FAMILY, "Kỷ niệm", "Album ảnh & Video", Icons.Filled.Collections, Icons.Outlined.Collections),
-            DrawerDestination(MainHub.SETTINGS, "Cài đặt & Đồng bộ", "Hồ sơ, Giao diện & Tài khoản", Icons.Filled.Settings, Icons.Outlined.Settings)
+            DrawerDestination(MainHub.TODAY, "Hôm nay", Icons.Filled.Home, Icons.Outlined.Home),
+            DrawerDestination(MainHub.TRACKING, "Theo dõi", Icons.Filled.Assessment, Icons.Outlined.Assessment),
+            DrawerDestination(MainHub.FINANCE, "Sổ khám & Chi tiêu", Icons.AutoMirrored.Filled.ReceiptLong, Icons.AutoMirrored.Outlined.ReceiptLong),
+            DrawerDestination(MainHub.KNOWLEDGE, "Cẩm nang", Icons.Filled.AutoStories, Icons.Outlined.AutoStories),
+            DrawerDestination(MainHub.FAMILY, "Kỷ niệm", Icons.Filled.Collections, Icons.Outlined.Collections),
+            DrawerDestination(MainHub.SETTINGS, "Cài đặt & Đồng bộ", Icons.Filled.Settings, Icons.Outlined.Settings)
         )
     }
 
@@ -498,17 +497,10 @@ private fun HelloBabyDrawerBody(
                     }
                 },
                 label = {
-                    Column {
-                        Text(
-                            text = dest.label,
-                            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold
-                        )
-                        Text(
-                            text = dest.subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f) else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    Text(
+                        text = dest.label,
+                        fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold
+                    )
                 },
                 badge = {
                     if (hasUpdateDot) {

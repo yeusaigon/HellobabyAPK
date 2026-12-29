@@ -330,11 +330,6 @@ private fun VisitsBookPane(
                                 modifier = Modifier.size(28.dp)
                             )
                             Text("Chưa có lượt khám nào", style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                text = "Bấm nút + để lưu ngày giờ, phòng khám, bác sĩ, dặn dò và chi phí khám.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
                     }
                 }
@@ -467,11 +462,6 @@ private fun ExpensesPane(
                                 modifier = Modifier.size(28.dp)
                             )
                             Text("Chưa có khoản chi mua sắm nào", style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                text = "Bấm nút + để ghi tã, sữa, đồ dùng cho mẹ & bé.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
                     }
                 }

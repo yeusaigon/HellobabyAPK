@@ -453,40 +453,25 @@ private fun UnifiedHealthAndCheckupsPane(
         }
 
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                Surface(
-                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).clickable { showBpGuide = true },
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow
-                ) {
-                    Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Image(
-                            painter = painterResource(id = R.drawable.bp_guide),
-                            contentDescription = "Cách đo huyết áp",
-                            modifier = Modifier.fillMaxWidth().height(84.dp).clip(RoundedCornerShape(12.dp)),
-                            contentScale = ContentScale.Crop
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Icon(Icons.Outlined.Info, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
-                            Text("Cách đo Huyết áp", style = MaterialTheme.typography.labelMedium)
-                        }
-                    }
-                }
-                Surface(
-                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).clickable { showBsGuide = true },
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow
-                ) {
-                    Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Image(
-                            painter = painterResource(id = R.drawable.bs_guide),
-                            contentDescription = "Cách đo đường huyết",
-                            modifier = Modifier.fillMaxWidth().height(84.dp).clip(RoundedCornerShape(12.dp)),
-                            contentScale = ContentScale.Crop
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Icon(Icons.Outlined.Info, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
-                            Text("Cách đo Đường huyết", style = MaterialTheme.typography.labelMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                listOf(
+                    "Cách đo Huyết áp" to { showBpGuide = true },
+                    "Cách đo Đường huyết" to { showBsGuide = true }
+                ).forEach { (label, onOpenGuide) ->
+                    Surface(
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(50)).clickable(onClick = onOpenGuide),
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, semantic.hairlineBorder)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(Icons.Outlined.Info, contentDescription = null, modifier = Modifier.size(15.dp), tint = MaterialTheme.colorScheme.primary)
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -748,14 +733,41 @@ private fun GrowthAndMotherWeightPane(
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(1.dp, semantic.hairlineBorder)
             ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Tiêu chuẩn đánh giá (0 – 10 tuổi)", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                        OpenWhoTablePillButton(onClick = { showWhoTableSheet = true })
+                        Text(
+                            text = "Chuẩn (0–10t)",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            OpenWhoTablePillButton(onClick = { showWhoTableSheet = true })
+                            Surface(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .clickable { showGuideIllustrations = !showGuideIllustrations },
+                                shape = RoundedCornerShape(50),
+                                color = if (showGuideIllustrations) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest,
+                                border = BorderStroke(1.dp, if (showGuideIllustrations) MaterialTheme.colorScheme.primary else semantic.hairlineBorder)
+                            ) {
+                                Text(
+                                    text = "Minh họa",
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (showGuideIllustrations) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        }
                     }
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         SegmentedButton(
@@ -772,27 +784,6 @@ private fun GrowthAndMotherWeightPane(
                         ) {
                             Text("WHO (Phân vị)", maxLines = 1)
                         }
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = if (state.growthStandard == GrowthStandardMode.VIETNAM_MOH) {
-                                "Chuẩn QĐ 3777/QĐ-BYT & WHO 2006/2007: đạt chuẩn từ -2 SD đến +2 SD. Chạm \"Bảng WHO\" để tra toàn bộ 41 mốc tuổi."
-                            } else {
-                                "Tính theo từng ngày bằng LMS WHO (0–10 tuổi), hỗ trợ Bách phân vị (P1–P99), Cân/Cao và BMI từ 5 tuổi."
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.weight(1f).padding(end = 8.dp)
-                        )
-                        FilterChip(
-                            selected = showGuideIllustrations,
-                            onClick = { showGuideIllustrations = !showGuideIllustrations },
-                            label = { Text("Minh họa", maxLines = 1) }
-                        )
                     }
                     AnimatedVisibility(visible = showGuideIllustrations) {
                         PostureAndProportionIllustrations()
@@ -935,20 +926,6 @@ private fun GrowthAndMotherWeightPane(
                     assessment.weightAnalysis?.let { wa ->
                         Text(wa.desc, style = MaterialTheme.typography.bodySmall, color = Color(wa.colorHex))
                     }
-                    if (assessment.weightRefSummary.isNotBlank()) {
-                        Text(
-                            text = assessment.weightRefSummary,
-                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    if (assessment.lengthRefSummary.isNotBlank()) {
-                        Text(
-                            text = assessment.lengthRefSummary,
-                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
                     assessment.vnMilestoneNote?.let { note ->
                         Text(
                             text = note,
@@ -1013,9 +990,16 @@ private fun VaccinesPane(state: ThaiKyUiState, isTablet: Boolean, onToggleVaccin
     val priorityVaccines = remember(state.vaccines, state.completedVaccines, babyAge) {
         PregnancyCalculator.pickPriorityVaccines(state.vaccines, state.completedVaccines, babyAge?.months)
     }
-    val filtered = remember(state.vaccines, state.completedVaccines, filterMode, priorityVaccines) {
+    val pinnedNextVaccine = priorityVaccines.firstOrNull()
+    val remainingPriority = remember(state.vaccines, state.completedVaccines, priorityVaccines) {
+        val pinnedId = priorityVaccines.firstOrNull()?.id
+        priorityVaccines.drop(1).ifEmpty {
+            state.vaccines.filter { !state.completedVaccines.containsKey(it.id) && it.id != pinnedId }
+        }
+    }
+    val filtered = remember(state.vaccines, state.completedVaccines, filterMode, remainingPriority) {
         when (filterMode) {
-            "priority" -> priorityVaccines.ifEmpty { state.vaccines.filter { !state.completedVaccines.containsKey(it.id) } }
+            "priority" -> remainingPriority
             "todo" -> state.vaccines.filter { !state.completedVaccines.containsKey(it.id) }
             "done" -> state.vaccines.filter { state.completedVaccines.containsKey(it.id) }
             else -> state.vaccines
@@ -1032,7 +1016,7 @@ private fun VaccinesPane(state: ThaiKyUiState, isTablet: Boolean, onToggleVaccin
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        priorityVaccines.firstOrNull()?.let { nextVac ->
+        if (pinnedNextVaccine != null) {
             item {
                 Surface(
                     shape = RoundedCornerShape(24.dp),
@@ -1040,16 +1024,35 @@ private fun VaccinesPane(state: ThaiKyUiState, isTablet: Boolean, onToggleVaccin
                     border = BorderStroke(1.5.dp, semantic.heroBorder)
                 ) {
                     Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = if (babyAge != null) "Mũi ưu tiên theo tuổi bé (${babyAge.months} tháng · Mốc ${nextVac.ageGroup})" else "Mũi tiêm tiếp theo (${nextVac.ageGroup})",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = semantic.onMintContainer,
-                            fontWeight = FontWeight.ExtraBold
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Icon(Icons.Outlined.Vaccines, contentDescription = null, modifier = Modifier.size(16.dp), tint = semantic.onMintContainer)
+                                Text(
+                                    text = "Đã xong ${state.completedVaccines.size}/${state.vaccines.size} mũi",
+                                    style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                    color = semantic.onMintContainer,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            }
+                            Text(
+                                text = if (babyAge != null) "Ưu tiên · ${pinnedNextVaccine.ageGroup}" else pinnedNextVaccine.ageGroup,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        LinearProgressIndicator(
+                            progress = { vaccineProgress },
+                            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50))
                         )
-                        Text(nextVac.name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-                        Text("Phòng: ${nextVac.disease}", style = MaterialTheme.typography.bodySmall, color = semantic.onMintContainer)
+                        Text(pinnedNextVaccine.name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                        Text("Phòng: ${pinnedNextVaccine.disease}", style = MaterialTheme.typography.bodySmall, color = semantic.onMintContainer)
                         Button(
-                            onClick = { onToggleVaccine(nextVac.id) },
+                            onClick = { onToggleVaccine(pinnedNextVaccine.id) },
                             modifier = Modifier.fillMaxWidth().height(44.dp),
                             shape = RoundedCornerShape(14.dp)
                         ) {
@@ -1060,25 +1063,26 @@ private fun VaccinesPane(state: ThaiKyUiState, isTablet: Boolean, onToggleVaccin
                     }
                 }
             }
-        }
-        item {
-            Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Outlined.Vaccines, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Text("Tiêm chủng đã xong ${state.completedVaccines.size}/${state.vaccines.size} mũi", style = MaterialTheme.typography.titleSmall)
+        } else {
+            item {
+                Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Outlined.Vaccines, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Text("Tiêm chủng đã xong ${state.completedVaccines.size}/${state.vaccines.size} mũi", style = MaterialTheme.typography.titleSmall)
+                        }
+                        LinearProgressIndicator(
+                            progress = { vaccineProgress },
+                            modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(50))
+                        )
                     }
-                    LinearProgressIndicator(
-                        progress = { vaccineProgress },
-                        modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(50))
-                    )
                 }
             }
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val tabs = listOf(
-                    "priority" to "Ưu tiên (${priorityVaccines.size})",
+                    "priority" to "Kế tiếp (${remainingPriority.size})",
                     "all" to "Tất cả (${state.vaccines.size})",
                     "todo" to "Chưa tiêm",
                     "done" to "Đã tiêm"

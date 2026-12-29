@@ -289,14 +289,7 @@ private fun SettingsProfilePane(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("Ảnh đại diện 2 chế độ", style = MaterialTheme.typography.headlineSmall)
-                            Text(
-                                "Tự đổi giữa ảnh Mẹ (Thai kỳ) và Bé (Nuôi con).",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        Text("Ảnh đại diện 2 chế độ", style = MaterialTheme.typography.headlineSmall)
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -370,7 +363,7 @@ private fun SettingsProfilePane(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("Material You", style = MaterialTheme.typography.titleSmall)
-                                Text("Theo bảng màu hệ thống", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Màu theo máy", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Switch(checked = state.dynamicColorEnabled, onCheckedChange = onSetDynamicColor)
                         }
