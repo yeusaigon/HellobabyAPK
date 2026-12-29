@@ -73,6 +73,57 @@ enum class QuickLogKind(val label: String, val icon: ImageVector) {
     FINANCE("Chi tiêu", Icons.Outlined.Wallet)
 }
 
+fun quickLogKindsFor(
+    isPostpartum: Boolean,
+    showQuickCareLog: Boolean,
+    initialKind: QuickLogKind? = null,
+    editingGrowth: GrowthEntry? = null
+): List<QuickLogKind> {
+    val base = when {
+        isPostpartum && showQuickCareLog -> listOf(
+            QuickLogKind.MILK_BOTTLE,
+            QuickLogKind.MILK_BREAST,
+            QuickLogKind.SLEEP,
+            QuickLogKind.DIAPER,
+            QuickLogKind.BABY_GROWTH,
+            QuickLogKind.MOTHER_WEIGHT,
+            QuickLogKind.MEAL,
+            QuickLogKind.FINANCE
+        )
+        isPostpartum -> listOf(
+            QuickLogKind.BABY_GROWTH,
+            QuickLogKind.MOTHER_WEIGHT,
+            QuickLogKind.BP,
+            QuickLogKind.BS,
+            QuickLogKind.MEAL,
+            QuickLogKind.FINANCE
+        )
+        showQuickCareLog -> listOf(
+            QuickLogKind.BP,
+            QuickLogKind.BS,
+            QuickLogKind.MEAL,
+            QuickLogKind.FINANCE,
+            QuickLogKind.MOTHER_WEIGHT,
+            QuickLogKind.MILK_BOTTLE,
+            QuickLogKind.SLEEP,
+            QuickLogKind.DIAPER
+        )
+        else -> listOf(
+            QuickLogKind.BP,
+            QuickLogKind.BS,
+            QuickLogKind.MEAL,
+            QuickLogKind.FINANCE,
+            QuickLogKind.MOTHER_WEIGHT
+        )
+    }
+    val required = if (editingGrowth != null) QuickLogKind.BABY_GROWTH else initialKind
+    return if (required != null && !base.contains(required)) {
+        listOf(required) + base.dropLast(1)
+    } else {
+        base
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuickLogBottomSheet(
@@ -92,36 +143,13 @@ fun QuickLogBottomSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val haptic = LocalHapticFeedback.current
 
-    val orderedOptions = remember(isPostpartum, initialKind, editingGrowth) {
-        val base = if (isPostpartum) {
-            listOf(
-                QuickLogKind.MILK_BOTTLE,
-                QuickLogKind.MILK_BREAST,
-                QuickLogKind.SLEEP,
-                QuickLogKind.DIAPER,
-                QuickLogKind.BABY_GROWTH,
-                QuickLogKind.MOTHER_WEIGHT,
-                QuickLogKind.MEAL,
-                QuickLogKind.FINANCE
-            )
-        } else {
-            listOf(
-                QuickLogKind.BP,
-                QuickLogKind.BS,
-                QuickLogKind.MEAL,
-                QuickLogKind.FINANCE,
-                QuickLogKind.MOTHER_WEIGHT,
-                QuickLogKind.MILK_BOTTLE,
-                QuickLogKind.SLEEP,
-                QuickLogKind.DIAPER
-            )
-        }
-        val required = if (editingGrowth != null) QuickLogKind.BABY_GROWTH else initialKind
-        if (required != null && !base.contains(required)) {
-            listOf(required) + base.dropLast(1)
-        } else {
-            base
-        }
+    val orderedOptions = remember(isPostpartum, state.showQuickCareLog, initialKind, editingGrowth) {
+        quickLogKindsFor(
+            isPostpartum = isPostpartum,
+            showQuickCareLog = state.showQuickCareLog,
+            initialKind = initialKind,
+            editingGrowth = editingGrowth
+        )
     }
 
     var selectedKind by remember(initialKind, editingGrowth, isPostpartum) {
@@ -207,7 +235,8 @@ fun QuickLogBottomSheet(
             }
 
             if (editingGrowth == null) {
-                orderedOptions.chunked(4).forEach { rowItems ->
+                val columns = if (orderedOptions.size <= 6) 3 else 4
+                orderedOptions.chunked(columns).forEach { rowItems ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -245,6 +274,9 @@ fun QuickLogBottomSheet(
                                     )
                                 }
                             }
+                        }
+                        repeat(columns - rowItems.size) {
+                            Spacer(modifier = Modifier.weight(1f))
                         }
                     }
                 }

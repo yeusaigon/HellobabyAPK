@@ -5,9 +5,11 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -53,10 +55,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -68,6 +73,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -120,6 +126,7 @@ fun TodayScreen(
 
     val todayPrefix = remember { LocalDate.now().toString() }
     var showWhoTableSheet by remember { mutableStateOf(false) }
+    var showAvatarZoomDialog by remember { mutableStateOf(false) }
     val babyCurrentExactAgeMonths = remember(state.profile.babyInfo.dob, todayPrefix) {
         PregnancyCalculator.computeExactAgeMonths(state.profile.babyInfo.dob, todayPrefix)
     }
@@ -169,25 +176,32 @@ fun TodayScreen(
         ) {
             // 1. SINGLE BIG CENTERPIECE AVATAR STRIP (NO duplicate TopBar avatar, NO external mode pill!)
             item {
-                val avatarSize = if (isTablet) 86.dp else 78.dp
+                val avatarSize = when (widthTier) {
+                    ScreenWidthTier.COMPACT_PHONE -> 82.dp
+                    ScreenWidthTier.PHONE -> 92.dp
+                    else -> 102.dp
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(22.dp))
-                        .bouncyClick(pressedScale = 0.98f, onClick = onOpenSettings)
                         .padding(vertical = 4.dp, horizontal = 2.dp),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(contentAlignment = Alignment.BottomEnd) {
+                    Box(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .bouncyClick(pressedScale = 0.94f) { showAvatarZoomDialog = true },
+                        contentAlignment = Alignment.BottomEnd
+                    ) {
                         ProfileAvatarOrLogo(
                             avatarBase64 = state.profile.activeAvatarBase64(),
-                            contentDescription = "Ảnh đại diện",
+                            contentDescription = "Ảnh đại diện — chạm để phóng to",
                             modifier = Modifier.size(avatarSize),
                             rainbowRing = true
                         )
                         Surface(
-                            modifier = Modifier.size(24.dp),
+                            modifier = Modifier.size(26.dp),
                             shape = CircleShape,
                             color = if (isPostpartum) semantic.goldAccent else MaterialTheme.colorScheme.primary,
                             border = BorderStroke(2.dp, MaterialTheme.colorScheme.background)
@@ -197,13 +211,20 @@ fun TodayScreen(
                                     imageVector = Icons.Outlined.AutoAwesome,
                                     contentDescription = null,
                                     tint = Color.White,
-                                    modifier = Modifier.size(13.dp)
+                                    modifier = Modifier.size(14.dp)
                                 )
                             }
                         }
                     }
 
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(18.dp))
+                            .bouncyClick(pressedScale = 0.98f, onClick = onOpenSettings)
+                            .padding(vertical = 4.dp, horizontal = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
                         Text(
                             text = if (isPostpartum) state.profile.babyInfo.name else state.profile.motherName,
                             style = MaterialTheme.typography.headlineMedium,
@@ -472,7 +493,7 @@ fun TodayScreen(
                 // 1. LIVE TIMER ACTIVE BANNER WITH BREATHING PULSE
                 item {
                     AnimatedVisibility(
-                        visible = state.activeTimerType != null,
+                        visible = state.showQuickCareLog && state.activeTimerType != null,
                         enter = fadeIn() + expandVertically(),
                         exit = fadeOut() + shrinkVertically()
                     ) {
@@ -590,10 +611,14 @@ fun TodayScreen(
                                                 }
                                                 if (!statusPart.isNullOrBlank()) {
                                                     append(statusPart)
-                                                    append(" · ")
+                                                    if (state.showQuickCareLog) append(" · ")
                                                 }
-                                                append(if (lastFeedAgo != null) "Bú $lastFeedAgo" else "Chưa ghi cữ bú")
-                                                if (lastDiaperAgo != null) append(" · Tã $lastDiaperAgo")
+                                                if (state.showQuickCareLog) {
+                                                    append(if (lastFeedAgo != null) "Bú $lastFeedAgo" else "Chưa ghi cữ bú")
+                                                    if (lastDiaperAgo != null) append(" · Tã $lastDiaperAgo")
+                                                } else if (statusPart.isNullOrBlank()) {
+                                                    append("Cập nhật cân nặng & chiều cao cho bé")
+                                                }
                                             },
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.primary
@@ -779,14 +804,25 @@ fun TodayScreen(
                 val bentoSection: @Composable () -> Unit = {
                     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            BentoMetricTile(
-                                label = "Hôm nay",
-                                value = "${todayBottleMl}ml + ${todayBreastMin}p",
-                                sub = "Ngủ ${todaySleepMin / 60}h${todaySleepMin % 60}p · $todayDiapers tã",
-                                containerColor = semantic.blueContainer,
-                                labelColor = semantic.onBlueContainer,
-                                modifier = Modifier.weight(1f)
-                            ) { onOpenTrackingTab(0) }
+                            if (state.showQuickCareLog) {
+                                BentoMetricTile(
+                                    label = "Hôm nay",
+                                    value = "${todayBottleMl}ml + ${todayBreastMin}p",
+                                    sub = "Ngủ ${todaySleepMin / 60}h${todaySleepMin % 60}p · $todayDiapers tã",
+                                    containerColor = semantic.blueContainer,
+                                    labelColor = semantic.onBlueContainer,
+                                    modifier = Modifier.weight(1f)
+                                ) { onOpenTrackingTab(0) }
+                            } else {
+                                BentoMetricTile(
+                                    label = "Huyết áp / Đường",
+                                    value = state.latestBpText ?: state.latestBsText ?: "Chưa đo",
+                                    sub = if (state.latestBpText != null && state.latestBsText != null) "ĐH ${state.latestBsText}" else "Theo dõi mẹ",
+                                    containerColor = semantic.blueContainer,
+                                    labelColor = semantic.onBlueContainer,
+                                    modifier = Modifier.weight(1f)
+                                ) { onOpenTrackingTab(2) }
+                            }
 
                             BentoMetricTile(
                                 label = "Sơ sinh",
@@ -843,10 +879,16 @@ fun TodayScreen(
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                                 whoHeroCard()
-                                quickTapSection()
+                                if (state.showQuickCareLog) {
+                                    quickTapSection()
+                                } else {
+                                    visitSummaryStrip()
+                                }
                             }
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                                visitSummaryStrip()
+                                if (state.showQuickCareLog) {
+                                    visitSummaryStrip()
+                                }
                                 bentoSection()
                                 redAlertCard()
                             }
@@ -854,7 +896,9 @@ fun TodayScreen(
                     }
                 } else {
                     item { whoHeroCard() }
-                    item { quickTapSection() }
+                    if (state.showQuickCareLog) {
+                        item { quickTapSection() }
+                    }
                     item { visitSummaryStrip() }
                     item { bentoSection() }
                     item { redAlertCard() }
@@ -869,6 +913,116 @@ fun TodayScreen(
                 babyExactAgeMonths = babyCurrentExactAgeMonths,
                 onDismiss = { showWhoTableSheet = false }
             )
+        }
+
+        if (showAvatarZoomDialog) {
+            AvatarSpringZoomDialog(
+                avatarBase64 = state.profile.activeAvatarBase64(),
+                displayName = if (isPostpartum) state.profile.babyInfo.name else state.profile.motherName,
+                subtitle = if (isPostpartum) {
+                    val genderLbl = if (state.profile.babyInfo.gender == "boy") "Bé trai" else "Bé gái"
+                    listOfNotNull(babyAge?.ageDisplay, genderLbl).joinToString(" · ")
+                } else {
+                    "Tuần ${state.progress.currentWeek} · Dự sinh ${state.progress.dueDateFormatted}"
+                },
+                onDismiss = { showAvatarZoomDialog = false },
+                onChangeAvatar = {
+                    showAvatarZoomDialog = false
+                    onOpenSettings()
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun AvatarSpringZoomDialog(
+    avatarBase64: String,
+    displayName: String,
+    subtitle: String,
+    onDismiss: () -> Unit,
+    onChangeAvatar: () -> Unit
+) {
+    var popped by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { popped = true }
+    val popScale by animateFloatAsState(
+        targetValue = if (popped) 1f else 0.58f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "avatarSpringPop"
+    )
+    val semantic = LocalSemanticColors.current
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.65f))
+                .bouncyClick(pressedScale = 1f, onClick = onDismiss)
+                .padding(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Surface(
+                modifier = Modifier
+                    .widthIn(max = 360.dp)
+                    .fillMaxWidth()
+                    .graphicsLayer {
+                        scaleX = popScale
+                        scaleY = popScale
+                    },
+                shape = RoundedCornerShape(30.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.5.dp, semantic.heroBorder)
+            ) {
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    ProfileAvatarOrLogo(
+                        avatarBase64 = avatarBase64,
+                        contentDescription = displayName,
+                        modifier = Modifier.size(210.dp),
+                        rainbowRing = true
+                    )
+                    Text(
+                        text = displayName,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        FilledTonalButton(
+                            onClick = onDismiss,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text("Đóng")
+                        }
+                        Button(
+                            onClick = onChangeAvatar,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text("Đổi ảnh")
+                        }
+                    }
+                }
+            }
         }
     }
 }

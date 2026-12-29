@@ -119,6 +119,7 @@ fun SettingsScreen(
     onToggleMode: () -> Unit,
     onSetThemeMode: (AppThemeMode) -> Unit,
     onSetDynamicColor: (Boolean) -> Unit,
+    onSetShowQuickCareLog: (Boolean) -> Unit,
     onUpdateModeAvatar: (Uri, Boolean) -> Unit,
     onSaveMotherByWeek: (String, Int) -> Unit,
     onSaveMotherMedical: (String, String, String, String, String) -> Unit,
@@ -180,6 +181,7 @@ fun SettingsScreen(
                     onToggleMode = onToggleMode,
                     onSetThemeMode = onSetThemeMode,
                     onSetDynamicColor = onSetDynamicColor,
+                    onSetShowQuickCareLog = onSetShowQuickCareLog,
                     onUpdateModeAvatar = onUpdateModeAvatar,
                     onSaveMotherByWeek = onSaveMotherByWeek,
                     onSaveMotherMedical = onSaveMotherMedical,
@@ -209,6 +211,7 @@ private fun SettingsProfilePane(
     onToggleMode: () -> Unit,
     onSetThemeMode: (AppThemeMode) -> Unit,
     onSetDynamicColor: (Boolean) -> Unit,
+    onSetShowQuickCareLog: (Boolean) -> Unit,
     onUpdateModeAvatar: (Uri, Boolean) -> Unit,
     onSaveMotherByWeek: (String, Int) -> Unit,
     onSaveMotherMedical: (String, String, String, String, String) -> Unit,
@@ -371,6 +374,24 @@ private fun SettingsProfilePane(
                             }
                             Switch(checked = state.dynamicColorEnabled, onCheckedChange = onSetDynamicColor)
                         }
+                    }
+
+                    HorizontalDivider(color = semantic.hairlineBorder)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                            Text("Ghi nhanh Bú / Tã / Giấc ngủ", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                "Hiện nút Bú bình, Bú mẹ, Thay tã, Ngủ trên trang chủ",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(checked = state.showQuickCareLog, onCheckedChange = onSetShowQuickCareLog)
                     }
                 }
             }

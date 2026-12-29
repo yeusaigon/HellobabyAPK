@@ -76,6 +76,7 @@ data class ThaiKyUiState(
     val settingsTab: Int = 0,
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val dynamicColorEnabled: Boolean = false,
+    val showQuickCareLog: Boolean = false,
     val growthStandard: GrowthStandardMode = GrowthStandardMode.VIETNAM_MOH,
     val profile: PregnancyProfile = PregnancyProfile(),
     val progress: PregnancyProgress = PregnancyCalculator.calculateProgress(null),
@@ -162,6 +163,7 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.value = ThaiKyUiState(
             themeMode = store.loadThemeMode(),
             dynamicColorEnabled = store.loadDynamicColor(),
+            showQuickCareLog = store.loadShowQuickCareLog(),
             growthStandard = store.loadGrowthStandard(),
             profile = profile,
             progress = progress,
@@ -467,6 +469,21 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
     fun setGrowthStandardMode(mode: GrowthStandardMode) {
         store.saveGrowthStandard(mode)
         _uiState.update { it.copy(growthStandard = mode) }
+    }
+
+    fun setShowQuickCareLog(enabled: Boolean) {
+        store.saveShowQuickCareLog(enabled)
+        if (!enabled) {
+            liveTimerJob?.cancel()
+            liveTimerJob = null
+        }
+        _uiState.update {
+            it.copy(
+                showQuickCareLog = enabled,
+                activeTimerType = if (enabled) it.activeTimerType else null,
+                activeTimerSeconds = if (enabled) it.activeTimerSeconds else 0
+            )
+        }
     }
 
     fun toggleMode() {
@@ -791,8 +808,8 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
             val app = getApplication<Application>()
             val (verName, verCode) = runCatching {
                 val info = app.packageManager.getPackageInfo(app.packageName, 0)
-                (info.versionName ?: "2.6.0") to PackageInfoCompat.getLongVersionCode(info)
-            }.getOrDefault("2.6.0" to 15L)
+                (info.versionName ?: "2.7.0") to PackageInfoCompat.getLongVersionCode(info)
+            }.getOrDefault("2.7.0" to 16L)
 
             val result = withContext(Dispatchers.IO) {
                 GitHubUpdateChecker.checkLatestRelease(app, verName, verCode, manual, ignoreThrottle)

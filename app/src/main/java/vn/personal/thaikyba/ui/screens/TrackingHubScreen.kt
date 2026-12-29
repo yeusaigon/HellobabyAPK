@@ -5,8 +5,10 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -31,6 +34,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Favorite
@@ -71,8 +75,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -308,14 +319,126 @@ private fun UnifiedHealthAndCheckupsPane(
     onOpenQuickLog: (QuickLogKind, GrowthEntry?) -> Unit,
     onDeleteVital: (String) -> Unit
 ) {
+    val semantic = LocalSemanticColors.current
     var showBpGuide by remember { mutableStateOf(false) }
     var showBsGuide by remember { mutableStateOf(false) }
+    val bpLogs = remember(state.healthVitals) {
+        state.healthVitals.filter { it.type == "bp" && it.systolic > 0 }.takeLast(8)
+    }
+    val latestBp = bpLogs.lastOrNull()
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // Visual Blood Pressure Color-Zone Scale + Inline Blood Sugar Reference
+        item {
+            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, semantic.hairlineBorder)
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = latestBp?.let { "Huyết áp gần nhất: ${it.systolic}/${it.diastolic} mmHg" } ?: "Ngưỡng Huyết áp & Đường huyết",
+                                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                            Text(
+                                text = when {
+                                    latestBp == null -> "Chạm nút bên dưới để ghi chỉ số"
+                                    latestBp.systolic >= 140 || latestBp.diastolic >= 90 -> "Cảnh báo ≥ 140/90 — liên hệ bác sĩ sớm"
+                                    latestBp.systolic >= 120 || latestBp.diastolic >= 80 -> "Cận cao — theo dõi lại sau nghỉ ngơi"
+                                    else -> "Bình thường (< 120/80 mmHg)"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = when {
+                                    latestBp == null -> MaterialTheme.colorScheme.onSurfaceVariant
+                                    latestBp.systolic >= 140 || latestBp.diastolic >= 90 -> MaterialTheme.colorScheme.error
+                                    latestBp.systolic >= 120 || latestBp.diastolic >= 80 -> semantic.warning
+                                    else -> semantic.success
+                                }
+                            )
+                        }
+                    }
+
+                    // 3-zone Blood Pressure Scale Bar
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        val bpZone = when {
+                            latestBp == null -> -1
+                            latestBp.systolic >= 140 || latestBp.diastolic >= 90 -> 2
+                            latestBp.systolic >= 120 || latestBp.diastolic >= 80 -> 1
+                            else -> 0
+                        }
+                        listOf(
+                            Triple("< 120/80", "Bình thường", semantic.mintContainer to semantic.onMintContainer),
+                            Triple("120–139", "Theo dõi", semantic.amberContainer to semantic.onAmberContainer),
+                            Triple("≥ 140/90", "Nguy cơ cao", MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer)
+                        ).forEachIndexed { idx, (num, desc, colors) ->
+                            val active = bpZone == idx
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .background(colors.first)
+                                    .then(if (active) Modifier.border(1.5.dp, colors.second, RoundedCornerShape(6.dp)) else Modifier)
+                                    .padding(horizontal = 4.dp, vertical = 6.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(num, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.ExtraBold, color = colors.second, maxLines = 1)
+                                Text(desc, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp), color = colors.second, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+
+                    if (bpLogs.size >= 2) {
+                        val lineCol = MaterialTheme.colorScheme.primary
+                        val dotCol = MaterialTheme.colorScheme.tertiary
+                        Canvas(modifier = Modifier.fillMaxWidth().height(54.dp)) {
+                            val minSys = (bpLogs.minOf { it.systolic } - 10).coerceAtLeast(60).toFloat()
+                            val maxSys = (bpLogs.maxOf { it.systolic } + 10).coerceAtLeast(150).toFloat()
+                            val pad = 8.dp.toPx()
+                            val w = size.width - pad * 2
+                            val h = size.height - pad * 2
+                            val path = Path()
+                            bpLogs.forEachIndexed { idx, item ->
+                                val x = pad + w * idx / (bpLogs.size - 1).toFloat()
+                                val y = pad + h * (1f - ((item.systolic - minSys) / (maxSys - minSys)).coerceIn(0f, 1f))
+                                if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                            }
+                            drawPath(path, color = lineCol, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
+                            bpLogs.forEachIndexed { idx, item ->
+                                val x = pad + w * idx / (bpLogs.size - 1).toFloat()
+                                val y = pad + h * (1f - ((item.systolic - minSys) / (maxSys - minSys)).coerceIn(0f, 1f))
+                                drawCircle(color = if (idx == bpLogs.lastIndex) dotCol else lineCol, radius = if (idx == bpLogs.lastIndex) 4.dp.toPx() else 2.8.dp.toPx(), center = Offset(x, y))
+                            }
+                        }
+                    }
+
+                    // Inline Blood Sugar Reference Strip (3 pills always visible without needing modal)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("Đói < 5.1" to "mmol/L", "Sau 1h < 7.8" to "mmol/L", "Sau 2h < 6.7" to "mmol/L").forEach { (title, unit) ->
+                            Surface(
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerLowest
+                            ) {
+                                Column(modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(title, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+                                    Text(unit, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(onClick = { onOpenQuickLog(QuickLogKind.BP, null) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) {
@@ -437,6 +560,7 @@ private fun HospitalBagPane(
     onAddItem: (String, String) -> Unit
 ) {
     var showAdd by remember { mutableStateOf(false) }
+    var catFilter by remember { mutableStateOf("all") }
     val done = state.hospitalBagItems.count { it.isChecked }
     val total = state.hospitalBagItems.size.coerceAtLeast(1)
     val animatedProgress by animateFloatAsState(
@@ -444,6 +568,9 @@ private fun HospitalBagPane(
         animationSpec = spring(stiffness = Spring.StiffnessLow),
         label = "bagProgress"
     )
+    val filteredBag = remember(state.hospitalBagItems, catFilter) {
+        if (catFilter == "all") state.hospitalBagItems else state.hospitalBagItems.filter { it.category == catFilter }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -470,8 +597,29 @@ private fun HospitalBagPane(
             }
         }
 
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val cats = listOf(
+                    "all" to "Tất cả (${state.hospitalBagItems.size})",
+                    "giay-to" to "Giấy tờ",
+                    "cho-me" to "Cho Mẹ",
+                    "cho-be" to "Cho Bé",
+                    "khac" to "Khác"
+                )
+                items(cats) { (k, lbl) ->
+                    val catDone = if (k == "all") done else state.hospitalBagItems.count { it.category == k && it.isChecked }
+                    val catTotal = if (k == "all") state.hospitalBagItems.size else state.hospitalBagItems.count { it.category == k }
+                    FilterChip(
+                        selected = catFilter == k,
+                        onClick = { catFilter = k },
+                        label = { Text(if (k == "all") lbl else "$lbl ($catDone/$catTotal)", maxLines = 1) }
+                    )
+                }
+            }
+        }
+
         if (!isTablet) {
-            items(state.hospitalBagItems, key = { it.id }) { item ->
+            items(filteredBag, key = { it.id }) { item ->
                 Surface(
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { onToggleItem(item.id) },
                     shape = RoundedCornerShape(18.dp),
@@ -496,7 +644,7 @@ private fun HospitalBagPane(
                 }
             }
         } else {
-            items(state.hospitalBagItems.chunked(2), key = { "brow_${it.first().id}" }) { rowItems ->
+            items(filteredBag.chunked(2), key = { "brow_${it.first().id}" }) { rowItems ->
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     rowItems.forEach { item ->
                         Surface(
@@ -858,9 +1006,16 @@ private fun GrowthBadgePill(prefix: String, analysis: PercentileAnalysis) {
 @Composable
 private fun VaccinesPane(state: ThaiKyUiState, isTablet: Boolean, onToggleVaccine: (String) -> Unit) {
     val semantic = LocalSemanticColors.current
-    var filterMode by remember { mutableStateOf("all") }
-    val filtered = remember(state.vaccines, state.completedVaccines, filterMode) {
+    var filterMode by remember { mutableStateOf("priority") }
+    val babyAge = remember(state.profile.babyInfo.dob) {
+        PregnancyCalculator.computeBabyAgeDetails(state.profile.babyInfo.dob)
+    }
+    val priorityVaccines = remember(state.vaccines, state.completedVaccines, babyAge) {
+        PregnancyCalculator.pickPriorityVaccines(state.vaccines, state.completedVaccines, babyAge?.months)
+    }
+    val filtered = remember(state.vaccines, state.completedVaccines, filterMode, priorityVaccines) {
         when (filterMode) {
+            "priority" -> priorityVaccines.ifEmpty { state.vaccines.filter { !state.completedVaccines.containsKey(it.id) } }
             "todo" -> state.vaccines.filter { !state.completedVaccines.containsKey(it.id) }
             "done" -> state.vaccines.filter { state.completedVaccines.containsKey(it.id) }
             else -> state.vaccines
@@ -877,6 +1032,35 @@ private fun VaccinesPane(state: ThaiKyUiState, isTablet: Boolean, onToggleVaccin
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        priorityVaccines.firstOrNull()?.let { nextVac ->
+            item {
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = semantic.mintContainer,
+                    border = BorderStroke(1.5.dp, semantic.heroBorder)
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = if (babyAge != null) "Mũi ưu tiên theo tuổi bé (${babyAge.months} tháng · Mốc ${nextVac.ageGroup})" else "Mũi tiêm tiếp theo (${nextVac.ageGroup})",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = semantic.onMintContainer,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(nextVac.name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                        Text("Phòng: ${nextVac.disease}", style = MaterialTheme.typography.bodySmall, color = semantic.onMintContainer)
+                        Button(
+                            onClick = { onToggleVaccine(nextVac.id) },
+                            modifier = Modifier.fillMaxWidth().height(44.dp),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Đã tiêm hôm nay")
+                        }
+                    }
+                }
+            }
+        }
         item {
             Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -892,10 +1076,16 @@ private fun VaccinesPane(state: ThaiKyUiState, isTablet: Boolean, onToggleVaccin
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = filterMode == "all", onClick = { filterMode = "all" }, label = { Text("Tất cả") })
-                FilterChip(selected = filterMode == "todo", onClick = { filterMode = "todo" }, label = { Text("Chưa tiêm") })
-                FilterChip(selected = filterMode == "done", onClick = { filterMode = "done" }, label = { Text("Đã tiêm") })
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val tabs = listOf(
+                    "priority" to "Ưu tiên (${priorityVaccines.size})",
+                    "all" to "Tất cả (${state.vaccines.size})",
+                    "todo" to "Chưa tiêm",
+                    "done" to "Đã tiêm"
+                )
+                items(tabs) { (k, lbl) ->
+                    FilterChip(selected = filterMode == k, onClick = { filterMode = k }, label = { Text(lbl, maxLines = 1) })
+                }
             }
         }
         if (!isTablet) {

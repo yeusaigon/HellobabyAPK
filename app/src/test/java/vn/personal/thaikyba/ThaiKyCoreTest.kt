@@ -16,6 +16,9 @@ import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.data.PregnancyProfile
 import vn.personal.thaikyba.data.ThaiKyDataRepository
 import vn.personal.thaikyba.data.VisitNote
+import vn.personal.thaikyba.ui.ThaiKyUiState
+import vn.personal.thaikyba.ui.screens.QuickLogKind
+import vn.personal.thaikyba.ui.screens.quickLogKindsFor
 import vn.personal.thaikyba.ui.screens.shouldConsumeViewerTransform
 import vn.personal.thaikyba.ui.theme.ScreenWidthTier
 import vn.personal.thaikyba.ui.theme.computeScreenWidthTier
@@ -569,5 +572,44 @@ class ThaiKyCoreTest {
         )
         assertEquals("BMI/Tuổi", tallHeavyBoy8y.proportionKindLabel)
         assertEquals("To cao cân đối", tallHeavyBoy8y.weightAnalysis?.label)
+    }
+
+    @Test
+    fun `showQuickCareLog defaults to false and quickLogKindsFor omits bottle breast sleep diaper when hidden`() {
+        val defaultState = ThaiKyUiState()
+        assertFalse(defaultState.showQuickCareLog)
+
+        val hiddenPostpartum = quickLogKindsFor(isPostpartum = true, showQuickCareLog = false)
+        assertFalse(hiddenPostpartum.contains(QuickLogKind.MILK_BOTTLE))
+        assertFalse(hiddenPostpartum.contains(QuickLogKind.MILK_BREAST))
+        assertFalse(hiddenPostpartum.contains(QuickLogKind.SLEEP))
+        assertFalse(hiddenPostpartum.contains(QuickLogKind.DIAPER))
+        assertTrue(hiddenPostpartum.contains(QuickLogKind.BABY_GROWTH))
+        assertTrue(hiddenPostpartum.contains(QuickLogKind.BP))
+
+        val visiblePostpartum = quickLogKindsFor(isPostpartum = true, showQuickCareLog = true)
+        assertTrue(visiblePostpartum.contains(QuickLogKind.MILK_BOTTLE))
+        assertTrue(visiblePostpartum.contains(QuickLogKind.MILK_BREAST))
+        assertTrue(visiblePostpartum.contains(QuickLogKind.SLEEP))
+        assertTrue(visiblePostpartum.contains(QuickLogKind.DIAPER))
+    }
+
+    @Test
+    fun `pickPriorityVaccines parses Vietnamese age strings and prioritizes due vaccines for baby age`() {
+        val candidates = listOf(
+            File("src/main/assets/thaiky_data.json"),
+            File("app/src/main/assets/thaiky_data.json")
+        )
+        val dataset = candidates.first { it.exists() }.inputStream().use { ThaiKyDataRepository.parseJsonStream(it) }
+
+        assertEquals(0, PregnancyCalculator.parseVaccineMinAgeMonths("Sơ sinh"))
+        assertEquals(9, PregnancyCalculator.parseVaccineMinAgeMonths("9 tháng"))
+        assertEquals(108, PregnancyCalculator.parseVaccineMinAgeMonths("9 - 17 tuổi"))
+
+        val completed = mapOf("bcg" to "2026-02-01", "hepb_0" to "2026-02-01")
+        val priorityAt9m = PregnancyCalculator.pickPriorityVaccines(dataset.vaccines, completed, babyAgeMonths = 9)
+        assertTrue(priorityAt9m.none { it.id == "bcg" || it.id == "hepb_0" })
+        assertTrue(priorityAt9m.any { it.ageGroup == "9 tháng" })
+        assertTrue(priorityAt9m.none { PregnancyCalculator.parseVaccineMinAgeMonths(it.ageGroup) > 10 })
     }
 }

@@ -1,5 +1,19 @@
 # Changelog — Hello Baby Android
 
+## [2.7.0] - 2026-12-29 (versionCode: 16)
+### Tinh giản toàn diện cho mẹ bận, Avatar nảy phóng to & Cẩm nang Infographic
+- **Tùy chọn ẩn/hiện Ghi nhanh Bú / Tã / Giấc ngủ trong Cài đặt (`SettingsScreen.kt`, `TodayScreen.kt`, `QuickLogBottomSheet.kt`):**
+  - Mặc định ẩn mục *Ghi nhanh* (*Bú bình, Bú mẹ, Thay tã, Giấc ngủ*), thanh hẹn giờ sống và dòng nhắc *"Chưa ghi cữ bú"* khỏi Trang chủ; ô thống kê đầu tiên đổi sang **Huyết áp / Đường** theo dõi sức khỏe mẹ; nút `+` lọc gọn còn 6 mục cốt lõi (`3×2`).
+  - Bổ sung công tắc **`Ghi nhanh Bú / Tã / Giấc ngủ`** trong *Cài đặt → Chế độ & Giao diện* (`KEY_SHOW_QUICK_CARE_LOG`).
+- **Vùng Avatar lớn hơn & Hiệu ứng nảy phóng to (`TodayScreen.kt`):**
+  - Tăng cỡ Avatar Trang chủ (`82dp` / `92dp` / `102dp` tablet), chạm trực tiếp vào ảnh để bật hộp thoại **Spring bounce** phóng to `210dp` kèm nút `Đổi ảnh` / `Đóng`.
+- **Cẩm nang đồ họa hóa thành Infographic (`KnowledgeVisualComponents.kt`, `KnowledgeHubScreen.kt`):**
+  - Ghim & mở sẵn **Mốc hiện tại của bé** kèm **Vòng tròn nhịp sinh hoạt 24h E.A.S.Y** + lưới kỹ năng `2×2`; bệnh **Sốt** có **Thước nhiệt kế 3 vùng màu** (`<37.5` · `37.5–38.4` · `≥38.5°C`), các bước xử lý dạng **Timeline `1 → 2 → 3`** và bảng tách đôi **Nhận biết vs Tuyệt đối tránh**; *42 tuần* có **Thanh 3 Tam cá nguyệt**; *Dinh dưỡng* có **thanh phân bố 3 màu**; *Kiêng kỵ* chuyển thành **thẻ so sánh 2 cột Dân gian vs Y khoa**.
+- **Theo dõi & Sổ khám 1 chạm (`TrackingHubScreen.kt`, `FinanceVisitsScreen.kt`, `PregnancyCalculator.kt`):**
+  - Ghim thẻ **Mũi tiêm ưu tiên theo tuổi bé** kèm nút **`✓ Đã tiêm hôm nay`** 1 chạm (`pickPriorityVaccines`), thước màu **Huyết áp + xu hướng mini + dải ngưỡng Đường huyết** hiện trực tiếp, lọc **4 nhóm Giỏ đồ đi sinh** (`Giấy tờ · Cho Mẹ · Cho Bé · Khác`).
+  - Rút gọn form **Thêm phiếu khám** còn 2 ô cốt lõi + chip lý do/mệnh giá nhanh (`200k / 500k / 1tr / 1.5tr`) và thanh tỷ lệ đồ họa **Khám bệnh vs Mua sắm**.
+- Mở rộng `ThaiKyCoreTest` lên **23/23 JUnit tests**.
+
 ## [2.6.0] - 2026-12-26 (versionCode: 15)
 ### Mở rộng chuẩn WHO 0 – 10 tuổi, Thẻ 3 ngưỡng (-2SD | TB | +2SD) & Hình minh họa trực quan
 - **Mở rộng dữ liệu chuẩn WHO chính thức đến `10 tuổi` (`0–120 tháng`, `thaiky_data.json`):**

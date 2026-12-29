@@ -201,6 +201,12 @@ class LocalTrackerStore(context: Context) {
         prefs.edit().putString(KEY_GROWTH_STANDARD, mode.name).apply()
     }
 
+    fun loadShowQuickCareLog(): Boolean = prefs.getBoolean(KEY_SHOW_QUICK_CARE_LOG, false)
+
+    fun saveShowQuickCareLog(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_SHOW_QUICK_CARE_LOG, enabled).apply()
+    }
+
     private companion object {
         const val KEY_MOTHER_NAME = "mother_name"
         const val KEY_DUE_EPOCH_DAY = "due_epoch_day"
@@ -223,6 +229,7 @@ class LocalTrackerStore(context: Context) {
         const val KEY_THEME_MODE = "ui_theme_mode"
         const val KEY_DYNAMIC_COLOR = "ui_dynamic_color"
         const val KEY_GROWTH_STANDARD = "growth_standard_mode"
+        const val KEY_SHOW_QUICK_CARE_LOG = "show_quick_care_log"
         const val KEY_MOTHER_AVATAR = "mother_avatar_b64"
         const val KEY_BABY_AVATAR = "baby_avatar_b64"
         const val KEY_BABY_NAME = "baby_name"

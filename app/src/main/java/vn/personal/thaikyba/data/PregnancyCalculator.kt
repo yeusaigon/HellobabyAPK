@@ -945,4 +945,25 @@ object PregnancyCalculator {
         val maskedLen = (clean.length - prefixKeep - visibleEnd).coerceAtLeast(3)
         return clean.take(prefixKeep) + "•".repeat(maskedLen) + clean.takeLast(visibleEnd)
     }
+
+    fun parseVaccineMinAgeMonths(ageGroup: String): Int {
+        val norm = normalizeVietnamese(ageGroup)
+        if (norm.contains("so sinh")) return 0
+        val num = Regex("""(\d+)""").find(norm)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: return Int.MAX_VALUE
+        return if (norm.contains("tuoi")) num * 12 else num
+    }
+
+    fun pickPriorityVaccines(
+        vaccines: List<VaccineItem>,
+        completed: Map<String, String>,
+        babyAgeMonths: Int?
+    ): List<VaccineItem> {
+        val pending = vaccines
+            .filter { !completed.containsKey(it.id) }
+            .sortedBy { parseVaccineMinAgeMonths(it.ageGroup) }
+        if (pending.isEmpty()) return emptyList()
+        if (babyAgeMonths == null) return pending.take(3)
+        val dueNowOrSoon = pending.filter { parseVaccineMinAgeMonths(it.ageGroup) <= babyAgeMonths + 1 }
+        return if (dueNowOrSoon.isNotEmpty()) dueNowOrSoon else pending.take(3)
+    }
 }

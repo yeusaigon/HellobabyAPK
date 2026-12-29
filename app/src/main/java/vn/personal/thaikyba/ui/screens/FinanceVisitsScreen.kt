@@ -1,7 +1,9 @@
 package vn.personal.thaikyba.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,9 +16,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -38,6 +40,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -174,21 +177,43 @@ private fun FinanceVisitsSummaryCard(
                         style = MaterialTheme.typography.labelLarge,
                         color = semantic.onAmberContainer
                     )
-                    Text(
-                        text = "${vndFmt.format(grandTotal)} đ",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = semantic.onAmberContainer
-                    )
-                }
-                FilledTonalIconButton(
-                    onClick = onAddClick,
-                    modifier = Modifier.size(44.dp)
+                Text(
+                    text = "${vndFmt.format(grandTotal)} đ",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = semantic.onAmberContainer
+                )
+            }
+            FilledTonalIconButton(
+                onClick = onAddClick,
+                modifier = Modifier.size(44.dp)
+            ) {
+                Icon(Icons.Outlined.Add, contentDescription = addContentDescription, modifier = Modifier.size(22.dp))
+            }
+        }
+
+        if (grandTotal > 0L) {
+            val visitPct = ((visitCost.toDouble() / grandTotal.toDouble()) * 100.0).toInt().coerceIn(0, 100)
+            val expPct = 100 - visitPct
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(9.dp).clip(RoundedCornerShape(50)),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Icon(Icons.Outlined.Add, contentDescription = addContentDescription, modifier = Modifier.size(22.dp))
+                    if (visitCost > 0L) {
+                        Box(modifier = Modifier.weight(visitCost.toFloat()).height(9.dp).background(MaterialTheme.colorScheme.primary))
+                    }
+                    if (expenseCost > 0L) {
+                        Box(modifier = Modifier.weight(expenseCost.toFloat()).height(9.dp).background(semantic.goldAccent))
+                    }
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Khám bệnh $visitPct%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Text("Mua sắm $expPct%", style = MaterialTheme.typography.labelSmall, color = semantic.onAmberContainer)
                 }
             }
+        }
 
-            Row(
+        Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -648,44 +673,32 @@ private fun AddVisitNoteDialog(
     var doctorInput by remember { mutableStateOf("") }
     var noteInput by remember { mutableStateOf("") }
     var costInput by remember { mutableStateOf("") }
+    var showMoreDetails by remember { mutableStateOf(false) }
+
+    val quickTitles = if (isPostpartum) {
+        listOf("Khám định kỳ", "Tiêm phòng", "Khám bệnh", "Mua thuốc")
+    } else {
+        listOf("Khám định kỳ", "Siêu âm", "Xét nghiệm", "Mua thuốc")
+    }
+    val quickCosts = listOf("200000" to "200k", "500000" to "500k", "1000000" to "1tr", "1500000" to "1.5tr")
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (isPostpartum) "Ghi phiếu khám mẹ & bé" else "Thêm phiếu khám thai") },
+        title = { Text(if (isPostpartum) "Thêm phiếu khám nhanh" else "Thêm phiếu khám thai") },
         text = {
             LazyColumn(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
-                            value = dateInput,
-                            onValueChange = { dateInput = it.take(10) },
-                            label = { Text("Ngày (YYYY-MM-DD)") },
-                            singleLine = true,
-                            modifier = Modifier.weight(1.4f)
-                        )
-                        OutlinedTextField(
-                            value = timeInput,
-                            onValueChange = { timeInput = it.take(5) },
-                            label = { Text("Giờ") },
-                            placeholder = { Text("08:30") },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-                if (!isPostpartum) {
-                    item {
-                        OutlinedTextField(
-                            value = weekInput,
-                            onValueChange = { weekInput = it.filter(Char::isDigit).take(2) },
-                            label = { Text("Tuần thai") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(quickTitles) { label ->
+                            FilterChip(
+                                selected = titleInput == label,
+                                onClick = { titleInput = label },
+                                label = { Text(label, maxLines = 1) }
+                            )
+                        }
                     }
                 }
                 item {
@@ -693,40 +706,21 @@ private fun AddVisitNoteDialog(
                         value = titleInput,
                         onValueChange = { titleInput = it },
                         label = { Text("Lý do / Tiêu đề khám") },
-                        placeholder = { Text(if (isPostpartum) "Vd: Bé sốt, khám tai mũi họng" else "Vd: Khám định kỳ") },
+                        placeholder = { Text(if (isPostpartum) "Vd: Bé sốt, tiêm nhắc..." else "Vd: Khám định kỳ") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
                 item {
-                    OutlinedTextField(
-                        value = locationInput,
-                        onValueChange = { locationInput = it },
-                        label = { Text("Địa điểm / Phòng khám") },
-                        placeholder = { Text("Vd: BV Nhi Đồng 1") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-                item {
-                    OutlinedTextField(
-                        value = doctorInput,
-                        onValueChange = { doctorInput = it },
-                        label = { Text("Bác sĩ (tùy chọn)") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-                item {
-                    OutlinedTextField(
-                        value = noteInput,
-                        onValueChange = { noteInput = it },
-                        label = { Text("Dặn dò bác sĩ / Nội dung") },
-                        placeholder = { Text("Chẩn đoán, liều thuốc, ngày tái khám...") },
-                        minLines = 2,
-                        maxLines = 4,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(quickCosts) { (raw, lbl) ->
+                            FilterChip(
+                                selected = costInput == raw,
+                                onClick = { costInput = raw },
+                                label = { Text(lbl, maxLines = 1) }
+                            )
+                        }
+                    }
                 }
                 item {
                     OutlinedTextField(
@@ -738,6 +732,89 @@ private fun AddVisitNoteDialog(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth()
                     )
+                }
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { showMoreDetails = !showMoreDetails }
+                            .padding(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = if (showMoreDetails) "Thu gọn bác sĩ / phòng khám" else "+ Thêm bác sĩ, phòng khám, dặn dò",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Icon(
+                            imageVector = if (showMoreDetails) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+                if (showMoreDetails) {
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(
+                                value = dateInput,
+                                onValueChange = { dateInput = it.take(10) },
+                                label = { Text("Ngày (YYYY-MM-DD)") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1.4f)
+                            )
+                            OutlinedTextField(
+                                value = timeInput,
+                                onValueChange = { timeInput = it.take(5) },
+                                label = { Text("Giờ") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                    if (!isPostpartum) {
+                        item {
+                            OutlinedTextField(
+                                value = weekInput,
+                                onValueChange = { weekInput = it.filter(Char::isDigit).take(2) },
+                                label = { Text("Tuần thai") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                    item {
+                        OutlinedTextField(
+                            value = locationInput,
+                            onValueChange = { locationInput = it },
+                            label = { Text("Địa điểm / Phòng khám") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    item {
+                        OutlinedTextField(
+                            value = doctorInput,
+                            onValueChange = { doctorInput = it },
+                            label = { Text("Bác sĩ (tùy chọn)") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    item {
+                        OutlinedTextField(
+                            value = noteInput,
+                            onValueChange = { noteInput = it },
+                            label = { Text("Dặn dò bác sĩ / Nội dung") },
+                            minLines = 2,
+                            maxLines = 4,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
             }
         },

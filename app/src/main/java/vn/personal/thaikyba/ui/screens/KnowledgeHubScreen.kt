@@ -403,8 +403,7 @@ fun KnowledgeHubScreen(
                     }
                     item { Text(nb.summary, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold) }
                     if (nb.actionSteps.isNotEmpty()) {
-                        item { Text("Thao tác thực hiện:", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
-                        items(nb.actionSteps) { st -> Text(st, style = MaterialTheme.typography.bodySmall) }
+                        item { CareStepsTimeline(title = "Thao tác thực hiện", steps = nb.actionSteps) }
                     }
                     items(nb.keyPoints) { pt -> Text("• $pt", style = MaterialTheme.typography.bodySmall) }
                     if (nb.warningSigns.isNotEmpty()) {
@@ -461,17 +460,21 @@ fun KnowledgeHubScreen(
                         }
                     }
                     item { Text(dis.summary, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold) }
-                    if (dis.symptoms.isNotEmpty()) {
-                        item { Text("Triệu chứng nhận biết:", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
-                        items(dis.symptoms) { s -> Text("• $s", style = MaterialTheme.typography.bodySmall) }
+                    if (dis.id.contains("fever") || dis.name.contains("Sốt", ignoreCase = true)) {
+                        item { FeverTemperatureScale() }
                     }
                     if (dis.homeCareSteps.isNotEmpty()) {
-                        item { Text("Cách xử lý tại nhà:", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
-                        items(dis.homeCareSteps) { h -> Text("• $h", style = MaterialTheme.typography.bodySmall) }
+                        item { CareStepsTimeline(title = "Các bước xử lý tại nhà", steps = dis.homeCareSteps) }
                     }
-                    if (dis.avoidActions.isNotEmpty()) {
-                        item { Text("Điều tuyệt đối tránh:", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary) }
-                        items(dis.avoidActions) { a -> Text("• $a", style = MaterialTheme.typography.bodySmall) }
+                    if (dis.symptoms.isNotEmpty() || dis.avoidActions.isNotEmpty()) {
+                        item {
+                            DoVsDontSplitPanel(
+                                doTitle = "Triệu chứng",
+                                doItems = dis.symptoms,
+                                dontTitle = "Tuyệt đối tránh",
+                                dontItems = dis.avoidActions
+                            )
+                        }
                     }
                     if (dis.redFlags.isNotEmpty()) {
                         item {
@@ -850,8 +853,7 @@ private fun NewbornGuideExpandableCard(
                     onPreviewImage = onPreviewImage
                 )
                 if (guide.actionSteps.isNotEmpty()) {
-                    Text("Các bước thực hiện:", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    guide.actionSteps.forEach { step -> Text(step, style = MaterialTheme.typography.bodyMedium) }
+                    CareStepsTimeline(title = "Các bước thực hiện", steps = guide.actionSteps)
                 }
                 guide.keyPoints.forEach { pt -> Text("• $pt", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 if (guide.warningSigns.isNotEmpty()) {
@@ -973,17 +975,19 @@ private fun PediatricDiseaseCard(
                     caption = disease.name,
                     onPreviewImage = onPreviewImage
                 )
-                if (disease.symptoms.isNotEmpty()) {
-                    Text("Nhận biết:", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    disease.symptoms.forEach { s -> Text("• $s", style = MaterialTheme.typography.bodySmall) }
+                if (disease.id.contains("fever") || disease.name.contains("Sốt", ignoreCase = true)) {
+                    FeverTemperatureScale()
                 }
                 if (disease.homeCareSteps.isNotEmpty()) {
-                    Text("Xử lý tại nhà:", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    disease.homeCareSteps.forEach { step -> Text("• $step", style = MaterialTheme.typography.bodyMedium) }
+                    CareStepsTimeline(title = "Xử lý tại nhà", steps = disease.homeCareSteps)
                 }
-                if (disease.avoidActions.isNotEmpty()) {
-                    Text("Tuyệt đối tránh:", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
-                    disease.avoidActions.forEach { a -> Text("• $a", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                if (disease.symptoms.isNotEmpty() || disease.avoidActions.isNotEmpty()) {
+                    DoVsDontSplitPanel(
+                        doTitle = "Nhận biết",
+                        doItems = disease.symptoms,
+                        dontTitle = "Tuyệt đối tránh",
+                        dontItems = disease.avoidActions
+                    )
                 }
                 if (disease.redFlags.isNotEmpty()) {
                     Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.errorContainer) {
@@ -1015,13 +1019,25 @@ private fun BabyMilestones0To24Pane(
     onPlayVideo: (String, String, String) -> Unit
 ) {
     var bandFilter by remember { mutableStateOf("all") }
-    val filtered = remember(state.babyMilestones, bandFilter) {
-        when (bandFilter) {
+    val babyAge = remember(state.profile.babyInfo.dob) {
+        PregnancyCalculator.computeBabyAgeDetails(state.profile.babyInfo.dob)
+    }
+    val currentMilestone = remember(state.babyMilestones, babyAge) {
+        val m = babyAge?.months ?: return@remember null
+        state.babyMilestones.lastOrNull { it.month <= m } ?: state.babyMilestones.firstOrNull()
+    }
+    val filtered = remember(state.babyMilestones, bandFilter, currentMilestone) {
+        val base = when (bandFilter) {
             "0_3" -> state.babyMilestones.filter { it.month in 0..3 }
             "4_6" -> state.babyMilestones.filter { it.month in 4..6 }
             "7_12" -> state.babyMilestones.filter { it.month in 7..12 }
             "18_24" -> state.babyMilestones.filter { it.month > 12 }
             else -> state.babyMilestones
+        }
+        if (bandFilter == "all" && currentMilestone != null) {
+            base.filterNot { it.month == currentMilestone.month }
+        } else {
+            base
         }
     }
 
@@ -1036,6 +1052,17 @@ private fun BabyMilestones0To24Pane(
                 items(bands) { (k, lbl) ->
                     FilterChip(selected = bandFilter == k, onClick = { bandFilter = k }, label = { Text(lbl) })
                 }
+            }
+        }
+        if (bandFilter == "all" && currentMilestone != null) {
+            item(key = "pinned_ms_${currentMilestone.month}") {
+                BabyMilestoneCard(
+                    m = currentMilestone,
+                    onPreviewImage = onPreviewImage,
+                    onOpenSource = onOpenSource,
+                    onPlayVideo = onPlayVideo,
+                    isCurrentBabyAge = true
+                )
             }
         }
         if (!isTablet) {
@@ -1062,11 +1089,23 @@ private fun BabyMilestoneCard(
     m: BabyMilestoneData,
     onPreviewImage: (Int, String) -> Unit,
     onOpenSource: (String) -> Unit,
-    onPlayVideo: (String, String, String) -> Unit
+    onPlayVideo: (String, String, String) -> Unit,
+    isCurrentBabyAge: Boolean = false
 ) {
     val imgRes = remember(m.illustrationKey) { resolveIllustrationRes(m.illustrationKey) }
-    Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    var showExtraTips by remember(m.month) { mutableStateOf(isCurrentBabyAge) }
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = if (isCurrentBabyAge) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else MaterialTheme.colorScheme.surfaceContainerLow,
+        border = if (isCurrentBabyAge) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
+    ) {
+        Column(modifier = Modifier.padding(16.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (isCurrentBabyAge) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(15.dp))
+                    Text("MỐC HIỆN TẠI CỦA BÉ", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                }
+            }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (imgRes != null) {
                     Image(
@@ -1084,30 +1123,29 @@ private fun BabyMilestoneCard(
                     Text(m.headline, style = MaterialTheme.typography.titleSmall)
                 }
             }
-            if (m.easyName.isNotBlank()) {
-                Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
-                    Text(
-                        text = "${m.easyName} · Thức ${m.easyWakeWindow} · ${m.easyNapCount}",
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-            }
-            if (m.feedingSleep.isNotBlank()) Text("Ăn & Ngủ: ${m.feedingSleep}", style = MaterialTheme.typography.bodySmall)
-            if (m.motorGross.isNotEmpty()) Text("Vận động thô: ${m.motorGross.joinToString("; ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (m.socialLanguage.isNotEmpty()) Text("Giao tiếp: ${m.socialLanguage.joinToString("; ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            EasyCycle24hCard(milestone = m)
             if (m.careTips.isNotEmpty()) {
-                Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f)) {
-                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Kiến thức chăm bé tháng này:", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        m.careTips.forEach { tip ->
-                            Text("• $tip", style = MaterialTheme.typography.bodySmall)
+                Row(
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { showExtraTips = !showExtraTips }.padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Kiến thức chăm bé & Cảnh báo (${m.careTips.size})", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    Icon(if (showExtraTips) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                }
+                if (showExtraTips) {
+                    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f)) {
+                        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            m.careTips.forEach { tip ->
+                                Text("• $tip", style = MaterialTheme.typography.bodySmall)
+                            }
                         }
                     }
+                    if (m.redFlags.isNotEmpty()) Text("Cảnh báo chậm mốc: ${m.redFlags.joinToString("; ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
+            } else if (m.redFlags.isNotEmpty()) {
+                Text("Cảnh báo chậm mốc: ${m.redFlags.joinToString("; ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
-            if (m.redFlags.isNotEmpty()) Text("Cảnh báo chậm mốc: ${m.redFlags.joinToString("; ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             SourceAndVideoActions(
                 sourceName = m.sourceName,
                 sourceUrl = m.sourceUrl,
@@ -1167,21 +1205,11 @@ private fun Weeks42Pane(state: ThaiKyUiState, onSelectWeek: (Int) -> Unit) {
             }
         }
         if (weekData != null) {
-            item {
-                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                    Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(weekData.emoji, fontSize = 42.sp)
-                        Column {
-                            Text("Tuần ${weekData.week} · ${weekData.size}", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                            Text("Ước tính: ${weekData.weight}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        }
-                    }
-                }
-            }
+            item { PregnancyTrimesterVisualHeader(weekData) }
             item { GuideTonalBlock("Sự phát triển của bé", weekData.baby) }
             item { GuideTonalBlock("Thay đổi của mẹ", weekData.mom) }
             item { GuideTonalBlock("Lời khuyên hữu ích", weekData.advice) }
-            if (weekData.toDoList.isNotEmpty()) item { GuideTonalBlock("Việc cần làm tuần này", weekData.toDoList.joinToString("\n• ", prefix = "• ")) }
+            if (weekData.toDoList.isNotEmpty()) item { CareStepsTimeline("Việc cần làm tuần này", weekData.toDoList) }
         }
     }
 }
@@ -1261,6 +1289,8 @@ private fun FlattenedNutritionPane(
                 }
             }
         }
+
+        item { FoodStatusDistributionBar(state.foods) }
 
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1362,30 +1392,14 @@ private fun PrecautionsAndAlertsPane(state: ThaiKyUiState, isPostpartum: Boolean
         item { Text("Kiêng kỵ: Dân gian vs Y khoa (${state.precautions.size})", style = MaterialTheme.typography.titleMedium) }
         if (!isTablet) {
             items(state.precautions, key = { it.title }) { p ->
-                Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(p.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                            Text(p.statusText, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                        }
-                        if (p.folkBelief.isNotBlank()) Text("Dân gian: ${p.folkBelief}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (p.scienceExplain.isNotBlank()) Text("Y khoa: ${p.scienceExplain}", style = MaterialTheme.typography.bodySmall)
-                    }
-                }
+                FolkVsScienceComparisonCard(p)
             }
         } else {
             items(state.precautions.chunked(2), key = { "prow_${it.first().title}" }) { rowItems ->
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     rowItems.forEach { p ->
-                        Surface(modifier = Modifier.weight(1f), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(p.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                                    Text(p.statusText, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                                }
-                                if (p.folkBelief.isNotBlank()) Text("Dân gian: ${p.folkBelief}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                if (p.scienceExplain.isNotBlank()) Text("Y khoa: ${p.scienceExplain}", style = MaterialTheme.typography.bodySmall)
-                            }
+                        Box(modifier = Modifier.weight(1f)) {
+                            FolkVsScienceComparisonCard(p)
                         }
                     }
                     if (rowItems.size == 1) Spacer(modifier = Modifier.weight(1f))

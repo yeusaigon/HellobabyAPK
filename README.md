@@ -6,7 +6,14 @@
 
 ---
 
-## Tính năng nổi bật (v2.6.0 — Codebase v15)
+## Tính năng nổi bật (v2.7.0 — Codebase v16)
+
+- **Avatar phóng to & Tùy chọn ẩn/hiện Ghi nhanh (`TodayScreen.kt`, `SettingsScreen.kt`, `QuickLogBottomSheet.kt`):**
+  - Tăng cỡ Avatar Trang chủ (`92dp` / `102dp` tablet) kèm hiệu ứng **Spring bounce** phóng to `210dp` khi chạm vào ảnh.
+  - Trang chủ *Nuôi con* mặc định ẩn phần ghi nhanh *Bú bình, Bú mẹ, Thay tã, Giấc ngủ* (chuyển ô thống kê sang **Huyết áp / Đường** và rút gọn nút `+`); bật lại qua công tắc **`Ghi nhanh Bú / Tã / Giấc ngủ`** trong *Cài đặt → Chế độ & Giao diện*.
+- **Cẩm nang Infographic & Theo dõi/Sổ khám 1 chạm (`KnowledgeVisualComponents.kt`, `TrackingHubScreen.kt`, `FinanceVisitsScreen.kt`):**
+  - Ghim **Mốc hiện tại của bé** kèm vòng tròn **E.A.S.Y 24h**, **Thước nhiệt kế Sốt**, **Timeline `1 → 2 → 3`**, **Thẻ 2 cột Dân gian vs Y khoa** và **Thanh 3 Tam cá nguyệt**.
+  - Ghim **Mũi tiêm ưu tiên theo tuổi** với nút **`Đã tiêm hôm nay`** 1 chạm, thước màu Huyết áp/Đường huyết, lọc 4 nhóm Giỏ đồ đi sinh và form Sổ khám 1 chạm.
 
 - **Chuẩn tăng trưởng Bộ Y tế Việt Nam (`QĐ 3777/QĐ-BYT`) & WHO LMS 0 – 10 tuổi trực quan:**
   - Hợp nhất bộ tham số **WHO 2006 (0–60 tháng)** + **WHO Reference 2007 (5–10 tuổi)** trong `thaiky_data.json`: `weight*` (**121 mốc `0–120` tháng**), `height*` (`0–24` tháng đo nằm), `heightStanding*` (`24–120` tháng đo đứng chênh `0.7 cm` ở mốc `24t`), `wfl*` (`45–110 cm`), `wfh*` (`65–120 cm`) và `bmi*` (`5–10 tuổi`).
@@ -78,14 +85,15 @@
 │   │           ├── TodayScreen.kt           # Hôm nay: Avatar lớn, dải -2SD..+2SD, nút Bảng WHO & Timer
 │   │           ├── TrackingHubScreen.kt     # Theo dõi: Dải 3 vùng, hình minh họa, biểu đồ, vắc-xin & huyết áp
 │   │           ├── GrowthVisualComponents.kt # Dải -2SD|TB|+2SD, Bảng WHO 0–10 tuổi & hình minh họa Canvas
-│   │           ├── KnowledgeHubScreen.kt    # Cẩm nang đa cột: Gợi ý ngày tuổi, Thực phẩm, Thai giáo
+│   │           ├── KnowledgeHubScreen.kt    # Cẩm nang đa cột: E.A.S.Y 24h, Timeline, Thực phẩm & 42 tuần
+│   │           ├── KnowledgeVisualComponents.kt # Vòng tròn E.A.S.Y, Thước sốt, Timeline & Dân gian vs Y khoa
 │   │           ├── GalleryComponents.kt     # Album Samsung Gallery vuốt liên tục & Video Player
 │   │           ├── FamilyHubScreen.kt       # Kỷ niệm & Tài nguyên gia đình
 │   │           ├── FinanceVisitsScreen.kt   # Sổ khám bệnh (VNĐ) & Chi tiêu hợp nhất
 │   │           ├── SettingsScreen.kt        # Cài đặt tách riêng: Tác giả, 2 Avatar, Khóa Y tế & Đồng bộ
 │   │           └── QuickLogBottomSheet.kt   # Bottom Sheet nhập liệu + xem trước dải -2SD|TB|+2SD trực tiếp
 └── test/java/vn/personal/thaikyba/
-    └── ThaiKyCoreTest.kt                    # 21 JUnit tests (WHO 0–10t LMS, VN MOH vs WHO, ScreenWidthTier...)
+    └── ThaiKyCoreTest.kt                    # 23 JUnit tests (WHO 0–10t LMS, Vaccine priority, QuickCare...)
 ```
 
 ---
