@@ -1,5 +1,16 @@
 # Changelog — Hello Baby Android
 
+## [3.0.0] - 2026-12-31 (versionCode: 19)
+### Google Drive (appDataFolder) + Disk Cache, Xóa tài khoản & Miễn trừ Y khoa chuẩn Google Play
+- **Tích hợp Google Drive `drive.appdata` + Disk Cache (`GoogleDriveAppDataClient.kt`, `DrivePhotoDiskCache.kt`, `SettingsScreen.kt`, `GalleryComponents.kt`):**
+  - Bổ sung công tắc tùy chọn bật/tắt **Google Drive (appDataFolder)** trong *Cài đặt*; khi bật, app dùng `AuthorizationClient` xin quyền `drive.appdata` (*Non-sensitive*), đẩy thêm bản WebP nét cao (`2048 px`, `quality = 92%`) vào vùng ẩn Drive, đồng bộ ảnh cũ còn thiếu và xóa đồng bộ khi xóa ảnh.
+  - Bổ sung **`DrivePhotoDiskCache`** (`150 MB` LRU trên đĩa) giúp trình xem toàn màn hình nâng cấp sang ảnh nét Drive tức thì và xem được khi ngoại tuyến.
+  - Luôn giữ nguyên bản **Firestore WebP (`≤ 300 KB`)** làm lớp mặc định/dự phòng để đảm bảo tương thích offline, đăng nhập Email và tài khoản chưa bật Drive.
+- **Chuẩn kiểm duyệt Google Play (`SettingsScreen.kt`, `AuthAndSyncPane.kt`, `FirebaseSyncRepository.kt`, `ThaiKyViewModel.kt`):**
+  - Bổ sung chức năng **Xóa vĩnh viễn tài khoản & toàn bộ dữ liệu** (xác nhận 2 bước nhập chữ `XOA`), tự động xóa sạch toàn bộ 14 subcollections Firestore của tài khoản, xóa dữ liệu `drive.appdata`, dọn bộ nhớ đệm/sao lưu trên máy và xóa tài khoản Firebase Auth.
+  - Bổ sung thẻ **Tuyên bố miễn trừ Y khoa & Quyền riêng tư** ngay trong *Cài đặt* kèm hộp thoại chi tiết.
+- Mở rộng bộ kiểm thử `ThaiKyCoreTest` lên **26/26 JUnit tests**.
+
 ## [2.9.0] - 2026-12-31 (versionCode: 18)
 ### Tự động chuẩn hóa ảnh WebP 90% (≤ 300 KB), Sửa xoay EXIF & Sao lưu an toàn
 - **Chuẩn nén WebP chất lượng cao & Tự sửa xoay EXIF (`ImageWebpOptimizer.kt`, `ThaiKyViewModel.kt`):**

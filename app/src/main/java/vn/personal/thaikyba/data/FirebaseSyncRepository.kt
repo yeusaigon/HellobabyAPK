@@ -448,13 +448,16 @@ class FirebaseSyncRepository {
                     val note = listOf("note", "caption", "description", "title")
                         .firstNotNullOfOrNull { key -> doc.getString(key)?.trim()?.takeIf { it.isNotEmpty() } }
                         ?: ""
+                    val driveFileId = doc.getString("driveFileId") ?: ""
                     AlbumPhoto(
                         id = doc.id,
                         imageDataUrl = img,
                         category = doc.getString("category") ?: "khac",
                         note = note,
                         dateLabel = takenAt,
-                        createdAtMs = extractEpochMs(rawDate)
+                        createdAtMs = extractEpochMs(rawDate),
+                        driveFileId = driveFileId,
+                        driveSynced = driveFileId.isNotBlank()
                     )
                 }
                 latestSnapshot = latestSnapshot.copy(photos = list)
@@ -667,20 +670,80 @@ class FirebaseSyncRepository {
             .await()
     }
 
-    suspend fun addAlbumPhoto(uid: String, imageDataUrl: String, category: String, note: String) {
+    suspend fun addAlbumPhoto(
+        uid: String,
+        imageDataUrl: String,
+        category: String,
+        note: String,
+        driveFileId: String = ""
+    ) {
         val target = activeTargetUid ?: uid
+        val payload = hashMapOf<String, Any>(
+            "image" to imageDataUrl,
+            "format" to if (ImageWebpOptimizer.isWebpDataUrl(imageDataUrl)) "webp" else "jpeg",
+            "category" to category,
+            "note" to note,
+            "takenAt" to FieldValue.serverTimestamp(),
+            "createdAt" to FieldValue.serverTimestamp()
+        )
+        if (driveFileId.isNotBlank()) {
+            payload["driveFileId"] = driveFileId
+            payload["driveAppData"] = true
+        }
         db.collection("users").document(target)
             .collection("photos")
-            .add(
+            .add(payload)
+            .await()
+    }
+
+    suspend fun attachDriveFileToPhoto(uid: String, photoId: String, driveFileId: String) {
+        if (driveFileId.isBlank()) return
+        val target = activeTargetUid ?: uid
+        db.collection("users").document(target)
+            .collection("photos").document(photoId)
+            .set(
                 hashMapOf(
-                    "image" to imageDataUrl,
-                    "format" to if (ImageWebpOptimizer.isWebpDataUrl(imageDataUrl)) "webp" else "jpeg",
-                    "category" to category,
-                    "note" to note,
-                    "takenAt" to FieldValue.serverTimestamp(),
-                    "createdAt" to FieldValue.serverTimestamp()
-                )
-            ).await()
+                    "driveFileId" to driveFileId,
+                    "driveAppData" to true
+                ),
+                SetOptions.merge()
+            )
+            .await()
+    }
+
+    suspend fun deleteAllUserCloudData(ownUid: String) {
+        val userRoot = db.collection("users").document(ownUid)
+        val collections = listOf(
+            "visits",
+            "baby_kicks",
+            "maternity_finance",
+            "nutrition_diary",
+            "health_vitals",
+            "baby_growth",
+            "daily_water",
+            "immunizations",
+            "photos",
+            "photo_backups",
+            "videos",
+            "checklist_hospital",
+            "baby_journal",
+            "settings"
+        )
+        collections.forEach { colName ->
+            val snap = userRoot.collection(colName).get().await()
+            if (!snap.isEmpty) {
+                snap.documents.chunked(350).forEach { chunk ->
+                    val batch = db.batch()
+                    chunk.forEach { doc -> batch.delete(doc.reference) }
+                    batch.commit().await()
+                }
+            }
+        }
+        runCatching { userRoot.delete().await() }
+    }
+
+    suspend fun deleteCurrentAuthUser() {
+        auth.currentUser?.delete()?.await()
     }
 
     suspend fun migrateAlbumPhotoToWebpWithBackup(

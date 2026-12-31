@@ -213,6 +213,16 @@ class LocalTrackerStore(context: Context) {
         prefs.edit().putBoolean(KEY_AUTO_WEBP_PAUSED, paused).apply()
     }
 
+    fun loadDriveSyncEnabled(): Boolean = prefs.getBoolean(KEY_DRIVE_SYNC_ENABLED, false)
+
+    fun saveDriveSyncEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_DRIVE_SYNC_ENABLED, enabled).apply()
+    }
+
+    fun clearAllLocalData() {
+        prefs.edit().clear().apply()
+    }
+
     private companion object {
         const val KEY_MOTHER_NAME = "mother_name"
         const val KEY_DUE_EPOCH_DAY = "due_epoch_day"
@@ -237,6 +247,7 @@ class LocalTrackerStore(context: Context) {
         const val KEY_GROWTH_STANDARD = "growth_standard_mode"
         const val KEY_SHOW_QUICK_CARE_LOG = "show_quick_care_log"
         const val KEY_AUTO_WEBP_PAUSED = "auto_webp_migration_paused"
+        const val KEY_DRIVE_SYNC_ENABLED = "drive_appdata_sync_enabled"
         const val KEY_MOTHER_AVATAR = "mother_avatar_b64"
         const val KEY_BABY_AVATAR = "baby_avatar_b64"
         const val KEY_BABY_NAME = "baby_name"

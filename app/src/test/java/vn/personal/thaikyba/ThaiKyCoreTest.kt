@@ -10,6 +10,8 @@ import org.junit.Test
 import vn.personal.thaikyba.data.BabyInfo
 import vn.personal.thaikyba.data.FoodItem
 import vn.personal.thaikyba.data.GitHubUpdateChecker
+import vn.personal.thaikyba.data.DrivePhotoDiskCache
+import vn.personal.thaikyba.data.GoogleDriveAppDataClient
 import vn.personal.thaikyba.data.GrowthEntry
 import vn.personal.thaikyba.data.GrowthStandardMode
 import vn.personal.thaikyba.data.ImageBackupStore
@@ -673,5 +675,37 @@ class ThaiKyCoreTest {
         } finally {
             tempDir.deleteRecursively()
         }
+    }
+
+    @Test
+    fun `DrivePhotoDiskCache enforces LRU budget and GoogleDriveAppDataClient parses Drive REST JSON cleanly`() {
+        val cacheDir = File(System.getProperty("java.io.tmpdir"), "hellobaby_drive_cache_${System.currentTimeMillis()}")
+        try {
+            val cache = DrivePhotoDiskCache(cacheDir, maxCacheBytes = 100L)
+            assertTrue(cache.putBytes("file_1", ByteArray(60) { 1 }))
+            Thread.sleep(15)
+            assertTrue(cache.putBytes("file_2", ByteArray(60) { 2 }))
+            // Oldest (file_1) must be evicted to keep cache within 100B budget
+            assertFalse(cache.hasCached("file_1"))
+            assertTrue(cache.hasCached("file_2"))
+            assertEquals(60L, cache.computeStats().totalBytes)
+            assertEquals(1, cache.clearAll())
+            assertEquals(0, cache.computeStats().fileCount)
+        } finally {
+            cacheDir.deleteRecursively()
+        }
+
+        val uploadId = GoogleDriveAppDataClient.parseUploadedFileId("""{"id":"1AbCdEfGh","size":"12345"}""")
+        assertEquals("1AbCdEfGh", uploadId)
+
+        val (ids, nextToken) = GoogleDriveAppDataClient.parseFileListResponse(
+            """{"nextPageToken":"page_2","files":[{"id":"f1"},{"id":"f2"}]}"""
+        )
+        assertEquals(listOf("f1", "f2"), ids)
+        assertEquals("page_2", nextToken)
+
+        val metaJson = GoogleDriveAppDataClient.buildMetadataJson("hb_1.webp", mapOf("kind" to "album_photo"))
+        assertTrue(metaJson.contains("appDataFolder"))
+        assertTrue(metaJson.contains("hb_1.webp"))
     }
 }

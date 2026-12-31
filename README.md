@@ -6,8 +6,10 @@
 
 ---
 
-## Tính năng nổi bật (v2.9.0 — Codebase v18)
+## Tính năng nổi bật (v3.0.0 — Codebase v19)
 
+- **Google Drive `drive.appdata` + Disk Cache (`GoogleDriveAppDataClient.kt`, `DrivePhotoDiskCache.kt`, `SettingsScreen.kt`):** Công tắc tùy chọn lưu thêm ảnh WebP nét cao (`2048 px`) vào vùng ẩn `appDataFolder` kèm Disk Cache `150 MB`, luôn giữ nguyên Firestore WebP (`≤ 300 KB`) làm lớp mặc định/dự phòng.
+- **Chuẩn phát hành Google Play (`SettingsScreen.kt`, `AuthAndSyncPane.kt`, `FirebaseSyncRepository.kt`):** Xóa vĩnh viễn tài khoản & toàn bộ dữ liệu đám mây (xác nhận nhập `XOA`), kèm **Tuyên bố miễn trừ Y khoa & Quyền riêng tư** ngay trong *Cài đặt*.
 - **Chuẩn ảnh WebP 90% (≤ 300 KB) & Tự động chuyển đổi có Sao lưu (`ImageWebpOptimizer.kt`, `ImageBackupStore.kt`, `SettingsScreen.kt`):** Tự sửa xoay EXIF và nén ảnh Album `1440 px` / Avatar `400 px` sang WebP `90%` với trần `≤ 300 KB` Firestore; tự động chuyển đổi ảnh JPEG/PNG cũ kèm bản sao lưu gốc 2 tầng (trên máy & `photo_backups` Firestore) cho phép khôi phục 1 chạm.
 - **Giao diện tinh gọn, không trùng lặp (`v2.8.0`):** Loại bỏ toàn bộ dòng giải thích lặp lại ở Trang chủ WHO, Menu 3 gạch, thẻ *SHA-1 Firebase* kỹ thuật trên màn hình Đăng nhập, lịch sử đo tăng trưởng, gộp tiến độ Tiêm chủng vào thẻ ưu tiên và thu gọn 2 hướng dẫn đo Huyết áp / Đường huyết thành nút chip.
 - **Avatar phóng to & Tùy chọn ẩn/hiện Ghi nhanh (`TodayScreen.kt`, `SettingsScreen.kt`, `QuickLogBottomSheet.kt`):**

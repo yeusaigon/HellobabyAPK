@@ -25,6 +25,7 @@ import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PeopleOutline
@@ -74,7 +75,8 @@ internal fun AuthAndSyncPane(
     onEmailAuth: (String, String, Boolean) -> Unit,
     onAuthError: (String) -> Unit,
     onSaveFamilySync: (String, String, String) -> Unit,
-    onSignOut: () -> Unit
+    onSignOut: () -> Unit,
+    onDeleteAccountAndData: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -88,6 +90,7 @@ internal fun AuthAndSyncPane(
     var syncRole by remember(state.profile.syncRole) { mutableStateOf(state.profile.syncRole.ifBlank { "primary" }) }
     var partnerUid by remember(state.profile.partnerUid) { mutableStateOf(state.profile.partnerUid) }
     var partnerName by remember(state.profile.partnerName) { mutableStateOf(state.profile.partnerName) }
+    var showDeleteAccountDialog by remember { mutableStateOf(false) }
 
     fun triggerGoogleSignIn() {
         scope.launch {
@@ -199,6 +202,42 @@ internal fun AuthAndSyncPane(
                         }
                     }
                 }
+
+                item {
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.42f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f))
+                    ) {
+                        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Xóa tài khoản & Dữ liệu đám mây", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
+                            Text(
+                                text = "Xóa vĩnh viễn tài khoản đăng nhập, toàn bộ dữ liệu Firestore, ảnh sao lưu Drive (appDataFolder) và dữ liệu trên máy.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            state.deleteAccountStatus?.let { msg ->
+                                Text(msg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                            }
+                            OutlinedButton(
+                                onClick = { showDeleteAccountDialog = true },
+                                enabled = !state.isDeletingAccount,
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                            ) {
+                                if (state.isDeletingAccount) {
+                                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.error)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("Đang xóa dữ liệu…")
+                                } else {
+                                    Icon(Icons.Outlined.DeleteForever, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("Xóa tài khoản & toàn bộ dữ liệu")
+                                }
+                            }
+                        }
+                    }
+                }
             } else {
                 item {
                     Surface(
@@ -242,5 +281,17 @@ internal fun AuthAndSyncPane(
                 }
             }
         }
+    }
+
+    if (showDeleteAccountDialog) {
+        DeleteAccountConfirmDialog(
+            hasAccount = state.authUid != null,
+            isBusy = state.isDeletingAccount,
+            onDismiss = { showDeleteAccountDialog = false },
+            onConfirmDelete = {
+                showDeleteAccountDialog = false
+                onDeleteAccountAndData()
+            }
+        )
     }
 }

@@ -234,7 +234,9 @@ data class AlbumPhoto(
     val category: String, // "sieu-am" | "don-thuoc" | "khac"
     val note: String,
     val dateLabel: String,
-    val createdAtMs: Long = 0L
+    val createdAtMs: Long = 0L,
+    val driveFileId: String = "",
+    val driveSynced: Boolean = false
 )
 
 data class AlbumVideo(

@@ -2,10 +2,12 @@ package vn.personal.thaikyba.ui
 
 import android.app.Application
 import android.net.Uri
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.Dispatchers
@@ -26,11 +28,14 @@ import vn.personal.thaikyba.data.BabyInfo
 import vn.personal.thaikyba.data.BabyJournalEntry
 import vn.personal.thaikyba.data.BabyMilestoneData
 import vn.personal.thaikyba.data.CheckupMilestone
+import vn.personal.thaikyba.data.DriveAuthResult
+import vn.personal.thaikyba.data.DrivePhotoDiskCache
 import vn.personal.thaikyba.data.FinanceTx
 import vn.personal.thaikyba.data.FirebaseSyncRepository
 import vn.personal.thaikyba.data.FoodItem
 import vn.personal.thaikyba.data.GitHubReleaseInfo
 import vn.personal.thaikyba.data.GitHubUpdateChecker
+import vn.personal.thaikyba.data.GoogleDriveAppDataClient
 import vn.personal.thaikyba.data.GrowthEntry
 import vn.personal.thaikyba.data.GrowthStandardMode
 import vn.personal.thaikyba.data.HealthVitalItem
@@ -139,15 +144,26 @@ data class ThaiKyUiState(
     val backupSavedBytes: Long = 0L,
     val isMigratingImages: Boolean = false,
     val imageMigrationMessage: String? = null,
-    val autoWebpMigrationPaused: Boolean = false
+    val autoWebpMigrationPaused: Boolean = false,
+    // Google Drive appDataFolder + Disk Cache & Play Account Deletion (v19 / 3.0.0)
+    val driveSyncEnabled: Boolean = false,
+    val driveSyncBusy: Boolean = false,
+    val driveSyncMessage: String? = null,
+    val driveCacheCount: Int = 0,
+    val driveCacheBytes: Long = 0L,
+    val isDeletingAccount: Boolean = false,
+    val deleteAccountStatus: String? = null
 )
 
 class ThaiKyViewModel(application: Application) : AndroidViewModel(application) {
     private val store = LocalTrackerStore(application)
     private val imageBackupStore = ImageBackupStore(application)
+    private val driveDiskCache = DrivePhotoDiskCache(application)
     private val firebaseRepo = FirebaseSyncRepository()
     private val migrationMutex = Mutex()
+    private val driveSyncMutex = Mutex()
     private val attemptedCloudPhotoIds = mutableSetOf<String>()
+    private val attemptedDrivePhotoIds = mutableSetOf<String>()
     private var defaultHospitalBag: List<HospitalBagItem> = emptyList()
     private var kickTimerJob: Job? = null
     private var liveTimerJob: Job? = null
@@ -170,6 +186,8 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
         }
         val backupSummary = imageBackupStore.loadSummary()
         val migrationPaused = store.loadAutoWebpMigrationPaused()
+        val driveEnabled = store.loadDriveSyncEnabled()
+        val driveCacheStats = driveDiskCache.computeStats()
         _uiState.value = ThaiKyUiState(
             themeMode = store.loadThemeMode(),
             dynamicColorEnabled = store.loadDynamicColor(),
@@ -196,7 +214,10 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
             visitNotes = store.loadVisitNotes(),
             backupCount = backupSummary.count,
             backupSavedBytes = backupSummary.savedBytes,
-            autoWebpMigrationPaused = migrationPaused
+            autoWebpMigrationPaused = migrationPaused,
+            driveSyncEnabled = driveEnabled,
+            driveCacheCount = driveCacheStats.fileCount,
+            driveCacheBytes = driveCacheStats.totalBytes
         )
 
         if (!migrationPaused) {
@@ -319,6 +340,9 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
                 }
                 if (!store.loadAutoWebpMigrationPaused()) {
                     scheduleAutoCloudImageMigration(user.uid)
+                }
+                if (store.loadDriveSyncEnabled()) {
+                    scheduleSilentDrivePhotoSync(user.uid)
                 }
             },
             onError = { err ->
@@ -827,8 +851,8 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
             val app = getApplication<Application>()
             val (verName, verCode) = runCatching {
                 val info = app.packageManager.getPackageInfo(app.packageName, 0)
-                (info.versionName ?: "2.9.0") to PackageInfoCompat.getLongVersionCode(info)
-            }.getOrDefault("2.9.0" to 18L)
+                (info.versionName ?: "3.0.0") to PackageInfoCompat.getLongVersionCode(info)
+            }.getOrDefault("3.0.0" to 19L)
 
             val result = withContext(Dispatchers.IO) {
                 GitHubUpdateChecker.checkLatestRelease(app, verName, verCode, manual, ignoreThrottle)
@@ -1036,6 +1060,9 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
     fun deletePhotosBatch(photoIds: List<String>) {
         if (photoIds.isEmpty()) return
         val idSet = photoIds.toSet()
+        val deletedDriveIds = _uiState.value.photos
+            .filter { idSet.contains(it.id) && it.driveFileId.isNotBlank() }
+            .map { it.driveFileId }
         _uiState.update { st ->
             st.copy(
                 photos = st.photos.filterNot { idSet.contains(it.id) },
@@ -1045,17 +1072,61 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
             )
         }
         val uid = _uiState.value.authUid
-        if (uid != null) {
-            viewModelScope.launch { runCatching { firebaseRepo.deleteAlbumPhotosBatch(uid, photoIds) } }
+        viewModelScope.launch {
+            if (deletedDriveIds.isNotEmpty()) {
+                deleteDriveFilesAndCache(deletedDriveIds)
+            }
+            if (uid != null) {
+                runCatching { firebaseRepo.deleteAlbumPhotosBatch(uid, photoIds) }
+            }
         }
     }
 
     fun addPhotoFromUri(uri: Uri, category: String, note: String) {
         viewModelScope.launch {
+            val resolver = getApplication<Application>().contentResolver
             val dataUrl = withContext(Dispatchers.IO) { compressUriToDataUrl(uri) } ?: return@launch
             val uid = _uiState.value.authUid
+            var uploadedDriveFileId = ""
+
+            if (uid != null && _uiState.value.driveSyncEnabled) {
+                val authRes = withContext(Dispatchers.IO) {
+                    GoogleDriveAppDataClient.authorizeDriveAppData(getApplication(), _uiState.value.authEmail)
+                }
+                if (authRes is DriveAuthResult.Authorized) {
+                    val driveBytes = withContext(Dispatchers.IO) {
+                        ImageWebpOptimizer.compressUriToDriveWebpBytes(resolver, uri)
+                    }
+                    if (driveBytes != null) {
+                        val safeId = withContext(Dispatchers.IO) {
+                            GoogleDriveAppDataClient.uploadWebpToAppData(
+                                accessToken = authRes.accessToken,
+                                fileName = "hb_photo_${System.currentTimeMillis()}.webp",
+                                webpBytes = driveBytes,
+                                appProperties = mapOf("category" to category, "kind" to "album_photo")
+                            )
+                        }
+                        if (!safeId.isNullOrBlank()) {
+                            uploadedDriveFileId = safeId
+                            withContext(Dispatchers.IO) {
+                                driveDiskCache.putBytes(safeId, driveBytes)
+                            }
+                            refreshDriveCacheStatsInState()
+                        }
+                    }
+                }
+            }
+
             if (uid != null) {
-                runCatching { firebaseRepo.addAlbumPhoto(uid, dataUrl, category, note) }
+                runCatching {
+                    firebaseRepo.addAlbumPhoto(
+                        uid = uid,
+                        imageDataUrl = dataUrl,
+                        category = category,
+                        note = note,
+                        driveFileId = uploadedDriveFileId
+                    )
+                }
             } else {
                 val photo = AlbumPhoto(
                     id = "photo_${System.currentTimeMillis()}",
@@ -1063,7 +1134,9 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
                     category = category,
                     note = note,
                     dateLabel = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
-                    createdAtMs = System.currentTimeMillis()
+                    createdAtMs = System.currentTimeMillis(),
+                    driveFileId = uploadedDriveFileId,
+                    driveSynced = uploadedDriveFileId.isNotBlank()
                 )
                 _uiState.update { it.copy(photos = listOf(photo) + it.photos) }
             }
@@ -1071,7 +1144,11 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun deletePhoto(id: String) {
+        val targetDriveId = _uiState.value.photos.firstOrNull { it.id == id }?.driveFileId.orEmpty()
         val uid = _uiState.value.authUid
+        if (targetDriveId.isNotBlank()) {
+            viewModelScope.launch { deleteDriveFilesAndCache(listOf(targetDriveId)) }
+        }
         if (uid != null) {
             viewModelScope.launch { runCatching { firebaseRepo.deleteAlbumPhoto(uid, id) } }
         } else {
@@ -1651,6 +1728,307 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
         val uid = _uiState.value.authUid
         if (uid != null) {
             viewModelScope.launch { runCatching { firebaseRepo.softDeleteVisitNote(uid, id) } }
+        }
+    }
+
+    fun enableDriveSyncWithToken(accessToken: String) {
+        if (accessToken.isBlank()) return
+        store.saveDriveSyncEnabled(true)
+        _uiState.update {
+            it.copy(
+                driveSyncEnabled = true,
+                driveSyncMessage = "Đã bật Google Drive (appDataFolder). Đang kiểm tra ảnh…"
+            )
+        }
+        attemptedDrivePhotoIds.clear()
+        val uid = _uiState.value.authUid
+        if (uid != null) {
+            viewModelScope.launch { syncPhotosToDriveInternal(uid, accessToken, forceAll = true) }
+        }
+    }
+
+    fun disableDriveSync() {
+        store.saveDriveSyncEnabled(false)
+        _uiState.update {
+            it.copy(
+                driveSyncEnabled = false,
+                driveSyncBusy = false,
+                driveSyncMessage = "Đã tắt đồng bộ Google Drive (giữ Firestore WebP ≤ 300 KB làm mặc định)."
+            )
+        }
+    }
+
+    fun reportDriveAuthMessage(message: String) {
+        _uiState.update {
+            it.copy(
+                driveSyncBusy = false,
+                driveSyncMessage = message
+            )
+        }
+    }
+
+    fun clearDriveDiskCache() {
+        viewModelScope.launch {
+            val removed = withContext(Dispatchers.IO) { driveDiskCache.clearAll() }
+            refreshDriveCacheStatsInState()
+            _uiState.update {
+                it.copy(
+                    driveSyncMessage = "Đã dọn $removed ảnh đệm Drive trên máy.",
+                    snackbarEventId = System.currentTimeMillis(),
+                    snackbarMessage = "Đã dọn Disk Cache Google Drive",
+                    lastCreatedJournalId = null
+                )
+            }
+        }
+    }
+
+    suspend fun resolveHighResPhotoBitmap(photo: AlbumPhoto): ImageBitmap? {
+        if (photo.driveFileId.isBlank()) return null
+        val cached = withContext(Dispatchers.IO) {
+            driveDiskCache.decodeCachedImageBitmap(photo.driveFileId)
+        }
+        if (cached != null) return cached
+        if (!_uiState.value.driveSyncEnabled) return null
+
+        val authRes = withContext(Dispatchers.IO) {
+            GoogleDriveAppDataClient.authorizeDriveAppData(getApplication(), _uiState.value.authEmail)
+        }
+        if (authRes !is DriveAuthResult.Authorized) return null
+        val bytes = withContext(Dispatchers.IO) {
+            GoogleDriveAppDataClient.downloadFileBytes(authRes.accessToken, photo.driveFileId)
+        } ?: return null
+        withContext(Dispatchers.IO) {
+            driveDiskCache.putBytes(photo.driveFileId, bytes)
+        }
+        refreshDriveCacheStatsInState()
+        return withContext(Dispatchers.IO) {
+            driveDiskCache.decodeCachedImageBitmap(photo.driveFileId)
+        }
+    }
+
+    private fun scheduleSilentDrivePhotoSync(uid: String) {
+        val pending = _uiState.value.photos.filter {
+            it.driveFileId.isBlank() && !attemptedDrivePhotoIds.contains(it.id)
+        }
+        if (pending.isEmpty()) return
+        viewModelScope.launch {
+            val authRes = withContext(Dispatchers.IO) {
+                GoogleDriveAppDataClient.authorizeDriveAppData(getApplication(), _uiState.value.authEmail)
+            }
+            if (authRes is DriveAuthResult.Authorized) {
+                syncPhotosToDriveInternal(uid, authRes.accessToken, forceAll = false)
+            }
+        }
+    }
+
+    private suspend fun syncPhotosToDriveInternal(uid: String, accessToken: String, forceAll: Boolean) {
+        driveSyncMutex.withLock {
+            if (_uiState.value.driveSyncBusy) return
+            val pending = _uiState.value.photos.filter {
+                it.driveFileId.isBlank() && (forceAll || !attemptedDrivePhotoIds.contains(it.id))
+            }
+            if (pending.isEmpty()) {
+                if (forceAll) {
+                    _uiState.update {
+                        it.copy(
+                            driveSyncMessage = "Tất cả ảnh đã được sao lưu lên Google Drive (appDataFolder)."
+                        )
+                    }
+                }
+                return
+            }
+
+            _uiState.update {
+                it.copy(
+                    driveSyncBusy = true,
+                    driveSyncMessage = "Đang đồng bộ ${pending.size} ảnh lên Google Drive…"
+                )
+            }
+            val backupSummary = withContext(Dispatchers.IO) { imageBackupStore.loadSummary() }
+            var uploaded = 0
+            pending.forEachIndexed { idx, photo ->
+                attemptedDrivePhotoIds.add(photo.id)
+                _uiState.update {
+                    it.copy(driveSyncMessage = "Đang đẩy ${idx + 1}/${pending.size} ảnh lên Drive…")
+                }
+                val sourceDataUrl = withContext(Dispatchers.IO) {
+                    backupSummary.entries.firstOrNull { it.kind == "photo" && it.targetId == photo.id }
+                        ?.let { imageBackupStore.readBackupDataUrl(it) }
+                } ?: photo.imageDataUrl
+
+                val driveBytes = withContext(Dispatchers.IO) {
+                    ImageWebpOptimizer.dataUrlToDriveWebpBytes(sourceDataUrl)
+                } ?: return@forEachIndexed
+
+                val driveFileId = withContext(Dispatchers.IO) {
+                    GoogleDriveAppDataClient.uploadWebpToAppData(
+                        accessToken = accessToken,
+                        fileName = "hb_${photo.id}.webp",
+                        webpBytes = driveBytes,
+                        appProperties = mapOf("photoId" to photo.id, "category" to photo.category)
+                    )
+                } ?: return@forEachIndexed
+
+                withContext(Dispatchers.IO) {
+                    driveDiskCache.putBytes(driveFileId, driveBytes)
+                }
+                val linked = runCatching {
+                    withContext(Dispatchers.IO) {
+                        firebaseRepo.attachDriveFileToPhoto(uid, photo.id, driveFileId)
+                    }
+                }.isSuccess
+                if (linked) {
+                    uploaded++
+                    _uiState.update { st ->
+                        st.copy(
+                            photos = st.photos.map {
+                                if (it.id == photo.id) it.copy(driveFileId = driveFileId, driveSynced = true) else it
+                            }
+                        )
+                    }
+                }
+            }
+
+            refreshDriveCacheStatsInState()
+            val doneMsg = if (uploaded > 0) {
+                "Đã sao lưu $uploaded ảnh lên Google Drive (appDataFolder) & lưu Disk Cache."
+            } else {
+                "Kiểm tra đồng bộ Google Drive hoàn tất."
+            }
+            _uiState.update {
+                it.copy(
+                    driveSyncBusy = false,
+                    driveSyncMessage = doneMsg,
+                    snackbarEventId = if (uploaded > 0 || forceAll) System.currentTimeMillis() else it.snackbarEventId,
+                    snackbarMessage = if (uploaded > 0 || forceAll) doneMsg else it.snackbarMessage,
+                    lastCreatedJournalId = null
+                )
+            }
+        }
+    }
+
+    private suspend fun deleteDriveFilesAndCache(driveFileIds: List<String>) {
+        withContext(Dispatchers.IO) {
+            driveFileIds.forEach { driveDiskCache.remove(it) }
+        }
+        refreshDriveCacheStatsInState()
+        if (!_uiState.value.driveSyncEnabled) return
+        val authRes = withContext(Dispatchers.IO) {
+            GoogleDriveAppDataClient.authorizeDriveAppData(getApplication(), _uiState.value.authEmail)
+        }
+        if (authRes is DriveAuthResult.Authorized) {
+            withContext(Dispatchers.IO) {
+                driveFileIds.forEach { id ->
+                    GoogleDriveAppDataClient.deleteFile(authRes.accessToken, id)
+                }
+            }
+        }
+    }
+
+    private fun refreshDriveCacheStatsInState() {
+        val stats = driveDiskCache.computeStats()
+        _uiState.update {
+            it.copy(
+                driveCacheCount = stats.fileCount,
+                driveCacheBytes = stats.totalBytes
+            )
+        }
+    }
+
+    fun deleteAccountAndAllCloudData(driveAccessToken: String? = null) {
+        if (_uiState.value.isDeletingAccount) return
+        val currentUser = FirebaseAuth.getInstance().currentUser
+        _uiState.update {
+            it.copy(
+                isDeletingAccount = true,
+                deleteAccountStatus = "Đang xóa dữ liệu trên đám mây, Drive và trên máy…"
+            )
+        }
+        viewModelScope.launch {
+            runCatching {
+                val token = driveAccessToken ?: run {
+                    if (_uiState.value.driveSyncEnabled) {
+                        val res = withContext(Dispatchers.IO) {
+                            GoogleDriveAppDataClient.authorizeDriveAppData(getApplication(), currentUser?.email)
+                        }
+                        (res as? DriveAuthResult.Authorized)?.accessToken
+                    } else null
+                }
+                if (!token.isNullOrBlank()) {
+                    withContext(Dispatchers.IO) { GoogleDriveAppDataClient.deleteAllAppDataFiles(token) }
+                }
+
+                if (currentUser != null) {
+                    firebaseRepo.stopListeners()
+                    withContext(Dispatchers.IO) {
+                        firebaseRepo.deleteAllUserCloudData(currentUser.uid)
+                    }
+                }
+
+                withContext(Dispatchers.IO) {
+                    imageBackupStore.clearAllBackups()
+                    driveDiskCache.clearAll()
+                    store.clearAllLocalData()
+                }
+
+                var authDeleted = true
+                var needsReloginMsg: String? = null
+                if (currentUser != null) {
+                    try {
+                        firebaseRepo.deleteCurrentAuthUser()
+                    } catch (reauthErr: FirebaseAuthRecentLoginRequiredException) {
+                        authDeleted = false
+                        firebaseRepo.signOut()
+                        needsReloginMsg = "Đã xóa toàn bộ dữ liệu đám mây & trên máy. Để xóa vĩnh viễn tài khoản đăng nhập (do phiên đã cũ), vui lòng đăng nhập lại rồi bấm Xóa tài khoản."
+                    }
+                }
+
+                val freshProfile = PregnancyProfile()
+                val freshProgress = PregnancyCalculator.calculateProgress(null)
+                _uiState.update { st ->
+                    st.copy(
+                        isDeletingAccount = false,
+                        authUid = null,
+                        authEmail = null,
+                        authDisplayName = null,
+                        cloudSynced = false,
+                        partnerLinked = false,
+                        profile = freshProfile,
+                        progress = freshProgress,
+                        visitNotes = emptyList(),
+                        kickHistory = emptyList(),
+                        growthEntries = emptyList(),
+                        babyJournalEntries = emptyList(),
+                        nutritionMeals = emptyList(),
+                        motherWeights = emptyList(),
+                        healthVitals = emptyList(),
+                        financeTxs = emptyList(),
+                        completedVaccines = emptyMap(),
+                        photos = emptyList(),
+                        videos = emptyList(),
+                        backupCount = 0,
+                        backupSavedBytes = 0L,
+                        driveSyncEnabled = false,
+                        driveCacheCount = 0,
+                        driveCacheBytes = 0L,
+                        driveSyncMessage = null,
+                        deleteAccountStatus = needsReloginMsg ?: if (authDeleted) "Đã xóa vĩnh viễn tài khoản và toàn bộ dữ liệu." else null,
+                        snackbarEventId = System.currentTimeMillis(),
+                        snackbarMessage = needsReloginMsg ?: "Đã xóa toàn bộ tài khoản & dữ liệu",
+                        lastCreatedJournalId = null
+                    )
+                }
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(
+                        isDeletingAccount = false,
+                        deleteAccountStatus = "Chưa thể xóa hoàn tất: ${err.localizedMessage ?: "Kiểm tra kết nối mạng."}",
+                        snackbarEventId = System.currentTimeMillis(),
+                        snackbarMessage = "Lỗi khi xóa dữ liệu: ${err.localizedMessage ?: "Thử lại sau"}",
+                        lastCreatedJournalId = null
+                    )
+                }
+            }
         }
     }
 

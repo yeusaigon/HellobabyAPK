@@ -2,6 +2,8 @@ package vn.personal.thaikyba.ui.screens
 
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.ImageBitmap
+import vn.personal.thaikyba.data.AlbumPhoto
 import vn.personal.thaikyba.ui.ThaiKyUiState
 import vn.personal.thaikyba.ui.theme.ScreenWidthTier
 
@@ -19,6 +21,7 @@ fun FamilyHubScreen(
     onUpdatePhotosCategory: (List<String>, String) -> Unit,
     onDeletePhoto: (String) -> Unit,
     onDeletePhotosBatch: (List<String>) -> Unit,
+    onResolveHighResPhoto: suspend (AlbumPhoto) -> ImageBitmap? = { null },
     onAddVideo: (String, String) -> Unit,
     onDeleteVideo: (String) -> Unit
 ) {
@@ -30,6 +33,7 @@ fun FamilyHubScreen(
         onUpdatePhotosCategory = onUpdatePhotosCategory,
         onDeletePhoto = onDeletePhoto,
         onDeletePhotosBatch = onDeletePhotosBatch,
+        onResolveHighResPhoto = onResolveHighResPhoto,
         onAddVideo = onAddVideo,
         onDeleteVideo = onDeleteVideo
     )

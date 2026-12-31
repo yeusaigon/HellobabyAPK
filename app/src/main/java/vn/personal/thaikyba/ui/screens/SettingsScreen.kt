@@ -1,8 +1,10 @@
 package vn.personal.thaikyba.ui.screens
 
+import android.app.Activity
 import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
@@ -25,13 +27,18 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.ChildCare
+import androidx.compose.material.icons.outlined.CloudUpload
+import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.HealthAndSafety
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MedicalServices
@@ -43,6 +50,7 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -75,13 +83,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.google.android.gms.auth.api.identity.Identity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import vn.personal.thaikyba.BuildConfig
 import vn.personal.thaikyba.R
 import vn.personal.thaikyba.data.AppThemeMode
+import vn.personal.thaikyba.data.DriveAuthResult
+import vn.personal.thaikyba.data.GoogleDriveAppDataClient
 import vn.personal.thaikyba.data.ImageWebpOptimizer
 import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.ui.ThaiKyUiState
@@ -128,6 +142,11 @@ fun SettingsScreen(
     onRunWebpMigration: () -> Unit,
     onRestoreImageBackups: () -> Unit,
     onClearImageBackups: () -> Unit,
+    onEnableDriveWithToken: (String) -> Unit,
+    onDisableDriveSync: () -> Unit,
+    onReportDriveAuthMessage: (String) -> Unit,
+    onClearDriveDiskCache: () -> Unit,
+    onDeleteAccountAndData: () -> Unit,
     onSaveMotherByWeek: (String, Int) -> Unit,
     onSaveMotherMedical: (String, String, String, String, String) -> Unit,
     onSaveBabyProfile: (String, String, String, Double, Double) -> Unit,
@@ -193,6 +212,11 @@ fun SettingsScreen(
                     onRunWebpMigration = onRunWebpMigration,
                     onRestoreImageBackups = onRestoreImageBackups,
                     onClearImageBackups = onClearImageBackups,
+                    onEnableDriveWithToken = onEnableDriveWithToken,
+                    onDisableDriveSync = onDisableDriveSync,
+                    onReportDriveAuthMessage = onReportDriveAuthMessage,
+                    onClearDriveDiskCache = onClearDriveDiskCache,
+                    onDeleteAccountAndData = onDeleteAccountAndData,
                     onSaveMotherByWeek = onSaveMotherByWeek,
                     onSaveMotherMedical = onSaveMotherMedical,
                     onSaveBabyProfile = onSaveBabyProfile,
@@ -206,7 +230,8 @@ fun SettingsScreen(
                     onEmailAuth = onEmailAuth,
                     onAuthError = onAuthError,
                     onSaveFamilySync = onSaveFamilySync,
-                    onSignOut = onSignOut
+                    onSignOut = onSignOut,
+                    onDeleteAccountAndData = onDeleteAccountAndData
                 )
             }
         }
@@ -226,6 +251,11 @@ private fun SettingsProfilePane(
     onRunWebpMigration: () -> Unit,
     onRestoreImageBackups: () -> Unit,
     onClearImageBackups: () -> Unit,
+    onEnableDriveWithToken: (String) -> Unit,
+    onDisableDriveSync: () -> Unit,
+    onReportDriveAuthMessage: (String) -> Unit,
+    onClearDriveDiskCache: () -> Unit,
+    onDeleteAccountAndData: () -> Unit,
     onSaveMotherByWeek: (String, Int) -> Unit,
     onSaveMotherMedical: (String, String, String, String, String) -> Unit,
     onSaveBabyProfile: (String, String, String, Double, Double) -> Unit,
@@ -234,6 +264,46 @@ private fun SettingsProfilePane(
 ) {
     val isPostpartum = state.profile.appMode == "postpartum"
     val semantic = LocalSemanticColors.current
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+
+    val driveAuthLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { actRes ->
+        if (actRes.resultCode == Activity.RESULT_OK && actRes.data != null) {
+            runCatching {
+                val res = Identity.getAuthorizationClient(context).getAuthorizationResultFromIntent(actRes.data)
+                val token = res.accessToken
+                if (!token.isNullOrBlank()) {
+                    onEnableDriveWithToken(token)
+                } else {
+                    onReportDriveAuthMessage("Chưa nhận được quyền truy cập Google Drive.")
+                }
+            }.onFailure { err ->
+                onReportDriveAuthMessage("Không thể cấp quyền Drive: ${err.localizedMessage ?: "Thử lại sau"}")
+            }
+        } else {
+            onReportDriveAuthMessage("Bạn đã hủy cấp quyền Google Drive.")
+        }
+    }
+
+    fun requestDriveAuthorization() {
+        coroutineScope.launch {
+            when (val res = withContext(Dispatchers.IO) {
+                GoogleDriveAppDataClient.authorizeDriveAppData(context, state.authEmail)
+            }) {
+                is DriveAuthResult.Authorized -> onEnableDriveWithToken(res.accessToken)
+                is DriveAuthResult.NeedsConsent -> {
+                    runCatching {
+                        driveAuthLauncher.launch(IntentSenderRequest.Builder(res.pendingIntent.intentSender).build())
+                    }.onFailure { err ->
+                        onReportDriveAuthMessage("Không mở được màn hình cấp quyền Drive: ${err.localizedMessage ?: "Lỗi"}")
+                    }
+                }
+                is DriveAuthResult.Error -> onReportDriveAuthMessage(res.reason)
+            }
+        }
+    }
 
     // Dual-Mode Avatar Picker target: false = Pregnancy (Mother), true = Postpartum (Baby)
     var avatarPickForBaby by remember { mutableStateOf(false) }
@@ -255,6 +325,8 @@ private fun SettingsProfilePane(
     var pendingSaveSection by remember { mutableStateOf<ProtectedSection?>(null) }
     var showRestoreBackupConfirm by remember { mutableStateOf(false) }
     var showClearBackupConfirm by remember { mutableStateOf(false) }
+    var showMedicalDisclaimerDialog by remember { mutableStateOf(false) }
+    var showDeleteAccountDialog by remember { mutableStateOf(false) }
 
     // Editable local states
     var motherName by remember(state.profile.motherName) { mutableStateOf(state.profile.motherName) }
@@ -436,6 +508,121 @@ private fun SettingsProfilePane(
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Text("Dọn bản sao lưu", color = MaterialTheme.colorScheme.error, maxLines = 1)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 1.6 GOOGLE DRIVE (drive.appdata) + DISK CACHE (OPT-IN TOGGLE, FIRESTORE WEBP <= 300KB FALLBACK)
+        item {
+            val drivePhotoCount = remember(state.photos) { state.photos.count { it.driveFileId.isNotBlank() } }
+            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                border = BorderStroke(1.dp, semantic.hairlineBorder)
+            ) {
+                Column(modifier = Modifier.padding(16.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        ) {
+                            Icon(Icons.Outlined.CloudUpload, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Column {
+                                Text("Google Drive (appDataFolder)", style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    text = "Tùy chọn lưu thêm ảnh nét 2048px vào vùng ẩn Drive + Disk Cache. Firestore WebP ≤ 300 KB luôn giữ làm dự phòng.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Switch(
+                            checked = state.driveSyncEnabled,
+                            enabled = !state.driveSyncBusy && state.authUid != null,
+                            onCheckedChange = { wantEnable ->
+                                if (wantEnable) requestDriveAuthorization() else onDisableDriveSync()
+                            }
+                        )
+                    }
+
+                    if (state.authUid == null) {
+                        Text(
+                            text = "Đăng nhập Google ở tab Tài khoản & Đồng bộ để bật sao lưu Google Drive.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow
+                        ) {
+                            Column(modifier = Modifier.padding(10.dp)) {
+                                Text("Ảnh trên Drive", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    text = if (state.photos.isEmpty()) "0 ảnh" else "$drivePhotoCount/${state.photos.size} ảnh",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                        Surface(
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow
+                        ) {
+                            Column(modifier = Modifier.padding(10.dp)) {
+                                Text("Disk Cache máy", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    text = if (state.driveCacheCount > 0) {
+                                        "${state.driveCacheCount} file · ${ImageWebpOptimizer.formatReadableSize(state.driveCacheBytes)}"
+                                    } else {
+                                        "Trống"
+                                    },
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                            }
+                        }
+                    }
+
+                    if (state.driveSyncBusy) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(50)))
+                    }
+                    state.driveSyncMessage?.let { msg ->
+                        Text(msg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    }
+
+                    if (state.authUid != null && (state.driveSyncEnabled || state.driveCacheCount > 0)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            if (state.driveSyncEnabled) {
+                                FilledTonalButton(
+                                    onClick = { requestDriveAuthorization() },
+                                    enabled = !state.driveSyncBusy,
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Text("Đồng bộ Drive ngay", maxLines = 1)
+                                }
+                            }
+                            if (state.driveCacheCount > 0) {
+                                OutlinedButton(
+                                    onClick = onClearDriveDiskCache,
+                                    enabled = !state.driveSyncBusy,
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Text("Dọn Disk Cache", maxLines = 1)
+                                }
                             }
                         }
                     }
@@ -748,7 +935,51 @@ private fun SettingsProfilePane(
             }
         }
 
-        // 6. AUTHOR, VERSION & AUTO UPDATE
+        // 6.5 MEDICAL DISCLAIMER, PRIVACY & ACCOUNT DELETION (GOOGLE PLAY COMPLIANCE)
+        item {
+            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                border = BorderStroke(1.dp, semantic.hairlineBorder)
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Outlined.HealthAndSafety, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Text("Tuyên bố miễn trừ Y khoa & Quyền riêng tư", style = MaterialTheme.typography.titleMedium)
+                    }
+                    Text(
+                        text = "Nội dung theo dõi thai kỳ, chỉ số WHO và cẩm nang Mẹ & Bé chỉ mang tính tham khảo, không thay thế tư vấn, chẩn đoán hoặc chỉ định điều trị của bác sĩ.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    state.deleteAccountStatus?.let { statusMsg ->
+                        Text(statusMsg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        FilledTonalButton(
+                            onClick = { showMedicalDisclaimerDialog = true },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text("Xem chi tiết", maxLines = 1)
+                        }
+                        OutlinedButton(
+                            onClick = { showDeleteAccountDialog = true },
+                            enabled = !state.isDeletingAccount,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                        ) {
+                            Icon(Icons.Outlined.DeleteForever, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(if (state.authUid != null) "Xóa tài khoản" else "Xóa dữ liệu", maxLines = 1)
+                        }
+                    }
+                }
+            }
+        }
+
+        // 7. AUTHOR, VERSION & AUTO UPDATE
         item {
             Surface(
                 shape = RoundedCornerShape(22.dp),
@@ -968,6 +1199,99 @@ private fun SettingsProfilePane(
             dismissButton = { TextButton(onClick = { showClearBackupConfirm = false }) { Text("Hủy") } }
         )
     }
+
+    if (showMedicalDisclaimerDialog) {
+        AlertDialog(
+            onDismissRequest = { showMedicalDisclaimerDialog = false },
+            icon = { Icon(Icons.Outlined.HealthAndSafety, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+            title = { Text("Miễn trừ Y khoa & Quyền riêng tư") },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "1. Tuyên bố miễn trừ trách nhiệm y khoa",
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text(
+                        text = "Hello Baby cung cấp công cụ ghi chép hành trình thai kỳ, bảng đối chiếu tăng trưởng WHO / Bộ Y tế Việt Nam và kiến thức chăm sóc tham khảo từ WHO, CDC, AAP, Bệnh viện Từ Dũ và Nhi Đồng. Ứng dụng không phải thiết bị y tế và không thay thế khám, chẩn đoán hoặc đơn thuốc của bác sĩ. Khi mẹ hoặc bé có dấu hiệu bất thường (huyết áp ≥ 140/90 mmHg, giảm thai máy, sốt cao co giật, khó thở...), hãy liên hệ cơ sở y tế gần nhất.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = "2. Quyền riêng tư & Xóa dữ liệu",
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text(
+                        text = "Dữ liệu hồ sơ, sổ khám và ảnh gia đình chỉ được lưu cục bộ trên máy, trên tài khoản Firebase của bạn và (nếu bạn tự bật) trong vùng ẩn appDataFolder trên Google Drive cá nhân — không chia sẻ hoặc bán dữ liệu cho bên thứ ba. Bạn có thể xóa vĩnh viễn toàn bộ tài khoản và dữ liệu bất kỳ lúc nào qua nút Xóa tài khoản trong Cài đặt.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            },
+            confirmButton = {
+                Button(onClick = { showMedicalDisclaimerDialog = false }) { Text("Đã hiểu") }
+            }
+        )
+    }
+
+    if (showDeleteAccountDialog) {
+        DeleteAccountConfirmDialog(
+            hasAccount = state.authUid != null,
+            isBusy = state.isDeletingAccount,
+            onDismiss = { showDeleteAccountDialog = false },
+            onConfirmDelete = {
+                showDeleteAccountDialog = false
+                onDeleteAccountAndData()
+            }
+        )
+    }
+}
+
+@Composable
+internal fun DeleteAccountConfirmDialog(
+    hasAccount: Boolean,
+    isBusy: Boolean,
+    onDismiss: () -> Unit,
+    onConfirmDelete: () -> Unit
+) {
+    var confirmInput by remember { mutableStateOf("") }
+    val confirmed = confirmInput.trim().equals("XOA", ignoreCase = true)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Outlined.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+        title = { Text(if (hasAccount) "Xóa vĩnh viễn tài khoản & dữ liệu?" else "Xóa toàn bộ dữ liệu trên máy?") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = if (hasAccount) {
+                        "Thao tác này sẽ xóa toàn bộ dữ liệu trên Cloud Firestore, xóa ảnh trong vùng ẩn Google Drive (nếu đã cấp quyền), xóa bản sao lưu trên máy và xóa tài khoản đăng nhập. Không thể khôi phục sau khi xóa."
+                    } else {
+                        "Thao tác này sẽ xóa toàn bộ hồ sơ, sổ khám, ảnh sao lưu và bộ nhớ đệm trên máy."
+                    },
+                    style = MaterialTheme.typography.bodySmall
+                )
+                OutlinedTextField(
+                    value = confirmInput,
+                    onValueChange = { confirmInput = it },
+                    label = { Text("Nhập chữ XOA để xác nhận") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirmDelete,
+                enabled = confirmed && !isBusy,
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+            ) {
+                Text("Xóa vĩnh viễn")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Hủy") }
+        }
+    )
 }
 
 @Composable

@@ -173,6 +173,7 @@ fun SamsungGalleryPane(
     onUpdatePhotosCategory: (List<String>, String) -> Unit,
     onDeletePhoto: (String) -> Unit,
     onDeletePhotosBatch: (List<String>) -> Unit,
+    onResolveHighResPhoto: suspend (AlbumPhoto) -> ImageBitmap? = { null },
     onAddVideo: (String, String) -> Unit,
     onDeleteVideo: (String) -> Unit
 ) {
@@ -745,6 +746,7 @@ fun SamsungGalleryPane(
             onDismiss = { viewerInitialId = null },
             onUpdateNote = onUpdatePhotoNote,
             onUpdateCategory = { photoId, cat -> onUpdatePhotosCategory(listOf(photoId), cat) },
+            onResolveHighResPhoto = onResolveHighResPhoto,
             onDelete = { photoId ->
                 onDeletePhoto(photoId)
                 if (filteredPhotos.size <= 1) viewerInitialId = null
@@ -1075,6 +1077,7 @@ private fun SamsungPhotoViewerDialog(
     onDismiss: () -> Unit,
     onUpdateNote: (String, String) -> Unit,
     onUpdateCategory: (String, String) -> Unit,
+    onResolveHighResPhoto: suspend (AlbumPhoto) -> ImageBitmap?,
     onDelete: (String) -> Unit,
     onShare: (AlbumPhoto) -> Unit
 ) {
@@ -1118,7 +1121,14 @@ private fun SamsungPhotoViewerDialog(
                 modifier = Modifier.fillMaxSize()
             ) { page ->
                 val photo = photos[page]
-                val bmp = remember(photo.id, photo.imageDataUrl) { decodeDataUrlBitmap(photo.imageDataUrl) }
+                val previewBmp = remember(photo.id, photo.imageDataUrl) { decodeDataUrlBitmap(photo.imageDataUrl) }
+                var highResBmp by remember(photo.id, photo.driveFileId) { mutableStateOf<ImageBitmap?>(null) }
+                LaunchedEffect(photo.id, photo.driveFileId) {
+                    if (photo.driveFileId.isNotBlank()) {
+                        highResBmp = onResolveHighResPhoto(photo)
+                    }
+                }
+                val bmp = highResBmp ?: previewBmp
                 var scale by remember(photo.id) { mutableFloatStateOf(1f) }
                 var offset by remember(photo.id) { mutableStateOf(Offset.Zero) }
 
@@ -1387,6 +1397,13 @@ private fun SamsungPhotoViewerDialog(
                         }",
                         style = MaterialTheme.typography.bodyMedium
                     )
+                    if (activePhoto.driveFileId.isNotBlank()) {
+                        Text(
+                            text = "Sao lưu Drive: Đã đồng bộ vào appDataFolder (bản nét cao + Disk Cache)",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                     Text(
                         text = "Chú thích: ${activePhoto.note.ifBlank { "Không có ghi chú" }}",
                         style = MaterialTheme.typography.bodyMedium,
