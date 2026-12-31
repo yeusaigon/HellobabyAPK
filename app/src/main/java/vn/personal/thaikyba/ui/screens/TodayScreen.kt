@@ -992,7 +992,8 @@ private fun AvatarSpringZoomDialog(
                         avatarBase64 = avatarBase64,
                         contentDescription = displayName,
                         modifier = Modifier.size(210.dp),
-                        rainbowRing = true
+                        rainbowRing = true,
+                        targetPx = 512
                     )
                     Text(
                         text = displayName,

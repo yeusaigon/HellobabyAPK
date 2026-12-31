@@ -3,7 +3,6 @@ package vn.personal.thaikyba.ui.screens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -129,7 +128,7 @@ internal fun AuthAndSyncPane(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (state.authUid != null) {
-                item {
+                item(key = "account_header") {
                     Surface(
                         shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -176,7 +175,7 @@ internal fun AuthAndSyncPane(
                     }
                 }
 
-                item {
+                item(key = "family_sync") {
                     val savedRole = state.profile.syncRole.ifBlank { "primary" }
                     val syncDirty = syncRole != savedRole ||
                         (syncRole == "partner" && (partnerUid != state.profile.partnerUid || partnerName != state.profile.partnerName))
@@ -187,9 +186,7 @@ internal fun AuthAndSyncPane(
                         border = BorderStroke(1.dp, semantic.hairlineBorder)
                     ) {
                         Column(
-                            modifier = Modifier
-                                .padding(14.dp)
-                                .animateContentSize(),
+                            modifier = Modifier.padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -243,7 +240,7 @@ internal fun AuthAndSyncPane(
                     }
                 }
 
-                item {
+                item(key = "delete_account") {
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -281,16 +278,14 @@ internal fun AuthAndSyncPane(
                     }
                 }
             } else {
-                item {
+                item(key = "auth_card") {
                     Surface(
                         shape = RoundedCornerShape(24.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLowest,
                         border = BorderStroke(1.dp, semantic.hairlineBorder)
                     ) {
                         Column(
-                            modifier = Modifier
-                                .padding(18.dp)
-                                .animateContentSize(),
+                            modifier = Modifier.padding(18.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Text("Đồng bộ tài khoản", style = MaterialTheme.typography.titleLarge)

@@ -1,9 +1,6 @@
 package vn.personal.thaikyba.ui.theme
 
-import android.graphics.BitmapFactory
 import android.os.Build
-import android.util.Base64
-import android.util.LruCache
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -27,8 +24,11 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -52,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import vn.personal.thaikyba.R
 import vn.personal.thaikyba.data.AppThemeMode
+import vn.personal.thaikyba.data.GalleryImageCache
 
 enum class ScreenWidthTier {
     COMPACT_PHONE, // < 360dp
@@ -394,20 +394,24 @@ fun HelloBabyTheme(
 @Composable
 fun luminousHeroBrush(): Brush {
     val semantic = LocalSemanticColors.current
-    return Brush.linearGradient(colors = listOf(semantic.heroStart, semantic.heroEnd))
+    return remember(semantic.heroStart, semantic.heroEnd) {
+        Brush.linearGradient(colors = listOf(semantic.heroStart, semantic.heroEnd))
+    }
 }
 
 @Composable
 fun rainbowAvatarRingBrush(): Brush {
-    return Brush.sweepGradient(
-        colors = listOf(
-            Color(0xFFFF5C8D),
-            Color(0xFFFFB347),
-            Color(0xFF4AD4C1),
-            Color(0xFF9B7EDE),
-            Color(0xFFFF5C8D)
+    return remember {
+        Brush.sweepGradient(
+            colors = listOf(
+                Color(0xFFFF5C8D),
+                Color(0xFFFFB347),
+                Color(0xFF4AD4C1),
+                Color(0xFF9B7EDE),
+                Color(0xFFFF5C8D)
+            )
         )
-    )
+    }
 }
 
 @Composable
@@ -469,51 +473,34 @@ fun Modifier.bouncyClick(pressedScale: Float = 0.95f, onClick: () -> Unit): Modi
         )
 }
 
-private object DataUrlBitmapCache {
-    // 8 MB cache with O(1) key sampling (Gallery thumbnails/full images use GalleryImageCache).
-    private const val MAX_CACHE_KB = 8 * 1024
-    val cache = object : LruCache<String, ImageBitmap>(MAX_CACHE_KB) {
-        override fun sizeOf(key: String, value: ImageBitmap): Int {
-            return ((value.width * value.height * 4L) / 1024L).toInt().coerceAtLeast(1)
-        }
-    }
-
-    fun cacheKey(dataUrl: String): String {
-        val len = dataUrl.length
-        if (len <= 64) return "${len}_$dataUrl"
-        val mid = len / 2
-        return "${len}_${dataUrl.substring(20.coerceAtMost(len), 44.coerceAtMost(len))}_${dataUrl.substring(mid, (mid + 12).coerceAtMost(len))}_${dataUrl.takeLast(12)}"
-    }
-}
-
-fun decodeDataUrlBitmap(dataUrl: String?): ImageBitmap? {
-    if (dataUrl.isNullOrBlank()) return null
-    val key = DataUrlBitmapCache.cacheKey(dataUrl)
-    DataUrlBitmapCache.cache.get(key)?.let { return it }
-    return runCatching {
-        val cleanBase64 = if (dataUrl.contains(",")) dataUrl.substringAfter(",") else dataUrl
-        val bytes = Base64.decode(cleanBase64, Base64.DEFAULT)
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()?.also { bmp ->
-            DataUrlBitmapCache.cache.put(key, bmp)
-        }
-    }.getOrNull()
-}
-
 @Composable
 fun ProfileAvatarOrLogo(
     avatarBase64: String,
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
     ringBorder: BorderStroke? = null,
-    rainbowRing: Boolean = false
+    rainbowRing: Boolean = false,
+    targetPx: Int = GalleryImageCache.AVATAR_TARGET_PX
 ) {
-    val bmp = remember(avatarBase64) { decodeDataUrlBitmap(avatarBase64) }
-    val bgBrush = rainbowAvatarRingBrush()
+    val immediateBmp = remember(avatarBase64, targetPx) {
+        GalleryImageCache.getAvatarFromMemory(avatarBase64, targetPx)
+    }
+    var asyncBmp by remember(avatarBase64, targetPx) { mutableStateOf(immediateBmp) }
+    LaunchedEffect(avatarBase64, targetPx) {
+        if (asyncBmp == null && avatarBase64.isNotBlank()) {
+            asyncBmp = GalleryImageCache.loadAvatar(avatarBase64, targetPx)
+        }
+    }
+    val bmp = immediateBmp ?: asyncBmp
+
     val finalModifier = when {
-        rainbowRing -> modifier
-            .border(BorderStroke(3.dp, bgBrush), CircleShape)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surface)
+        rainbowRing -> {
+            val bgBrush = rainbowAvatarRingBrush()
+            modifier
+                .border(BorderStroke(3.dp, bgBrush), CircleShape)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surface)
+        }
         ringBorder != null -> modifier.border(ringBorder, CircleShape).clip(CircleShape)
         else -> modifier.clip(CircleShape)
     }

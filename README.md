@@ -6,8 +6,9 @@
 
 ---
 
-## Tính năng nổi bật (v3.1.0 — Codebase v20)
+## Tính năng nổi bật (v3.2.0 — Codebase v21)
 
+- **Cài đặt 3 Tab & Cuộn/Vuốt Siêu Mượt (`SettingsScreen.kt`, `GalleryImageCache.kt`, `Theme.kt`):** Tách Cài đặt thành 3 tab gọn gàng (**Hồ sơ** · **Giao diện** · **Tài khoản**); loại bỏ giải mã Avatar đồng bộ trên UI Thread bằng `avatarMemoryCache` `8 MB` giải mã nền kèm `prefetchAvatars` khi mở app, bật `beyondViewportPageCount = 1`, `key` ổn định và loại bỏ nested overdraw / `animateContentSize()` thừa.
 - **Thư viện ảnh mượt mà 2 tầng Cache (`GalleryImageCache.kt`, `GalleryComponents.kt`, `Theme.kt`):** Loại bỏ hoàn toàn giải mã đồng bộ trên Main Thread; sử dụng RAM Thumbnail `LruCache 32 MB` (`320 px`) + RAM Full-res `36 MB` + Disk Thumbnail Cache `40 MB` kèm nạp trước ngầm (`prefetchThumbs` / `prefetchAdjacentFull`) và khóa O(1).
 - **Chuẩn phát hành Google Play (`SettingsScreen.kt`, `AuthAndSyncPane.kt`, `FirebaseSyncRepository.kt`):** Xóa vĩnh viễn tài khoản & toàn bộ dữ liệu đám mây (xác nhận nhập `XOA`), kèm **Tuyên bố miễn trừ Y khoa & Quyền riêng tư** ngay trong *Cài đặt*.
 - **Chuẩn ảnh WebP 90% (≤ 300 KB) & Tự động chuyển đổi có Sao lưu (`ImageWebpOptimizer.kt`, `ImageBackupStore.kt`, `SettingsScreen.kt`):** Tự sửa xoay EXIF và nén ảnh Album `1440 px` / Avatar `400 px` sang WebP `90%` với trần `≤ 300 KB` Firestore; tự động chuyển đổi ảnh JPEG/PNG cũ kèm bản sao lưu gốc 2 tầng (trên máy & `photo_backups` Firestore) cho phép khôi phục 1 chạm.

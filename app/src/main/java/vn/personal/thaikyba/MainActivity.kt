@@ -646,7 +646,7 @@ private fun MainScaffoldContent(
                         Surface(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .bouncyClick { vm.openSettingsTab(1) },
+                                .bouncyClick { vm.openSettingsTab(2) },
                             shape = CircleShape,
                             color = if (state.cloudSynced) semantic.mintContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                             border = BorderStroke(1.dp, semantic.hairlineBorder)

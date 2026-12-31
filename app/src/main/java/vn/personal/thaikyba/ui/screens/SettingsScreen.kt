@@ -5,11 +5,10 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,7 +75,9 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -84,6 +85,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import vn.personal.thaikyba.BuildConfig
 import vn.personal.thaikyba.R
@@ -148,24 +150,30 @@ fun SettingsScreen(
     onSaveFamilySync: (String, String, String) -> Unit,
     onSignOut: () -> Unit
 ) {
-    val tabTitles = listOf("Hồ sơ & Giao diện", "Tài khoản & Đồng bộ")
-    val pagerState = rememberPagerState(initialPage = state.settingsTab.coerceIn(0, 1)) { 2 }
+    val tabTitles = remember { listOf("Hồ sơ", "Giao diện", "Tài khoản") }
+    val pagerState = rememberPagerState(initialPage = state.settingsTab.coerceIn(0, 2)) { 3 }
     val scope = rememberCoroutineScope()
+    val currentOnSelectTab by rememberUpdatedState(onSelectTab)
+    val currentSettingsTab by rememberUpdatedState(state.settingsTab)
 
     LaunchedEffect(Unit) {
         onAutoCheckUpdates()
     }
 
     LaunchedEffect(state.settingsTab) {
-        val target = state.settingsTab.coerceIn(0, 1)
-        if (pagerState.currentPage != target) {
+        val target = state.settingsTab.coerceIn(0, 2)
+        if (!pagerState.isScrollInProgress && pagerState.currentPage != target) {
             pagerState.animateScrollToPage(target)
         }
     }
-    LaunchedEffect(pagerState.currentPage) {
-        if (state.settingsTab != pagerState.currentPage) {
-            onSelectTab(pagerState.currentPage)
-        }
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }
+            .distinctUntilChanged()
+            .collect { settled ->
+                if (currentSettingsTab != settled) {
+                    currentOnSelectTab(settled)
+                }
+            }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -180,6 +188,8 @@ fun SettingsScreen(
                     text = {
                         Text(
                             text = title,
+                            maxLines = 1,
+                            softWrap = false,
                             fontWeight = if (pagerState.currentPage == index) FontWeight.ExtraBold else FontWeight.SemiBold
                         )
                     }
@@ -187,9 +197,22 @@ fun SettingsScreen(
             }
         }
 
-        HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+        HorizontalPager(
+            state = pagerState,
+            beyondViewportPageCount = 1,
+            key = { it },
+            modifier = Modifier.fillMaxSize()
+        ) { page ->
             when (page) {
-                0 -> SettingsProfilePane(
+                0 -> SettingsProfileTab(
+                    state = state,
+                    widthTier = widthTier,
+                    onUpdateModeAvatar = onUpdateModeAvatar,
+                    onSaveMotherByWeek = onSaveMotherByWeek,
+                    onSaveMotherMedical = onSaveMotherMedical,
+                    onSaveBabyProfile = onSaveBabyProfile
+                )
+                1 -> SettingsAppearanceAndSystemTab(
                     state = state,
                     widthTier = widthTier,
                     appVersionLabel = appVersionLabel,
@@ -197,15 +220,10 @@ fun SettingsScreen(
                     onSetThemeMode = onSetThemeMode,
                     onSetDynamicColor = onSetDynamicColor,
                     onSetShowQuickCareLog = onSetShowQuickCareLog,
-                    onUpdateModeAvatar = onUpdateModeAvatar,
                     onRunWebpMigration = onRunWebpMigration,
                     onRestoreImageBackups = onRestoreImageBackups,
                     onClearImageBackups = onClearImageBackups,
                     onClearGalleryCache = onClearGalleryCache,
-                    onDeleteAccountAndData = onDeleteAccountAndData,
-                    onSaveMotherByWeek = onSaveMotherByWeek,
-                    onSaveMotherMedical = onSaveMotherMedical,
-                    onSaveBabyProfile = onSaveBabyProfile,
                     onCheckUpdates = onCheckUpdates,
                     onOpenUpdateDialog = onOpenUpdateDialog
                 )
@@ -225,25 +243,13 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SettingsProfilePane(
+private fun SettingsProfileTab(
     state: ThaiKyUiState,
     widthTier: ScreenWidthTier,
-    appVersionLabel: String,
-    onToggleMode: () -> Unit,
-    onSetThemeMode: (AppThemeMode) -> Unit,
-    onSetDynamicColor: (Boolean) -> Unit,
-    onSetShowQuickCareLog: (Boolean) -> Unit,
     onUpdateModeAvatar: (Uri, Boolean) -> Unit,
-    onRunWebpMigration: () -> Unit,
-    onRestoreImageBackups: () -> Unit,
-    onClearImageBackups: () -> Unit,
-    onClearGalleryCache: () -> Unit,
-    onDeleteAccountAndData: () -> Unit,
     onSaveMotherByWeek: (String, Int) -> Unit,
     onSaveMotherMedical: (String, String, String, String, String) -> Unit,
-    onSaveBabyProfile: (String, String, String, Double, Double) -> Unit,
-    onCheckUpdates: () -> Unit,
-    onOpenUpdateDialog: () -> Unit
+    onSaveBabyProfile: (String, String, String, Double, Double) -> Unit
 ) {
     val isPostpartum = state.profile.appMode == "postpartum"
     val semantic = LocalSemanticColors.current
@@ -266,9 +272,6 @@ private fun SettingsProfilePane(
 
     var pendingUnlockSection by remember { mutableStateOf<ProtectedSection?>(null) }
     var pendingSaveSection by remember { mutableStateOf<ProtectedSection?>(null) }
-    var showRestoreBackupConfirm by remember { mutableStateOf(false) }
-    var showClearBackupConfirm by remember { mutableStateOf(false) }
-    var showMedicalDisclaimerDialog by remember { mutableStateOf(false) }
 
     // Editable local states
     var motherName by remember(state.profile.motherName) { mutableStateOf(state.profile.motherName) }
@@ -291,28 +294,25 @@ private fun SettingsProfilePane(
     }
 
     val maxFormWidth = if (widthTier >= ScreenWidthTier.TABLET) 760.dp else 960.dp
+    val heroShape = remember { RoundedCornerShape(22.dp) }
+    val heroBrush = luminousHeroBrush()
 
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-    LazyColumn(
-        modifier = Modifier
-            .widthIn(max = maxFormWidth)
-            .fillMaxSize(),
-        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        // 1. DUAL-MODE AVATAR STUDIO (tap card directly to change avatar)
-        item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(luminousHeroBrush())
-            ) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.0f),
-                    border = BorderStroke(1.dp, semantic.heroBorder)
+        LazyColumn(
+            modifier = Modifier
+                .widthIn(max = maxFormWidth)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // 1. DUAL-MODE AVATAR STUDIO (1-layer hero container + async cached avatar cards)
+            item(key = "avatars") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(heroShape)
+                        .background(heroBrush)
+                        .border(1.dp, semantic.heroBorder, heroShape)
                 ) {
                     Column(
                         modifier = Modifier.padding(12.dp),
@@ -344,206 +344,27 @@ private fun SettingsProfilePane(
                     }
                 }
             }
-        }
 
-        // 1.5 COMPACT WEBP + CACHE + BACKUP STRIP
-        item {
-            val webpPhotoCount = remember(state.photos) { state.photos.count { ImageWebpOptimizer.isWebpDataUrl(it.imageDataUrl) } }
-            val legacyPhotoCount = remember(state.photos) { state.photos.count { ImageWebpOptimizer.isConvertibleLegacyDataUrl(it.imageDataUrl) } }
-            val hasLegacyAvatar = remember(state.profile.avatarBase64, state.profile.babyAvatarBase64) {
-                ImageWebpOptimizer.isConvertibleLegacyDataUrl(state.profile.avatarBase64) ||
-                    ImageWebpOptimizer.isConvertibleLegacyDataUrl(state.profile.babyAvatarBase64)
-            }
-            val pendingLegacyCount = legacyPhotoCount + if (hasLegacyAvatar) 1 else 0
-
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                border = BorderStroke(1.dp, semantic.hairlineBorder)
-            ) {
-                Column(modifier = Modifier.padding(14.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
-                            Icon(Icons.Outlined.AutoFixHigh, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                            Text("Ảnh WebP & Đệm", style = MaterialTheme.typography.titleMedium)
-                        }
-                        Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primaryContainer) {
-                            Text(
-                                text = if (state.photos.isEmpty()) "WebP 90%" else "WebP $webpPhotoCount/${state.photos.size}",
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = buildString {
-                                append(
-                                    if (state.galleryCacheCount > 0) {
-                                        "Đệm: ${state.galleryCacheCount} ảnh (${ImageWebpOptimizer.formatReadableSize(state.galleryCacheBytes)})"
-                                    } else {
-                                        "Đệm nhanh: tự tạo khi mở ảnh"
-                                    }
-                                )
-                                if (state.backupCount > 0) {
-                                    append(" · Sao lưu ${state.backupCount} (-${ImageWebpOptimizer.formatReadableSize(state.backupSavedBytes)})")
-                                }
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.weight(1f).padding(end = 8.dp)
-                        )
-                        TextButton(
-                            onClick = onClearGalleryCache,
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-                        ) { Text("Làm mới") }
-                    }
-
-                    if (state.isMigratingImages) {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(50)))
-                    }
-                    state.imageMigrationMessage?.let { msg ->
-                        Text(msg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                    }
-
-                    if (pendingLegacyCount > 0 || state.autoWebpMigrationPaused) {
-                        FilledTonalButton(
-                            onClick = onRunWebpMigration,
-                            enabled = !state.isMigratingImages,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text(if (pendingLegacyCount > 0) "Chuyển $pendingLegacyCount ảnh cũ sang WebP" else "Bật lại tự chuyển WebP")
-                        }
-                    }
-
-                    if (state.backupCount > 0) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            OutlinedButton(
-                                onClick = { showRestoreBackupConfirm = true },
-                                enabled = !state.isMigratingImages,
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Icon(Icons.Outlined.History, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Khôi phục gốc", maxLines = 1)
-                            }
-                            TextButton(
-                                onClick = { showClearBackupConfirm = true },
-                                enabled = !state.isMigratingImages,
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("Dọn sao lưu", color = MaterialTheme.colorScheme.error, maxLines = 1)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 2. MODE & APPEARANCE SETTINGS (COMPACT, NO REDUNDANT LABELS)
-        item {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                border = BorderStroke(1.dp, semantic.hairlineBorder)
-            ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Outlined.Palette, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                        Text("Chế độ & Giao diện", style = MaterialTheme.typography.titleMedium)
-                    }
-
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        SegmentedButton(selected = !isPostpartum, onClick = { if (isPostpartum) onToggleMode() }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
-                            Text("Thai kỳ")
-                        }
-                        SegmentedButton(selected = isPostpartum, onClick = { if (!isPostpartum) onToggleMode() }, shape = SegmentedButtonDefaults.itemShape(1, 2)) {
-                            Text("Nuôi con")
-                        }
-                    }
-
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        SegmentedButton(selected = state.themeMode == AppThemeMode.SYSTEM, onClick = { onSetThemeMode(AppThemeMode.SYSTEM) }, shape = SegmentedButtonDefaults.itemShape(0, 3)) {
-                            Text("Hệ thống")
-                        }
-                        SegmentedButton(selected = state.themeMode == AppThemeMode.LIGHT, onClick = { onSetThemeMode(AppThemeMode.LIGHT) }, shape = SegmentedButtonDefaults.itemShape(1, 3)) {
-                            Text("Sáng")
-                        }
-                        SegmentedButton(selected = state.themeMode == AppThemeMode.DARK, onClick = { onSetThemeMode(AppThemeMode.DARK) }, shape = SegmentedButtonDefaults.itemShape(2, 3)) {
-                            Text("Đêm")
-                        }
-                    }
-
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // 2. MOTHER PROFILE (LOCKED + CONFIRM)
+            item(key = "mother_profile") {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    border = BorderStroke(1.dp, if (motherUnlocked) MaterialTheme.colorScheme.primary else semantic.hairlineBorder)
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Màu động Material You", style = MaterialTheme.typography.titleSmall)
-                            Switch(checked = state.dynamicColorEnabled, onCheckedChange = onSetDynamicColor)
-                        }
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
-                            Text("Ghi nhanh Bú / Tã / Ngủ", style = MaterialTheme.typography.titleSmall)
-                            Text("Hiện trên Trang chủ", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Switch(checked = state.showQuickCareLog, onCheckedChange = onSetShowQuickCareLog)
-                    }
-                }
-            }
-        }
-
-        // 3. MEDICAL & PERSONAL DOCUMENTS (DEFAULT LOCKED + MASKED + CONFIRMATION BEFORE EDIT & SAVE)
-        item {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                border = BorderStroke(1.dp, if (medicalUnlocked) MaterialTheme.colorScheme.primary else semantic.hairlineBorder)
-            ) {
-                Column(modifier = Modifier.padding(14.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(Icons.Outlined.MedicalServices, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                            Text("Thông tin Y tế & CCCD", style = MaterialTheme.typography.titleMedium)
-                        }
-                        if (!medicalUnlocked) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(onClick = { revealSensitiveIds = !revealSensitiveIds }, modifier = Modifier.size(34.dp)) {
-                                    Icon(
-                                        imageVector = if (revealSensitiveIds) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                        contentDescription = "Hiện/ẩn số giấy tờ",
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Icon(Icons.Outlined.PersonOutline, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                Text("Hồ sơ Mẹ bầu", style = MaterialTheme.typography.titleMedium)
+                            }
+                            if (!motherUnlocked) {
                                 FilledTonalButton(
-                                    onClick = { pendingUnlockSection = ProtectedSection.MEDICAL },
+                                    onClick = { pendingUnlockSection = ProtectedSection.MOTHER },
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                     shape = RoundedCornerShape(10.dp)
                                 ) {
@@ -553,289 +374,199 @@ private fun SettingsProfilePane(
                                 }
                             }
                         }
-                    }
 
-                    if (!medicalUnlocked) {
-                        ProtectedInfoRow("Nhóm máu", state.profile.bloodType.ifBlank { "Chưa cập nhật" })
-                        ProtectedInfoRow("SĐT Mẹ", state.profile.phoneWife.ifBlank { "Chưa cập nhật" })
-                        ProtectedInfoRow(
-                            "Số thẻ BHYT",
-                            if (revealSensitiveIds) state.profile.bhyt.ifBlank { "Chưa cập nhật" }
-                            else PregnancyCalculator.maskSensitiveCode(state.profile.bhyt)
-                        )
-                        ProtectedInfoRow(
-                            "Số CCCD",
-                            if (revealSensitiveIds) state.profile.cccd.ifBlank { "Chưa cập nhật" }
-                            else PregnancyCalculator.maskSensitiveCode(state.profile.cccd)
-                        )
-                        ProtectedInfoRow("Dị ứng", state.profile.allergy.ifBlank { "Không ghi nhận" })
-                    } else {
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedTextField(value = bloodType, onValueChange = { bloodType = it.uppercase() }, label = { Text("Nhóm máu") }, singleLine = true, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = phoneWife, onValueChange = { phoneWife = it.filter(Char::isDigit).take(11) }, label = { Text("SĐT Mẹ") }, singleLine = true, modifier = Modifier.weight(1f))
-                        }
-                        OutlinedTextField(value = bhyt, onValueChange = { bhyt = it }, label = { Text("Số thẻ BHYT") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(value = cccd, onValueChange = { cccd = it }, label = { Text("Số CCCD") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(value = allergy, onValueChange = { allergy = it }, label = { Text("Tiền sử dị ứng") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedButton(
-                                onClick = {
-                                    bloodType = state.profile.bloodType
-                                    phoneWife = state.profile.phoneWife
-                                    bhyt = state.profile.bhyt
-                                    cccd = state.profile.cccd
-                                    allergy = state.profile.allergy
-                                    medicalUnlocked = false
-                                },
-                                modifier = Modifier.weight(1f)
-                            ) { Text("Hủy") }
-                            Button(
-                                onClick = { pendingSaveSection = ProtectedSection.MEDICAL },
-                                modifier = Modifier.weight(1f)
-                            ) { Text("Lưu Y tế") }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 4. MOTHER PROFILE (LOCKED + CONFIRM)
-        item {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                border = BorderStroke(1.dp, if (motherUnlocked) MaterialTheme.colorScheme.primary else semantic.hairlineBorder)
-            ) {
-                Column(modifier = Modifier.padding(14.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Outlined.PersonOutline, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                            Text("Hồ sơ Mẹ bầu", style = MaterialTheme.typography.titleMedium)
-                        }
                         if (!motherUnlocked) {
-                            FilledTonalButton(
-                                onClick = { pendingUnlockSection = ProtectedSection.MOTHER },
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                shape = RoundedCornerShape(10.dp)
-                            ) {
-                                Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(14.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Sửa")
-                            }
-                        }
-                    }
-
-                    if (!motherUnlocked) {
-                        ProtectedInfoRow("Tên mẹ", state.profile.motherName)
-                        ProtectedInfoRow("Tuần thai", "Tuần ${state.progress.currentWeek} (+${state.progress.dayInWeek} ngày)")
-                        ProtectedInfoRow("Ngày dự sinh", state.progress.dueDateFormatted)
-                    } else {
-                        OutlinedTextField(value = motherName, onValueChange = { motherName = it }, label = { Text("Tên mẹ") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        Text("Điều chỉnh tuần thai: Tuần ${weekSlider.roundToInt()}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                        Slider(value = weekSlider, onValueChange = { weekSlider = it }, valueRange = 1f..42f)
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedButton(
-                                onClick = {
-                                    motherName = state.profile.motherName
-                                    weekSlider = state.progress.currentWeek.toFloat()
-                                    motherUnlocked = false
-                                },
-                                modifier = Modifier.weight(1f)
-                            ) { Text("Hủy") }
-                            Button(
-                                onClick = { pendingSaveSection = ProtectedSection.MOTHER },
-                                modifier = Modifier.weight(1f)
-                            ) { Text("Lưu hồ sơ mẹ") }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 5. BABY PROFILE (LOCKED + CONFIRM)
-        item {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                border = BorderStroke(1.dp, if (babyUnlocked) MaterialTheme.colorScheme.primary else semantic.hairlineBorder)
-            ) {
-                Column(modifier = Modifier.padding(14.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Outlined.ChildCare, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
-                            Text("Hồ sơ Em bé", style = MaterialTheme.typography.titleMedium)
-                        }
-                        if (!babyUnlocked) {
-                            FilledTonalButton(
-                                onClick = { pendingUnlockSection = ProtectedSection.BABY },
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                shape = RoundedCornerShape(10.dp)
-                            ) {
-                                Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(14.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Sửa")
-                            }
-                        }
-                    }
-
-                    if (!babyUnlocked) {
-                        ProtectedInfoRow("Tên bé", state.profile.babyInfo.name)
-                        ProtectedInfoRow("Giới tính", if (state.profile.babyInfo.gender == "boy") "Bé trai" else "Bé gái")
-                        ProtectedInfoRow("Ngày sinh", state.profile.babyInfo.dob.ifBlank { "Chưa cập nhật" })
-                        ProtectedInfoRow(
-                            "Lúc chào đời",
-                            buildString {
-                                val w = state.profile.babyInfo.birthWeightKg
-                                val h = state.profile.babyInfo.birthHeightCm
-                                append(if (w > 0) "${(w * 1000).roundToInt()} g" else "-- g")
-                                append(" · ")
-                                append(if (h > 0) "$h cm" else "-- cm")
-                            }
-                        )
-                    } else {
-                        OutlinedTextField(value = babyName, onValueChange = { babyName = it }, label = { Text("Tên bé") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                            SegmentedButton(selected = babyGender == "boy", onClick = { babyGender = "boy" }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text("Bé trai") }
-                            SegmentedButton(selected = babyGender != "boy", onClick = { babyGender = "girl" }, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text("Bé gái") }
-                        }
-                        OutlinedTextField(value = babyDob, onValueChange = { babyDob = it }, label = { Text("Ngày sinh (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedTextField(value = birthW, onValueChange = { birthW = it.filter(Char::isDigit) }, label = { Text("Cân sinh (g)") }, singleLine = true, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = birthH, onValueChange = { birthH = it }, label = { Text("Dài sinh (cm)") }, singleLine = true, modifier = Modifier.weight(1f))
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedButton(
-                                onClick = {
-                                    babyName = state.profile.babyInfo.name
-                                    babyGender = state.profile.babyInfo.gender
-                                    babyDob = state.profile.babyInfo.dob
-                                    birthW = if (state.profile.babyInfo.birthWeightKg > 0) (state.profile.babyInfo.birthWeightKg * 1000).roundToInt().toString() else ""
-                                    birthH = if (state.profile.babyInfo.birthHeightCm > 0) state.profile.babyInfo.birthHeightCm.toString() else ""
-                                    babyUnlocked = false
-                                },
-                                modifier = Modifier.weight(1f)
-                            ) { Text("Hủy") }
-                            Button(
-                                onClick = { pendingSaveSection = ProtectedSection.BABY },
-                                modifier = Modifier.weight(1f)
-                            ) { Text("Lưu hồ sơ bé") }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 6. AUTHOR, VERSION, UPDATE & MEDICAL DISCLAIMER
-        item {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                border = BorderStroke(1.dp, semantic.hairlineBorder)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .padding(14.dp)
-                        .animateContentSize(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.hello_baby_logo),
-                            contentDescription = "Hello Baby",
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(RoundedCornerShape(10.dp)),
-                            contentScale = ContentScale.Crop
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Hello Baby", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
-                            Text(
-                                text = "Phan Minh Trí · $appVersionLabel (${BuildConfig.UPDATE_DATE})",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        if (state.availableUpdate != null) {
-                            Surface(
-                                shape = RoundedCornerShape(50),
-                                color = MaterialTheme.colorScheme.primaryContainer
-                            ) {
-                                Text(
-                                    text = "Mới ${state.availableUpdate.tagName}",
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                    }
-
-                    val status = state.updateStatusMessage
-                    if (!status.isNullOrBlank() && state.availableUpdate == null && !state.isCheckingUpdate) {
-                        Text(
-                            text = status,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        FilledTonalButton(
-                            onClick = { showMedicalDisclaimerDialog = true },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Icon(Icons.Outlined.HealthAndSafety, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(5.dp))
-                            Text("Miễn trừ Y khoa", maxLines = 1)
-                        }
-                        if (state.availableUpdate != null) {
-                            Button(
-                                onClick = onOpenUpdateDialog,
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Icon(Icons.Outlined.SystemUpdate, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(5.dp))
-                                Text("Cập nhật ${state.availableUpdate.tagName}", maxLines = 1)
-                            }
+                            ProtectedInfoRow("Tên mẹ", state.profile.motherName)
+                            ProtectedInfoRow("Tuần thai", "Tuần ${state.progress.currentWeek} (+${state.progress.dayInWeek} ngày)")
+                            ProtectedInfoRow("Ngày dự sinh", state.progress.dueDateFormatted)
                         } else {
-                            FilledTonalButton(
-                                onClick = onCheckUpdates,
-                                enabled = !state.isCheckingUpdate,
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                if (state.isCheckingUpdate) {
-                                    CircularProgressIndicator(modifier = Modifier.size(15.dp), strokeWidth = 2.dp)
-                                    Spacer(modifier = Modifier.width(5.dp))
-                                    Text("Đang kiểm tra…", maxLines = 1)
-                                } else {
-                                    Icon(Icons.Outlined.SystemUpdate, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.width(5.dp))
-                                    Text("Cập nhật", maxLines = 1)
+                            OutlinedTextField(value = motherName, onValueChange = { motherName = it }, label = { Text("Tên mẹ") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                            Text("Điều chỉnh tuần thai: Tuần ${weekSlider.roundToInt()}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Slider(value = weekSlider, onValueChange = { weekSlider = it }, valueRange = 1f..42f)
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                OutlinedButton(
+                                    onClick = {
+                                        motherName = state.profile.motherName
+                                        weekSlider = state.progress.currentWeek.toFloat()
+                                        motherUnlocked = false
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) { Text("Hủy") }
+                                Button(
+                                    onClick = { pendingSaveSection = ProtectedSection.MOTHER },
+                                    modifier = Modifier.weight(1f)
+                                ) { Text("Lưu hồ sơ mẹ") }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. BABY PROFILE (LOCKED + CONFIRM)
+            item(key = "baby_profile") {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    border = BorderStroke(1.dp, if (babyUnlocked) MaterialTheme.colorScheme.primary else semantic.hairlineBorder)
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Icon(Icons.Outlined.ChildCare, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
+                                Text("Hồ sơ Em bé", style = MaterialTheme.typography.titleMedium)
+                            }
+                            if (!babyUnlocked) {
+                                FilledTonalButton(
+                                    onClick = { pendingUnlockSection = ProtectedSection.BABY },
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(14.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Sửa")
                                 }
                             }
                         }
+
+                        if (!babyUnlocked) {
+                            ProtectedInfoRow("Tên bé", state.profile.babyInfo.name)
+                            ProtectedInfoRow("Giới tính", if (state.profile.babyInfo.gender == "boy") "Bé trai" else "Bé gái")
+                            ProtectedInfoRow("Ngày sinh", state.profile.babyInfo.dob.ifBlank { "Chưa cập nhật" })
+                            ProtectedInfoRow(
+                                "Lúc chào đời",
+                                buildString {
+                                    val w = state.profile.babyInfo.birthWeightKg
+                                    val h = state.profile.babyInfo.birthHeightCm
+                                    append(if (w > 0) "${(w * 1000).roundToInt()} g" else "-- g")
+                                    append(" · ")
+                                    append(if (h > 0) "$h cm" else "-- cm")
+                                }
+                            )
+                        } else {
+                            OutlinedTextField(value = babyName, onValueChange = { babyName = it }, label = { Text("Tên bé") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                                SegmentedButton(selected = babyGender == "boy", onClick = { babyGender = "boy" }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text("Bé trai") }
+                                SegmentedButton(selected = babyGender != "boy", onClick = { babyGender = "girl" }, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text("Bé gái") }
+                            }
+                            OutlinedTextField(value = babyDob, onValueChange = { babyDob = it }, label = { Text("Ngày sinh (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                OutlinedTextField(value = birthW, onValueChange = { birthW = it.filter(Char::isDigit) }, label = { Text("Cân sinh (g)") }, singleLine = true, modifier = Modifier.weight(1f))
+                                OutlinedTextField(value = birthH, onValueChange = { birthH = it }, label = { Text("Dài sinh (cm)") }, singleLine = true, modifier = Modifier.weight(1f))
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                OutlinedButton(
+                                    onClick = {
+                                        babyName = state.profile.babyInfo.name
+                                        babyGender = state.profile.babyInfo.gender
+                                        babyDob = state.profile.babyInfo.dob
+                                        birthW = if (state.profile.babyInfo.birthWeightKg > 0) (state.profile.babyInfo.birthWeightKg * 1000).roundToInt().toString() else ""
+                                        birthH = if (state.profile.babyInfo.birthHeightCm > 0) state.profile.babyInfo.birthHeightCm.toString() else ""
+                                        babyUnlocked = false
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) { Text("Hủy") }
+                                Button(
+                                    onClick = { pendingSaveSection = ProtectedSection.BABY },
+                                    modifier = Modifier.weight(1f)
+                                ) { Text("Lưu hồ sơ bé") }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 4. MEDICAL & PERSONAL DOCUMENTS (DEFAULT LOCKED + MASKED + CONFIRMATION BEFORE EDIT & SAVE)
+            item(key = "medical_profile") {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    border = BorderStroke(1.dp, if (medicalUnlocked) MaterialTheme.colorScheme.primary else semantic.hairlineBorder)
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Outlined.MedicalServices, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                Text("Thông tin Y tế & CCCD", style = MaterialTheme.typography.titleMedium)
+                            }
+                            if (!medicalUnlocked) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    IconButton(onClick = { revealSensitiveIds = !revealSensitiveIds }, modifier = Modifier.size(34.dp)) {
+                                        Icon(
+                                            imageVector = if (revealSensitiveIds) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                            contentDescription = "Hiện/ẩn số giấy tờ",
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                    FilledTonalButton(
+                                        onClick = { pendingUnlockSection = ProtectedSection.MEDICAL },
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                        shape = RoundedCornerShape(10.dp)
+                                    ) {
+                                        Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(14.dp))
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text("Sửa")
+                                    }
+                                }
+                            }
+                        }
+
+                        if (!medicalUnlocked) {
+                            ProtectedInfoRow("Nhóm máu", state.profile.bloodType.ifBlank { "Chưa cập nhật" })
+                            ProtectedInfoRow("SĐT Mẹ", state.profile.phoneWife.ifBlank { "Chưa cập nhật" })
+                            ProtectedInfoRow(
+                                "Số thẻ BHYT",
+                                if (revealSensitiveIds) state.profile.bhyt.ifBlank { "Chưa cập nhật" }
+                                else PregnancyCalculator.maskSensitiveCode(state.profile.bhyt)
+                            )
+                            ProtectedInfoRow(
+                                "Số CCCD",
+                                if (revealSensitiveIds) state.profile.cccd.ifBlank { "Chưa cập nhật" }
+                                else PregnancyCalculator.maskSensitiveCode(state.profile.cccd)
+                            )
+                            ProtectedInfoRow("Dị ứng", state.profile.allergy.ifBlank { "Không ghi nhận" })
+                        } else {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                OutlinedTextField(value = bloodType, onValueChange = { bloodType = it.uppercase() }, label = { Text("Nhóm máu") }, singleLine = true, modifier = Modifier.weight(1f))
+                                OutlinedTextField(value = phoneWife, onValueChange = { phoneWife = it.filter(Char::isDigit).take(11) }, label = { Text("SĐT Mẹ") }, singleLine = true, modifier = Modifier.weight(1f))
+                            }
+                            OutlinedTextField(value = bhyt, onValueChange = { bhyt = it }, label = { Text("Số thẻ BHYT") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(value = cccd, onValueChange = { cccd = it }, label = { Text("Số CCCD") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(value = allergy, onValueChange = { allergy = it }, label = { Text("Tiền sử dị ứng") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                OutlinedButton(
+                                    onClick = {
+                                        bloodType = state.profile.bloodType
+                                        phoneWife = state.profile.phoneWife
+                                        bhyt = state.profile.bhyt
+                                        cccd = state.profile.cccd
+                                        allergy = state.profile.allergy
+                                        medicalUnlocked = false
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) { Text("Hủy") }
+                                Button(
+                                    onClick = { pendingSaveSection = ProtectedSection.MEDICAL },
+                                    modifier = Modifier.weight(1f)
+                                ) { Text("Lưu Y tế") }
+                            }
+                        }
                     }
                 }
             }
         }
-    }
     }
 
     // CONFIRMATION BEFORE CHANGING AVATAR
@@ -866,7 +597,7 @@ private fun SettingsProfilePane(
         )
     }
 
-    // CONFIRMATION BEFORE UNLOCKING PROTECTED SECTIONS (ESPECIALLY MEDICAL / CCCD)
+    // CONFIRMATION BEFORE UNLOCKING PROTECTED SECTIONS
     pendingUnlockSection?.let { section ->
         AlertDialog(
             onDismissRequest = { pendingUnlockSection = null },
@@ -921,6 +652,317 @@ private fun SettingsProfilePane(
             },
             dismissButton = { TextButton(onClick = { pendingSaveSection = null }) { Text("Xem lại") } }
         )
+    }
+}
+
+@Composable
+private fun SettingsAppearanceAndSystemTab(
+    state: ThaiKyUiState,
+    widthTier: ScreenWidthTier,
+    appVersionLabel: String,
+    onToggleMode: () -> Unit,
+    onSetThemeMode: (AppThemeMode) -> Unit,
+    onSetDynamicColor: (Boolean) -> Unit,
+    onSetShowQuickCareLog: (Boolean) -> Unit,
+    onRunWebpMigration: () -> Unit,
+    onRestoreImageBackups: () -> Unit,
+    onClearImageBackups: () -> Unit,
+    onClearGalleryCache: () -> Unit,
+    onCheckUpdates: () -> Unit,
+    onOpenUpdateDialog: () -> Unit
+) {
+    val isPostpartum = state.profile.appMode == "postpartum"
+    val semantic = LocalSemanticColors.current
+
+    var showRestoreBackupConfirm by remember { mutableStateOf(false) }
+    var showClearBackupConfirm by remember { mutableStateOf(false) }
+    var showMedicalDisclaimerDialog by remember { mutableStateOf(false) }
+
+    val maxFormWidth = if (widthTier >= ScreenWidthTier.TABLET) 760.dp else 960.dp
+
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(
+            modifier = Modifier
+                .widthIn(max = maxFormWidth)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // 1. MODE & APPEARANCE SETTINGS
+            item(key = "mode_theme") {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    border = BorderStroke(1.dp, semantic.hairlineBorder)
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Outlined.Palette, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                            Text("Chế độ & Giao diện", style = MaterialTheme.typography.titleMedium)
+                        }
+
+                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                            SegmentedButton(selected = !isPostpartum, onClick = { if (isPostpartum) onToggleMode() }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
+                                Text("Thai kỳ")
+                            }
+                            SegmentedButton(selected = isPostpartum, onClick = { if (!isPostpartum) onToggleMode() }, shape = SegmentedButtonDefaults.itemShape(1, 2)) {
+                                Text("Nuôi con")
+                            }
+                        }
+
+                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                            SegmentedButton(selected = state.themeMode == AppThemeMode.SYSTEM, onClick = { onSetThemeMode(AppThemeMode.SYSTEM) }, shape = SegmentedButtonDefaults.itemShape(0, 3)) {
+                                Text("Hệ thống")
+                            }
+                            SegmentedButton(selected = state.themeMode == AppThemeMode.LIGHT, onClick = { onSetThemeMode(AppThemeMode.LIGHT) }, shape = SegmentedButtonDefaults.itemShape(1, 3)) {
+                                Text("Sáng")
+                            }
+                            SegmentedButton(selected = state.themeMode == AppThemeMode.DARK, onClick = { onSetThemeMode(AppThemeMode.DARK) }, shape = SegmentedButtonDefaults.itemShape(2, 3)) {
+                                Text("Đêm")
+                            }
+                        }
+
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("Màu động Material You", style = MaterialTheme.typography.titleSmall)
+                                Switch(checked = state.dynamicColorEnabled, onCheckedChange = onSetDynamicColor)
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                                Text("Ghi nhanh Bú / Tã / Ngủ", style = MaterialTheme.typography.titleSmall)
+                                Text("Hiện trên Trang chủ", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(checked = state.showQuickCareLog, onCheckedChange = onSetShowQuickCareLog)
+                        }
+                    }
+                }
+            }
+
+            // 2. WEBP + CACHE + BACKUP STRIP
+            item(key = "webp_cache") {
+                val (webpPhotoCount, legacyPhotoCount) = remember(state.photos) {
+                    var webp = 0
+                    var legacy = 0
+                    state.photos.forEach { p ->
+                        when {
+                            ImageWebpOptimizer.isWebpDataUrl(p.imageDataUrl) -> webp++
+                            ImageWebpOptimizer.isConvertibleLegacyDataUrl(p.imageDataUrl) -> legacy++
+                        }
+                    }
+                    webp to legacy
+                }
+                val hasLegacyAvatar = remember(state.profile.avatarBase64, state.profile.babyAvatarBase64) {
+                    ImageWebpOptimizer.isConvertibleLegacyDataUrl(state.profile.avatarBase64) ||
+                        ImageWebpOptimizer.isConvertibleLegacyDataUrl(state.profile.babyAvatarBase64)
+                }
+                val pendingLegacyCount = legacyPhotoCount + if (hasLegacyAvatar) 1 else 0
+
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    border = BorderStroke(1.dp, semantic.hairlineBorder)
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
+                                Icon(Icons.Outlined.AutoFixHigh, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                Text("Ảnh WebP & Đệm", style = MaterialTheme.typography.titleMedium)
+                            }
+                            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primaryContainer) {
+                                Text(
+                                    text = if (state.photos.isEmpty()) "WebP 90%" else "WebP $webpPhotoCount/${state.photos.size}",
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = buildString {
+                                    append(
+                                        if (state.galleryCacheCount > 0) {
+                                            "Đệm: ${state.galleryCacheCount} ảnh (${ImageWebpOptimizer.formatReadableSize(state.galleryCacheBytes)})"
+                                        } else {
+                                            "Đệm nhanh: tự tạo khi mở ảnh"
+                                        }
+                                    )
+                                    if (state.backupCount > 0) {
+                                        append(" · Sao lưu ${state.backupCount} (-${ImageWebpOptimizer.formatReadableSize(state.backupSavedBytes)})")
+                                    }
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f).padding(end = 8.dp)
+                            )
+                            TextButton(
+                                onClick = onClearGalleryCache,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                            ) { Text("Làm mới") }
+                        }
+
+                        if (state.isMigratingImages) {
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(50)))
+                        }
+                        state.imageMigrationMessage?.let { msg ->
+                            Text(msg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        }
+
+                        if (pendingLegacyCount > 0 || state.autoWebpMigrationPaused) {
+                            FilledTonalButton(
+                                onClick = onRunWebpMigration,
+                                enabled = !state.isMigratingImages,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text(if (pendingLegacyCount > 0) "Chuyển $pendingLegacyCount ảnh cũ sang WebP" else "Bật lại tự chuyển WebP")
+                            }
+                        }
+
+                        if (state.backupCount > 0) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                OutlinedButton(
+                                    onClick = { showRestoreBackupConfirm = true },
+                                    enabled = !state.isMigratingImages,
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Icon(Icons.Outlined.History, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Khôi phục gốc", maxLines = 1)
+                                }
+                                TextButton(
+                                    onClick = { showClearBackupConfirm = true },
+                                    enabled = !state.isMigratingImages,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("Dọn sao lưu", color = MaterialTheme.colorScheme.error, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. AUTHOR, VERSION, UPDATE & MEDICAL DISCLAIMER
+            item(key = "app_about") {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    border = BorderStroke(1.dp, semantic.hairlineBorder)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.hello_baby_logo),
+                                contentDescription = "Hello Baby",
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(RoundedCornerShape(10.dp)),
+                                contentScale = ContentScale.Crop
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Hello Baby", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                                Text(
+                                    text = "Phan Minh Trí · $appVersionLabel (${BuildConfig.UPDATE_DATE})",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            if (state.availableUpdate != null) {
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = MaterialTheme.colorScheme.primaryContainer
+                                ) {
+                                    Text(
+                                        text = "Mới ${state.availableUpdate.tagName}",
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            }
+                        }
+
+                        val status = state.updateStatusMessage
+                        if (!status.isNullOrBlank() && state.availableUpdate == null && !state.isCheckingUpdate) {
+                            Text(
+                                text = status,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            FilledTonalButton(
+                                onClick = { showMedicalDisclaimerDialog = true },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(Icons.Outlined.HealthAndSafety, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(5.dp))
+                                Text("Miễn trừ Y khoa", maxLines = 1)
+                            }
+                            if (state.availableUpdate != null) {
+                                Button(
+                                    onClick = onOpenUpdateDialog,
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Icon(Icons.Outlined.SystemUpdate, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(5.dp))
+                                    Text("Cập nhật ${state.availableUpdate.tagName}", maxLines = 1)
+                                }
+                            } else {
+                                FilledTonalButton(
+                                    onClick = onCheckUpdates,
+                                    enabled = !state.isCheckingUpdate,
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    if (state.isCheckingUpdate) {
+                                        CircularProgressIndicator(modifier = Modifier.size(15.dp), strokeWidth = 2.dp)
+                                        Spacer(modifier = Modifier.width(5.dp))
+                                        Text("Đang kiểm tra…", maxLines = 1)
+                                    } else {
+                                        Icon(Icons.Outlined.SystemUpdate, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(modifier = Modifier.width(5.dp))
+                                        Text("Cập nhật", maxLines = 1)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     if (showRestoreBackupConfirm) {
@@ -1049,9 +1091,8 @@ private fun AvatarModeCard(
 ) {
     val semantic = LocalSemanticColors.current
     Surface(
-        modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onPick),
+        onClick = onPick,
+        modifier = modifier,
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         border = BorderStroke(if (isCurrentMode) 1.5.dp else 1.dp, if (isCurrentMode) MaterialTheme.colorScheme.primary else semantic.hairlineBorder)

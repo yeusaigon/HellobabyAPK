@@ -1,5 +1,15 @@
 # Changelog — Hello Baby Android
 
+## [3.2.0] - 2026-12-31 (versionCode: 21)
+### Tách Cài đặt 3 Tab & Diệt tận gốc Giật Lag Avatar / Cuộn Vuốt
+- **Tách Cài đặt thành 3 tab rõ ràng (`SettingsScreen.kt`, `ThaiKyViewModel.kt`, `MainActivity.kt`):**
+  - Tab **Hồ sơ**: *Ảnh đại diện 2 chế độ*, *Hồ sơ Mẹ bầu*, *Hồ sơ Em bé* và *Thông tin Y tế & CCCD*.
+  - Tab **Giao diện**: *Chế độ & Giao diện*, *Ảnh WebP & Đệm* và thẻ *Hello Baby* (phiên bản, cập nhật, *Miễn trừ Y khoa*).
+  - Tab **Tài khoản**: *Đăng nhập*, *Đồng bộ Vợ – Chồng* và *Xóa tài khoản & toàn bộ dữ liệu*; nút Cloud trên thanh tiêu đề trỏ thẳng về Tab 2 (*Tài khoản*).
+- **Tối ưu hiệu năng mức cao nhất cho Avatar & `HorizontalPager` (`GalleryImageCache.kt`, `Theme.kt`, `SettingsScreen.kt`, `AuthAndSyncPane.kt`, `TodayScreen.kt`):**
+  - Chấm dứt hoàn toàn việc giải mã Base64 & Bitmap Avatar đồng bộ trên Main/UI Thread: tách riêng **`avatarMemoryCache` (`8 MB` RAM)** trong `GalleryImageCache`, giải mã downsample theo `targetPx` (`256 px` cho thẻ Avatar, `512 px` cho popup phóng to) trên luồng nền (`Dispatchers.Default`), gộp request trùng (`CompletableDeferred`) và nạp trước cả 2 Avatar ngay khi khởi động (`prefetchAvatars`).
+  - Loại bỏ lồng thẻ `Box` + `Surface` trong suốt gây overdraw ở khung Avatar, bỏ `animateContentSize()` trong các card `LazyColumn`, gắn `key` ổn định cho từng item, `remember` cho `luminousHeroBrush()` / `rainbowAvatarRingBrush()`, và bật `beyondViewportPageCount = 1` kèm `snapshotFlow { settledPage }` để vuốt ngang giữa 3 tab mượt tuyệt đối.
+
 ## [3.1.0] - 2026-12-31 (versionCode: 20)
 ### Gỡ bỏ Google Drive, Xây dựng Bộ đệm Thư viện 2 tầng Bất đồng bộ & Diệt tận gốc Lag cuộn ảnh
 - **Khắc phục triệt để nguyên nhân gây lag khi cuộn Kỷ niệm (`GalleryImageCache.kt`, `GalleryComponents.kt`, `Theme.kt`):**

@@ -209,6 +209,7 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
             galleryCacheBytes = galleryCacheStats.diskThumbBytes
         )
 
+        GalleryImageCache.prefetchAvatars(viewModelScope, profile.avatarBase64, profile.babyAvatarBase64)
         if (!migrationPaused) {
             migrateLocalAvatarsInBackground()
         }
@@ -302,6 +303,7 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
                         partnerName = cloud.partnerName
                     )
                     store.saveProfile(updatedProfile)
+                    GalleryImageCache.prefetchAvatars(viewModelScope, mergedAvatar, mergedBabyAvatar)
                     val progress = PregnancyCalculator.calculateProgress(mergedDue)
                     current.copy(
                         profile = updatedProfile,
@@ -460,11 +462,11 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun openSettingsTab(tabIndex: Int) {
-        _uiState.update { it.copy(activeHub = MainHub.SETTINGS, settingsTab = tabIndex.coerceIn(0, 1)) }
+        _uiState.update { it.copy(activeHub = MainHub.SETTINGS, settingsTab = tabIndex.coerceIn(0, 2)) }
     }
 
     fun setSettingsTab(tabIndex: Int) {
-        _uiState.update { it.copy(settingsTab = tabIndex.coerceIn(0, 1)) }
+        _uiState.update { it.copy(settingsTab = tabIndex.coerceIn(0, 2)) }
     }
 
     fun openSettings() {
@@ -999,6 +1001,7 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
                 _uiState.value.profile.copy(avatarBase64 = dataUrl)
             }
             store.saveProfile(updated)
+            GalleryImageCache.prefetchAvatars(viewModelScope, updated.avatarBase64, updated.babyAvatarBase64)
             _uiState.update {
                 it.copy(
                     profile = updated,

@@ -22,8 +22,8 @@ android {
         applicationId = "vn.personal.thaikyba"
         minSdk = 26
         targetSdk = 35
-        versionCode = 20
-        versionName = "3.1.0"
+        versionCode = 21
+        versionName = "3.2.0"
         buildConfigField("String", "UPDATE_DATE", "\"31/12/2026\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

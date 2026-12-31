@@ -703,5 +703,9 @@ class ThaiKyCoreTest {
         assertTrue(keyA.isNotBlank() && keyB.isNotBlank())
         assertNotEquals(keyA, keyB)
         assertNotEquals(keyA, GalleryImageCache.fastPhotoKey("p2", longA))
+        assertNotEquals(
+            GalleryImageCache.fastDataUrlKey("avt", longA, 256),
+            GalleryImageCache.fastDataUrlKey("avt", longA, 512)
+        )
     }
 }
