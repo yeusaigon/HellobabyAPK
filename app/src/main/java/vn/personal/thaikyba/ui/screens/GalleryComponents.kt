@@ -137,17 +137,32 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import vn.personal.thaikyba.data.AlbumPhoto
 import vn.personal.thaikyba.data.AlbumVideo
+import vn.personal.thaikyba.data.GalleryImageCache
 import vn.personal.thaikyba.data.ImageWebpOptimizer
 import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.ui.ThaiKyUiState
 import vn.personal.thaikyba.ui.theme.LocalSemanticColors
 import vn.personal.thaikyba.ui.theme.ScreenWidthTier
-import vn.personal.thaikyba.ui.theme.decodeDataUrlBitmap
 import java.net.HttpURLConnection
 import java.net.URL
 
 private object VideoThumbnailCache {
     val cache = LruCache<String, ImageBitmap>(64)
+}
+
+@Composable
+private fun rememberAsyncGalleryThumb(photoId: String, dataUrl: String): ImageBitmap? {
+    val context = LocalContext.current
+    val immediate = remember(photoId, dataUrl) {
+        GalleryImageCache.getThumbFromMemory(photoId, dataUrl)
+    }
+    var asyncBmp by remember(photoId, dataUrl) { mutableStateOf(immediate) }
+    LaunchedEffect(photoId, dataUrl) {
+        if (asyncBmp == null && dataUrl.isNotBlank()) {
+            asyncBmp = GalleryImageCache.loadThumb(context, photoId, dataUrl)
+        }
+    }
+    return immediate ?: asyncBmp
 }
 
 private val PHOTO_CATEGORY_LABELS = listOf(
@@ -173,7 +188,6 @@ fun SamsungGalleryPane(
     onUpdatePhotosCategory: (List<String>, String) -> Unit,
     onDeletePhoto: (String) -> Unit,
     onDeletePhotosBatch: (List<String>) -> Unit,
-    onResolveHighResPhoto: suspend (AlbumPhoto) -> ImageBitmap? = { null },
     onAddVideo: (String, String) -> Unit,
     onDeleteVideo: (String) -> Unit
 ) {
@@ -227,6 +241,10 @@ fun SamsungGalleryPane(
 
     val filteredPhotos = remember(state.photos, catFilter) {
         if (catFilter == "all") state.photos else state.photos.filter { it.category == catFilter }
+    }
+
+    LaunchedEffect(filteredPhotos) {
+        GalleryImageCache.prefetchThumbs(this, context, filteredPhotos)
     }
 
     val groupedByDate = remember(filteredPhotos) {
@@ -518,7 +536,7 @@ fun SamsungGalleryPane(
                                 ) {
                                     rowPhotos.forEach { photo ->
                                         val isSelected = selectedIds.contains(photo.id)
-                                        val bmp = remember(photo.id, photo.imageDataUrl) { decodeDataUrlBitmap(photo.imageDataUrl) }
+                                        val bmp = rememberAsyncGalleryThumb(photo.id, photo.imageDataUrl)
                                         val tileShape = RoundedCornerShape(10.dp)
                                         Box(
                                             modifier = Modifier
@@ -606,7 +624,7 @@ fun SamsungGalleryPane(
                         ) {
                             rowAlbums.forEach { (catId, title, matching) ->
                                 val cover = matching.firstOrNull()
-                                val coverBmp = remember(cover?.id, cover?.imageDataUrl) { cover?.let { decodeDataUrlBitmap(it.imageDataUrl) } }
+                                val coverBmp = cover?.let { rememberAsyncGalleryThumb(it.id, it.imageDataUrl) }
                                 val albumInteract = remember { MutableInteractionSource() }
                                 val pressed by albumInteract.collectIsPressedAsState()
                                 val pressScale by animateFloatAsState(
@@ -746,7 +764,6 @@ fun SamsungGalleryPane(
             onDismiss = { viewerInitialId = null },
             onUpdateNote = onUpdatePhotoNote,
             onUpdateCategory = { photoId, cat -> onUpdatePhotosCategory(listOf(photoId), cat) },
-            onResolveHighResPhoto = onResolveHighResPhoto,
             onDelete = { photoId ->
                 onDeletePhoto(photoId)
                 if (filteredPhotos.size <= 1) viewerInitialId = null
@@ -1077,7 +1094,6 @@ private fun SamsungPhotoViewerDialog(
     onDismiss: () -> Unit,
     onUpdateNote: (String, String) -> Unit,
     onUpdateCategory: (String, String) -> Unit,
-    onResolveHighResPhoto: suspend (AlbumPhoto) -> ImageBitmap?,
     onDelete: (String) -> Unit,
     onShare: (AlbumPhoto) -> Unit
 ) {
@@ -1094,9 +1110,10 @@ private fun SamsungPhotoViewerDialog(
 
     val activePhoto = photos.getOrNull(pagerState.currentPage) ?: return
 
-    LaunchedEffect(pagerState.currentPage) {
+    LaunchedEffect(pagerState.currentPage, photos) {
         currentZoom = 1f
         runCatching { filmstripState.animateScrollToItem(pagerState.currentPage) }
+        GalleryImageCache.prefetchAdjacentFull(this, photos, pagerState.currentPage)
     }
     LaunchedEffect(jumpToPage) {
         if (jumpToPage in photos.indices) {
@@ -1121,14 +1138,19 @@ private fun SamsungPhotoViewerDialog(
                 modifier = Modifier.fillMaxSize()
             ) { page ->
                 val photo = photos[page]
-                val previewBmp = remember(photo.id, photo.imageDataUrl) { decodeDataUrlBitmap(photo.imageDataUrl) }
-                var highResBmp by remember(photo.id, photo.driveFileId) { mutableStateOf<ImageBitmap?>(null) }
-                LaunchedEffect(photo.id, photo.driveFileId) {
-                    if (photo.driveFileId.isNotBlank()) {
-                        highResBmp = onResolveHighResPhoto(photo)
+                val thumbBmp = rememberAsyncGalleryThumb(photo.id, photo.imageDataUrl)
+                val immediateFull = remember(photo.id, photo.imageDataUrl) {
+                    GalleryImageCache.getFullFromMemory(photo.id, photo.imageDataUrl)
+                }
+                var asyncFull by remember(photo.id, photo.imageDataUrl) {
+                    mutableStateOf(immediateFull)
+                }
+                LaunchedEffect(photo.id, photo.imageDataUrl) {
+                    if (asyncFull == null && photo.imageDataUrl.isNotBlank()) {
+                        asyncFull = GalleryImageCache.loadFull(photo.id, photo.imageDataUrl)
                     }
                 }
-                val bmp = highResBmp ?: previewBmp
+                val bmp = immediateFull ?: asyncFull ?: thumbBmp
                 var scale by remember(photo.id) { mutableFloatStateOf(1f) }
                 var offset by remember(photo.id) { mutableStateOf(Offset.Zero) }
 
@@ -1307,7 +1329,7 @@ private fun SamsungPhotoViewerDialog(
                     ) {
                         itemsIndexed(photos, key = { _, p -> "strip_${p.id}" }) { idx, p ->
                             val isCurr = idx == pagerState.currentPage
-                            val stripBmp = remember(p.id, p.imageDataUrl) { decodeDataUrlBitmap(p.imageDataUrl) }
+                            val stripBmp = rememberAsyncGalleryThumb(p.id, p.imageDataUrl)
                             Box(
                                 modifier = Modifier
                                     .size(if (isCurr) 52.dp else 44.dp)
@@ -1397,13 +1419,6 @@ private fun SamsungPhotoViewerDialog(
                         }",
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    if (activePhoto.driveFileId.isNotBlank()) {
-                        Text(
-                            text = "Sao lưu Drive: Đã đồng bộ vào appDataFolder (bản nét cao + Disk Cache)",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
                     Text(
                         text = "Chú thích: ${activePhoto.note.ifBlank { "Không có ghi chú" }}",
                         style = MaterialTheme.typography.bodyMedium,

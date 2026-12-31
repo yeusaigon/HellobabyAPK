@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,7 +53,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -122,64 +125,99 @@ internal fun AuthAndSyncPane(
             modifier = Modifier
                 .widthIn(max = syncMaxWidth)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 36.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (state.authUid != null) {
                 item {
                     Surface(
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLowest,
                         border = BorderStroke(1.dp, semantic.hairlineBorder)
                     ) {
-                        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Surface(shape = RoundedCornerShape(50), color = semantic.mintContainer) {
-                                Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Icon(Icons.Outlined.CloudDone, contentDescription = null, tint = semantic.success, modifier = Modifier.size(16.dp))
-                                    Text(if (state.cloudSynced) "Đã đồng bộ" else "Đang đồng bộ...", style = MaterialTheme.typography.labelMedium, color = semantic.success)
-                                }
-                            }
-                            Text(state.authDisplayName ?: state.profile.motherName, style = MaterialTheme.typography.titleLarge)
-                            if (!state.authEmail.isNullOrBlank()) Text(state.authEmail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            OutlinedButton(
-                                onClick = onSignOut,
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Đăng xuất")
+                                Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Icon(Icons.Outlined.CloudDone, contentDescription = null, tint = semantic.success, modifier = Modifier.size(16.dp))
+                                        Text(
+                                            text = state.authDisplayName ?: state.profile.motherName,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    if (!state.authEmail.isNullOrBlank()) {
+                                        Text(
+                                            text = state.authEmail,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                                OutlinedButton(
+                                    onClick = onSignOut,
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                                ) {
+                                    Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Đăng xuất", maxLines = 1)
+                                }
                             }
                         }
                     }
                 }
 
                 item {
+                    val savedRole = state.profile.syncRole.ifBlank { "primary" }
+                    val syncDirty = syncRole != savedRole ||
+                        (syncRole == "partner" && (partnerUid != state.profile.partnerUid || partnerName != state.profile.partnerName))
+
                     Surface(
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLowest,
                         border = BorderStroke(1.dp, semantic.hairlineBorder)
                     ) {
                         Column(
                             modifier = Modifier
-                                .padding(18.dp)
+                                .padding(14.dp)
                                 .animateContentSize(),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Icon(Icons.Outlined.PeopleOutline, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Icon(Icons.Outlined.PeopleOutline, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                                 Text("Đồng bộ Vợ – Chồng", style = MaterialTheme.typography.titleMedium)
                             }
-                            Text("Mã liên kết (UID)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(state.authUid, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                                    IconButton(onClick = {
-                                        val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                        cb.setPrimaryClip(ClipData.newPlainText("HelloBabyUID", state.authUid))
-                                        copiedUid = true
-                                    }) {
-                                        Icon(if (copiedUid) Icons.Outlined.CheckCircle else Icons.Outlined.ContentCopy, contentDescription = "Sao chép", modifier = Modifier.size(18.dp))
+                            Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "UID: ${state.authUid}",
+                                        modifier = Modifier.weight(1f),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    IconButton(
+                                        onClick = {
+                                            val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                            cb.setPrimaryClip(ClipData.newPlainText("HelloBabyUID", state.authUid))
+                                            copiedUid = true
+                                        },
+                                        modifier = Modifier.size(30.dp)
+                                    ) {
+                                        Icon(if (copiedUid) Icons.Outlined.CheckCircle else Icons.Outlined.ContentCopy, contentDescription = "Sao chép UID", modifier = Modifier.size(16.dp))
                                     }
                                 }
                             }
@@ -193,8 +231,10 @@ internal fun AuthAndSyncPane(
                                 OutlinedTextField(value = partnerUid, onValueChange = { partnerUid = it }, label = { Text("UID tài khoản chính") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                                 OutlinedTextField(value = partnerName, onValueChange = { partnerName = it }, label = { Text("Tên gọi") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                             }
-                            Button(onClick = { onSaveFamilySync(syncRole, partnerUid, partnerName) }, modifier = Modifier.fillMaxWidth()) {
-                                Text("Lưu đồng bộ")
+                            if (syncDirty || syncRole == "partner") {
+                                Button(onClick = { onSaveFamilySync(syncRole, partnerUid, partnerName) }, modifier = Modifier.fillMaxWidth()) {
+                                    Text("Lưu đồng bộ")
+                                }
                             }
                             if (!state.authMessage.isNullOrBlank()) {
                                 Text(state.authMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
@@ -205,37 +245,39 @@ internal fun AuthAndSyncPane(
 
                 item {
                     Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.42f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f))
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable(enabled = !state.isDeletingAccount) { showDeleteAccountDialog = true },
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.3f))
                     ) {
-                        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Xóa tài khoản & Dữ liệu đám mây", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            if (state.isDeletingAccount) {
+                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.error)
+                            } else {
+                                Icon(Icons.Outlined.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                            }
                             Text(
-                                text = "Xóa vĩnh viễn tài khoản đăng nhập, toàn bộ dữ liệu Firestore, ảnh sao lưu Drive (appDataFolder) và dữ liệu trên máy.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = if (state.isDeletingAccount) "Đang xóa tài khoản & dữ liệu…" else "Xóa tài khoản & toàn bộ dữ liệu",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.weight(1f)
                             )
-                            state.deleteAccountStatus?.let { msg ->
-                                Text(msg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                            }
-                            OutlinedButton(
-                                onClick = { showDeleteAccountDialog = true },
-                                enabled = !state.isDeletingAccount,
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                            ) {
-                                if (state.isDeletingAccount) {
-                                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.error)
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Đang xóa dữ liệu…")
-                                } else {
-                                    Icon(Icons.Outlined.DeleteForever, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Xóa tài khoản & toàn bộ dữ liệu")
-                                }
-                            }
                         }
+                    }
+                    state.deleteAccountStatus?.let { msg ->
+                        Text(
+                            text = msg,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(top = 6.dp, start = 4.dp)
+                        )
                     }
                 }
             } else {

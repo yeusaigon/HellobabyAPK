@@ -30,9 +30,6 @@ data class AdaptiveStep(
 object ImageWebpOptimizer {
     const val WEBP_DATA_URL_PREFIX = "data:image/webp;base64,"
     const val MAX_PHOTO_DIM = 1440
-    const val MAX_DRIVE_PHOTO_DIM = 2048
-    const val DRIVE_WEBP_QUALITY = 92
-    const val MAX_DRIVE_BINARY_BYTES = 900_000
     const val AVATAR_SIZE_PX = 400
     const val TARGET_QUALITY = 90
 
@@ -145,64 +142,6 @@ object ImageWebpOptimizer {
             val oriented = applyExifOrientation(decoded, orientation)
             compressBitmapToPhotoWebp(oriented, originalByteCount = rawBytes.size)
         }.getOrNull()
-    }
-
-    /**
-     * Nén ảnh WebP độ phân giải cao (tối đa 2048 px, quality 92%, ≤ 900 KB) để lưu vào Google Drive `appDataFolder`,
-     * trong khi bản Firestore WebP ≤ 300 KB vẫn được giữ song song làm mặc định / dự phòng.
-     */
-    fun compressUriToDriveWebpBytes(resolver: ContentResolver, uri: Uri): ByteArray? {
-        return runCatching {
-            val rawBytes = resolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
-            if (rawBytes.isEmpty()) return null
-            val orientation = readExifOrientation(rawBytes)
-            val decoded = decodeSampledBitmap(rawBytes, maxDimTarget = MAX_DRIVE_PHOTO_DIM * 2) ?: return null
-            val oriented = applyExifOrientation(decoded, orientation)
-            compressBitmapToDriveWebpBytes(oriented)
-        }.getOrNull()
-    }
-
-    fun dataUrlToDriveWebpBytes(dataUrl: String): ByteArray? {
-        val rawBytes = decodeRawDataUrlBytes(dataUrl) ?: return null
-        if (rawBytes.isEmpty()) return null
-        if (isWebpDataUrl(dataUrl) && rawBytes.size <= MAX_DRIVE_BINARY_BYTES && verifyWebpDecodable(rawBytes)) {
-            return rawBytes
-        }
-        val decoded = runCatching { BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size) }.getOrNull() ?: return null
-        val orientation = readExifOrientation(rawBytes)
-        val oriented = applyExifOrientation(decoded, orientation)
-        return compressBitmapToDriveWebpBytes(oriented)
-    }
-
-    private fun compressBitmapToDriveWebpBytes(bitmap: Bitmap): ByteArray? {
-        val format = webpCompressFormat()
-        val steps = listOf(
-            AdaptiveStep(minOf(MAX_DRIVE_PHOTO_DIM, maxOf(bitmap.width, bitmap.height).coerceAtLeast(1)), DRIVE_WEBP_QUALITY),
-            AdaptiveStep(minOf(1600, maxOf(bitmap.width, bitmap.height).coerceAtLeast(1)), 88),
-            AdaptiveStep(minOf(MAX_PHOTO_DIM, maxOf(bitmap.width, bitmap.height).coerceAtLeast(1)), 85)
-        )
-        var bestBytes: ByteArray? = null
-        try {
-            var lastDim = -1
-            var current: Bitmap = bitmap
-            for (step in steps) {
-                if (step.maxDim != lastDim) {
-                    if (current !== bitmap) current.recycle()
-                    current = scaleDownToMaxDim(bitmap, step.maxDim)
-                    lastDim = step.maxDim
-                }
-                val baos = ByteArrayOutputStream()
-                if (!current.compress(format, step.quality, baos)) continue
-                val bytes = baos.toByteArray()
-                bestBytes = bytes
-                if (bytes.size <= MAX_DRIVE_BINARY_BYTES) break
-            }
-            if (current !== bitmap) current.recycle()
-        } finally {
-            bitmap.recycle()
-        }
-        val result = bestBytes ?: return null
-        return if (verifyWebpDecodable(result)) result else null
     }
 
     fun compressUriToAvatarWebp(resolver: ContentResolver, uri: Uri): WebpConversionResult? {

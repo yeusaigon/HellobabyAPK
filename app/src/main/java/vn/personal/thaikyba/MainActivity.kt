@@ -183,8 +183,8 @@ fun HelloBabyNativeApp(
     val appVersionLabel = remember(activity) {
         runCatching {
             val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
-            "v${info.versionName ?: "3.0.0"}"
-        }.getOrDefault("v3.0.0")
+            "v${info.versionName ?: "3.1.0"}"
+        }.getOrDefault("v3.1.0")
     }
     val appVersionShort = appVersionLabel
 
@@ -764,7 +764,6 @@ private fun MainScaffoldContent(
                         onUpdatePhotosCategory = vm::updatePhotosCategory,
                         onDeletePhoto = vm::deletePhoto,
                         onDeletePhotosBatch = vm::deletePhotosBatch,
-                        onResolveHighResPhoto = vm::resolveHighResPhotoBitmap,
                         onAddVideo = vm::addVideoByUrl,
                         onDeleteVideo = vm::deleteVideo
                     )
@@ -782,10 +781,7 @@ private fun MainScaffoldContent(
                         onRunWebpMigration = vm::runManualWebpMigration,
                         onRestoreImageBackups = vm::restoreOriginalImagesFromBackup,
                         onClearImageBackups = vm::clearImageBackups,
-                        onEnableDriveWithToken = vm::enableDriveSyncWithToken,
-                        onDisableDriveSync = vm::disableDriveSync,
-                        onReportDriveAuthMessage = vm::reportDriveAuthMessage,
-                        onClearDriveDiskCache = vm::clearDriveDiskCache,
+                        onClearGalleryCache = vm::clearGalleryCache,
                         onDeleteAccountAndData = vm::deleteAccountAndAllCloudData,
                         onSaveMotherByWeek = vm::updateProfileByWeek,
                         onSaveMotherMedical = vm::updateMotherMedicalProfile,

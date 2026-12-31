@@ -22,8 +22,8 @@ android {
         applicationId = "vn.personal.thaikyba"
         minSdk = 26
         targetSdk = 35
-        versionCode = 19
-        versionName = "3.0.0"
+        versionCode = 20
+        versionName = "3.1.0"
         buildConfigField("String", "UPDATE_DATE", "\"31/12/2026\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -97,11 +97,10 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore-ktx")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
 
-    // Credential Manager + Google ID + AuthorizationClient for Google Drive appDataFolder
+    // Credential Manager + Google ID for Google Sign-In
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
-    implementation("com.google.android.gms:play-services-auth:21.1.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")

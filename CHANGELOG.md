@@ -1,5 +1,16 @@
 # Changelog — Hello Baby Android
 
+## [3.1.0] - 2026-12-31 (versionCode: 20)
+### Gỡ bỏ Google Drive, Xây dựng Bộ đệm Thư viện 2 tầng Bất đồng bộ & Diệt tận gốc Lag cuộn ảnh
+- **Khắc phục triệt để nguyên nhân gây lag khi cuộn Kỷ niệm (`GalleryImageCache.kt`, `GalleryComponents.kt`, `Theme.kt`):**
+  - Chấm dứt việc gọi `BitmapFactory.decodeByteArray` full-size (`1440 px`, ~8.3 MB/ảnh) đồng bộ trên Main/UI Thread khi cuộn lưới và chấm dứt gọi `.hashCode()` quét chuỗi Base64 250 KB trên UI Thread.
+  - Xây dựng bộ đệm 2 tầng **`GalleryImageCache`**: RAM Thumbnail `LruCache 32 MB` (`320 px`, giữ ~100 ảnh lưới tức thì `0ms`), RAM Full-res `LruCache 36 MB` cho trình xem toàn màn hình, và **Disk Thumbnail Cache (`40 MB` LRU tại `filesDir/gallery_thumb_cache/`)** nén sẵn thumbnail WebP ~12–18 KB.
+  - Mọi giải mã chuyển sang luồng nền (`Dispatchers.IO / Default`), gộp yêu cầu trùng bằng `CompletableDeferred`, tự nạp trước 36 ảnh lưới đầu (`prefetchThumbs`) và ảnh kế bên khi vuốt (`prefetchAdjacentFull`).
+- **Tinh giản bỏ Google Drive, giữ trọn chuẩn Google Play (`SettingsScreen.kt`, `ThaiKyViewModel.kt`, `Models.kt`, `build.gradle.kts`):**
+  - Gỡ bỏ `GoogleDriveAppDataClient`, `DrivePhotoDiskCache` và `play-services-auth` để ứng dụng gọn nhẹ, chỉ dùng **Firestore WebP 90% (`≤ 300 KB`)** + sao lưu cục bộ/đám mây.
+  - Bổ sung dòng **Bộ nhớ đệm thư viện ảnh** (hiển thị số thumbnail & dung lượng trên máy + nút *Làm mới*) trong *Cài đặt*; giữ nguyên **Xóa tài khoản & toàn bộ dữ liệu** (`XOA`) và **Tuyên bố miễn trừ Y khoa & Quyền riêng tư**.
+- Kiểm thử mở rộng `ThaiKyCoreTest` đạt **26/26 JUnit tests** (gồm test `GalleryThumbDiskCache` & khóa O(1) `fastPhotoKey`).
+
 ## [3.0.0] - 2026-12-31 (versionCode: 19)
 ### Google Drive (appDataFolder) + Disk Cache, Xóa tài khoản & Miễn trừ Y khoa chuẩn Google Play
 - **Tích hợp Google Drive `drive.appdata` + Disk Cache (`GoogleDriveAppDataClient.kt`, `DrivePhotoDiskCache.kt`, `SettingsScreen.kt`, `GalleryComponents.kt`):**

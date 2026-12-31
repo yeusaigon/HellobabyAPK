@@ -470,8 +470,8 @@ fun Modifier.bouncyClick(pressedScale: Float = 0.95f, onClick: () -> Unit): Modi
 }
 
 private object DataUrlBitmapCache {
-    // 24 MB byte-budgeted cache so scrolling 120 gallery photos stays smooth without OOM.
-    private const val MAX_CACHE_KB = 24 * 1024
+    // 8 MB cache with O(1) key sampling (Gallery thumbnails/full images use GalleryImageCache).
+    private const val MAX_CACHE_KB = 8 * 1024
     val cache = object : LruCache<String, ImageBitmap>(MAX_CACHE_KB) {
         override fun sizeOf(key: String, value: ImageBitmap): Int {
             return ((value.width * value.height * 4L) / 1024L).toInt().coerceAtLeast(1)
@@ -479,7 +479,10 @@ private object DataUrlBitmapCache {
     }
 
     fun cacheKey(dataUrl: String): String {
-        return "${dataUrl.length}_${dataUrl.hashCode()}_${dataUrl.take(40)}_${dataUrl.takeLast(24)}"
+        val len = dataUrl.length
+        if (len <= 64) return "${len}_$dataUrl"
+        val mid = len / 2
+        return "${len}_${dataUrl.substring(20.coerceAtMost(len), 44.coerceAtMost(len))}_${dataUrl.substring(mid, (mid + 12).coerceAtMost(len))}_${dataUrl.takeLast(12)}"
     }
 }
 
