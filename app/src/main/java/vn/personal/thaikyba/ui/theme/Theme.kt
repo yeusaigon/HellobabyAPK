@@ -3,6 +3,7 @@ package vn.personal.thaikyba.ui.theme
 import android.graphics.BitmapFactory
 import android.os.Build
 import android.util.Base64
+import android.util.LruCache
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -468,12 +469,30 @@ fun Modifier.bouncyClick(pressedScale: Float = 0.95f, onClick: () -> Unit): Modi
         )
 }
 
+private object DataUrlBitmapCache {
+    // 24 MB byte-budgeted cache so scrolling 120 gallery photos stays smooth without OOM.
+    private const val MAX_CACHE_KB = 24 * 1024
+    val cache = object : LruCache<String, ImageBitmap>(MAX_CACHE_KB) {
+        override fun sizeOf(key: String, value: ImageBitmap): Int {
+            return ((value.width * value.height * 4L) / 1024L).toInt().coerceAtLeast(1)
+        }
+    }
+
+    fun cacheKey(dataUrl: String): String {
+        return "${dataUrl.length}_${dataUrl.hashCode()}_${dataUrl.take(40)}_${dataUrl.takeLast(24)}"
+    }
+}
+
 fun decodeDataUrlBitmap(dataUrl: String?): ImageBitmap? {
     if (dataUrl.isNullOrBlank()) return null
+    val key = DataUrlBitmapCache.cacheKey(dataUrl)
+    DataUrlBitmapCache.cache.get(key)?.let { return it }
     return runCatching {
         val cleanBase64 = if (dataUrl.contains(",")) dataUrl.substringAfter(",") else dataUrl
         val bytes = Base64.decode(cleanBase64, Base64.DEFAULT)
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()?.also { bmp ->
+            DataUrlBitmapCache.cache.put(key, bmp)
+        }
     }.getOrNull()
 }
 

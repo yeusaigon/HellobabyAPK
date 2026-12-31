@@ -1,10 +1,7 @@
 package vn.personal.thaikyba.ui
 
 import android.app.Application
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
-import android.util.Base64
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -19,6 +16,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import vn.personal.thaikyba.data.AlbumPhoto
 import vn.personal.thaikyba.data.AlbumVideo
@@ -36,6 +35,8 @@ import vn.personal.thaikyba.data.GrowthEntry
 import vn.personal.thaikyba.data.GrowthStandardMode
 import vn.personal.thaikyba.data.HealthVitalItem
 import vn.personal.thaikyba.data.HospitalBagItem
+import vn.personal.thaikyba.data.ImageBackupStore
+import vn.personal.thaikyba.data.ImageWebpOptimizer
 import vn.personal.thaikyba.data.KickSession
 import vn.personal.thaikyba.data.LocalTrackerStore
 import vn.personal.thaikyba.data.MotherWeightLog
@@ -52,12 +53,10 @@ import vn.personal.thaikyba.data.ThaiKyDataRepository
 import vn.personal.thaikyba.data.VaccineItem
 import vn.personal.thaikyba.data.VisitNote
 import vn.personal.thaikyba.data.WhoTables
-import java.io.ByteArrayOutputStream
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.max
-import kotlin.math.roundToInt
 
 enum class MainHub {
     TODAY,     // Hôm nay
@@ -134,12 +133,21 @@ data class ThaiKyUiState(
     val availableUpdate: GitHubReleaseInfo? = null,
     val isCheckingUpdate: Boolean = false,
     val updateStatusMessage: String? = null,
-    val showUpdateDialog: Boolean = false
+    val showUpdateDialog: Boolean = false,
+    // WebP Image Optimization & Backup (v18 / 2.9.0)
+    val backupCount: Int = 0,
+    val backupSavedBytes: Long = 0L,
+    val isMigratingImages: Boolean = false,
+    val imageMigrationMessage: String? = null,
+    val autoWebpMigrationPaused: Boolean = false
 )
 
 class ThaiKyViewModel(application: Application) : AndroidViewModel(application) {
     private val store = LocalTrackerStore(application)
+    private val imageBackupStore = ImageBackupStore(application)
     private val firebaseRepo = FirebaseSyncRepository()
+    private val migrationMutex = Mutex()
+    private val attemptedCloudPhotoIds = mutableSetOf<String>()
     private var defaultHospitalBag: List<HospitalBagItem> = emptyList()
     private var kickTimerJob: Job? = null
     private var liveTimerJob: Job? = null
@@ -160,6 +168,8 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
         } else {
             "Chúc mẹ bầu và bé yêu một ngày thật bình an!"
         }
+        val backupSummary = imageBackupStore.loadSummary()
+        val migrationPaused = store.loadAutoWebpMigrationPaused()
         _uiState.value = ThaiKyUiState(
             themeMode = store.loadThemeMode(),
             dynamicColorEnabled = store.loadDynamicColor(),
@@ -183,9 +193,15 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
             dailyQuote = quote,
             kickHistory = store.loadKickSessions(),
             completedMilestones = store.loadCompletedMilestones(),
-            visitNotes = store.loadVisitNotes()
+            visitNotes = store.loadVisitNotes(),
+            backupCount = backupSummary.count,
+            backupSavedBytes = backupSummary.savedBytes,
+            autoWebpMigrationPaused = migrationPaused
         )
 
+        if (!migrationPaused) {
+            migrateLocalAvatarsInBackground()
+        }
         authListener = firebaseRepo.observeAuthState { user ->
             handleAuthUserChanged(user)
         }
@@ -300,6 +316,9 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
                         hospitalBagItems = if (cloud.hospitalBagItems.isNotEmpty()) cloud.hospitalBagItems else current.hospitalBagItems,
                         waterGlasses = cloud.waterGlasses
                     )
+                }
+                if (!store.loadAutoWebpMigrationPaused()) {
+                    scheduleAutoCloudImageMigration(user.uid)
                 }
             },
             onError = { err ->
@@ -808,8 +827,8 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
             val app = getApplication<Application>()
             val (verName, verCode) = runCatching {
                 val info = app.packageManager.getPackageInfo(app.packageName, 0)
-                (info.versionName ?: "2.8.0") to PackageInfoCompat.getLongVersionCode(info)
-            }.getOrDefault("2.8.0" to 17L)
+                (info.versionName ?: "2.9.0") to PackageInfoCompat.getLongVersionCode(info)
+            }.getOrDefault("2.9.0" to 18L)
 
             val result = withContext(Dispatchers.IO) {
                 GitHubUpdateChecker.checkLatestRelease(app, verName, verCode, manual, ignoreThrottle)
@@ -1129,77 +1148,318 @@ class ThaiKyViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun compressUriToDataUrl(uri: Uri): String? {
-        return runCatching {
-            val resolver = getApplication<Application>().contentResolver
-            val rawBytes = resolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
-            val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, opts)
-            var sample = 1
-            while (opts.outWidth / sample > 1400 || opts.outHeight / sample > 1400) {
-                sample *= 2
-            }
-            val decoded = BitmapFactory.decodeByteArray(
-                rawBytes,
-                0,
-                rawBytes.size,
-                BitmapFactory.Options().apply { inSampleSize = sample }
-            ) ?: return null
-
-            val maxDim = 1080f
-            val scale = minOf(maxDim / decoded.width, maxDim / decoded.height, 1f)
-            val scaled = if (scale < 1f) {
-                Bitmap.createScaledBitmap(
-                    decoded,
-                    (decoded.width * scale).roundToInt(),
-                    (decoded.height * scale).roundToInt(),
-                    true
-                )
-            } else decoded
-
-            var quality = 80
-            var jpegBytes: ByteArray
-            do {
-                val baos = ByteArrayOutputStream()
-                scaled.compress(Bitmap.CompressFormat.JPEG, quality, baos)
-                jpegBytes = baos.toByteArray()
-                quality -= 10
-            } while (jpegBytes.size > 200_000 && quality >= 30)
-
-            val b64 = Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
-            "data:image/jpeg;base64,$b64"
-        }.getOrNull()
+        val resolver = getApplication<Application>().contentResolver
+        return ImageWebpOptimizer.compressUriToPhotoWebp(resolver, uri)?.dataUrl
     }
 
     private fun compressSquareAvatarDataUrl(uri: Uri): String? {
-        return runCatching {
-            val resolver = getApplication<Application>().contentResolver
-            val rawBytes = resolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
-            val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, opts)
-            var sample = 1
-            while (opts.outWidth / sample > 800 || opts.outHeight / sample > 800) sample *= 2
-            val decoded = BitmapFactory.decodeByteArray(
-                rawBytes, 0, rawBytes.size, BitmapFactory.Options().apply { inSampleSize = sample }
-            ) ?: return null
+        val resolver = getApplication<Application>().contentResolver
+        return ImageWebpOptimizer.compressUriToAvatarWebp(resolver, uri)?.dataUrl
+    }
 
-            val side = minOf(decoded.width, decoded.height)
-            val startX = (decoded.width - side) / 2
-            val startY = (decoded.height - side) / 2
-            val square = Bitmap.createBitmap(decoded, startX, startY, side, side)
-            val finalBmp = Bitmap.createScaledBitmap(square, 320, 320, true)
+    private fun migrateLocalAvatarsInBackground() {
+        viewModelScope.launch {
+            migrationMutex.withLock {
+                migrateProfileAvatarsIfNeeded(uid = null, uploadCloud = false)
+                refreshBackupSummaryInState()
+            }
+        }
+    }
 
-            var quality = 85
-            var jpegBytes: ByteArray
-            do {
-                val baos = ByteArrayOutputStream()
-                finalBmp.compress(Bitmap.CompressFormat.JPEG, quality, baos)
-                jpegBytes = baos.toByteArray()
-                quality -= 10
-            } while (jpegBytes.size > 120_000 && quality >= 40)
+    private fun scheduleAutoCloudImageMigration(uid: String) {
+        val snap = _uiState.value
+        val hasLegacyAvatar = ImageWebpOptimizer.isConvertibleLegacyDataUrl(snap.profile.avatarBase64) ||
+            ImageWebpOptimizer.isConvertibleLegacyDataUrl(snap.profile.babyAvatarBase64)
+        val pendingPhotos = snap.photos.filter {
+            ImageWebpOptimizer.isConvertibleLegacyDataUrl(it.imageDataUrl) && !attemptedCloudPhotoIds.contains(it.id)
+        }
+        if (!hasLegacyAvatar && pendingPhotos.isEmpty()) return
 
-            val b64 = Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
-            "data:image/jpeg;base64,$b64"
-        }.getOrNull()
+        viewModelScope.launch {
+            runImageMigrationBatch(uid = uid, forceAll = false)
+        }
+    }
+
+    fun runManualWebpMigration() {
+        store.saveAutoWebpMigrationPaused(false)
+        _uiState.update { it.copy(autoWebpMigrationPaused = false) }
+        attemptedCloudPhotoIds.clear()
+        viewModelScope.launch {
+            runImageMigrationBatch(uid = _uiState.value.authUid, forceAll = true)
+        }
+    }
+
+    private suspend fun runImageMigrationBatch(uid: String?, forceAll: Boolean) {
+        migrationMutex.withLock {
+            if (_uiState.value.isMigratingImages) return
+            val snapshot = _uiState.value
+            val targetPhotos = snapshot.photos.filter {
+                ImageWebpOptimizer.isConvertibleLegacyDataUrl(it.imageDataUrl) &&
+                    (forceAll || !attemptedCloudPhotoIds.contains(it.id))
+            }
+            val needsAvatarWork = ImageWebpOptimizer.isConvertibleLegacyDataUrl(snapshot.profile.avatarBase64) ||
+                ImageWebpOptimizer.isConvertibleLegacyDataUrl(snapshot.profile.babyAvatarBase64)
+
+            if (!needsAvatarWork && targetPhotos.isEmpty()) {
+                if (forceAll) {
+                    _uiState.update {
+                        it.copy(
+                            imageMigrationMessage = "Tất cả ảnh đã ở chuẩn WebP.",
+                            snackbarEventId = System.currentTimeMillis(),
+                            snackbarMessage = "Tất cả ảnh đã ở chuẩn WebP.",
+                            lastCreatedJournalId = null
+                        )
+                    }
+                }
+                return
+            }
+
+            _uiState.update {
+                it.copy(
+                    isMigratingImages = true,
+                    imageMigrationMessage = "Đang sao lưu và chuyển ảnh sang WebP…"
+                )
+            }
+
+            var convertedCount = 0
+            if (needsAvatarWork) {
+                convertedCount += migrateProfileAvatarsIfNeeded(uid = uid, uploadCloud = uid != null)
+            }
+
+            val total = targetPhotos.size
+            targetPhotos.forEachIndexed { idx, photo ->
+                attemptedCloudPhotoIds.add(photo.id)
+                _uiState.update {
+                    it.copy(imageMigrationMessage = "Đang tối ưu ${idx + 1}/$total ảnh (có sao lưu)…")
+                }
+                val converted = withContext(Dispatchers.IO) {
+                    ImageWebpOptimizer.convertLegacyDataUrlToWebp(photo.imageDataUrl, isAvatar = false)
+                } ?: return@forEachIndexed
+
+                val backedUpLocally = withContext(Dispatchers.IO) {
+                    imageBackupStore.saveBackupIfAbsent(
+                        key = "photo_${photo.id}",
+                        kind = "photo",
+                        targetId = photo.id,
+                        originalDataUrl = photo.imageDataUrl,
+                        webpBytes = converted.webpBytes
+                    )
+                }
+                if (!backedUpLocally) return@forEachIndexed
+
+                if (uid != null) {
+                    val cloudOk = runCatching {
+                        withContext(Dispatchers.IO) {
+                            firebaseRepo.migrateAlbumPhotoToWebpWithBackup(
+                                uid = uid,
+                                photoId = photo.id,
+                                originalDataUrl = photo.imageDataUrl,
+                                category = photo.category,
+                                note = photo.note,
+                                webpDataUrl = converted.dataUrl,
+                                originalBytes = converted.originalBytes,
+                                webpBytes = converted.webpBytes
+                            )
+                        }
+                    }.isSuccess
+                    if (cloudOk) {
+                        convertedCount++
+                        _uiState.update { st ->
+                            st.copy(
+                                photos = st.photos.map {
+                                    if (it.id == photo.id) it.copy(imageDataUrl = converted.dataUrl) else it
+                                }
+                            )
+                        }
+                    }
+                } else {
+                    convertedCount++
+                    _uiState.update { st ->
+                        st.copy(
+                            photos = st.photos.map {
+                                if (it.id == photo.id) it.copy(imageDataUrl = converted.dataUrl) else it
+                            }
+                        )
+                    }
+                }
+            }
+
+            val summary = withContext(Dispatchers.IO) { imageBackupStore.loadSummary() }
+            val resultMsg = if (convertedCount > 0) {
+                "Đã chuyển $convertedCount ảnh sang WebP (tiết kiệm ${ImageWebpOptimizer.formatReadableSize(summary.savedBytes)}) · Có bản sao lưu"
+            } else {
+                "Hoàn tất kiểm tra ảnh WebP"
+            }
+            _uiState.update {
+                it.copy(
+                    isMigratingImages = false,
+                    backupCount = summary.count,
+                    backupSavedBytes = summary.savedBytes,
+                    imageMigrationMessage = resultMsg,
+                    snackbarEventId = if (convertedCount > 0 || forceAll) System.currentTimeMillis() else it.snackbarEventId,
+                    snackbarMessage = if (convertedCount > 0 || forceAll) resultMsg else it.snackbarMessage,
+                    lastCreatedJournalId = null
+                )
+            }
+        }
+    }
+
+    private suspend fun migrateProfileAvatarsIfNeeded(uid: String?, uploadCloud: Boolean): Int {
+        var count = 0
+        var prof = _uiState.value.profile
+        if (ImageWebpOptimizer.isConvertibleLegacyDataUrl(prof.avatarBase64)) {
+            val orig = prof.avatarBase64
+            val conv = withContext(Dispatchers.IO) {
+                ImageWebpOptimizer.convertLegacyDataUrlToWebp(orig, isAvatar = true)
+            }
+            if (conv != null) {
+                val backedUp = withContext(Dispatchers.IO) {
+                    imageBackupStore.saveBackupIfAbsent("avatar_mother", "avatar_mother", "mother", orig, conv.webpBytes)
+                }
+                if (backedUp) {
+                    prof = prof.copy(avatarBase64 = conv.dataUrl)
+                    store.saveProfile(prof)
+                    _uiState.update { it.copy(profile = prof) }
+                    if (uploadCloud && uid != null) {
+                        runCatching {
+                            withContext(Dispatchers.IO) {
+                                firebaseRepo.migrateAvatarToWebpWithBackup(uid, false, orig, conv.dataUrl)
+                            }
+                        }
+                    }
+                    count++
+                }
+            }
+        }
+        if (ImageWebpOptimizer.isConvertibleLegacyDataUrl(prof.babyAvatarBase64)) {
+            val orig = prof.babyAvatarBase64
+            val conv = withContext(Dispatchers.IO) {
+                ImageWebpOptimizer.convertLegacyDataUrlToWebp(orig, isAvatar = true)
+            }
+            if (conv != null) {
+                val backedUp = withContext(Dispatchers.IO) {
+                    imageBackupStore.saveBackupIfAbsent("avatar_baby", "avatar_baby", "baby", orig, conv.webpBytes)
+                }
+                if (backedUp) {
+                    prof = prof.copy(babyAvatarBase64 = conv.dataUrl)
+                    store.saveProfile(prof)
+                    _uiState.update { it.copy(profile = prof) }
+                    if (uploadCloud && uid != null) {
+                        runCatching {
+                            withContext(Dispatchers.IO) {
+                                firebaseRepo.migrateAvatarToWebpWithBackup(uid, true, orig, conv.dataUrl)
+                            }
+                        }
+                    }
+                    count++
+                }
+            }
+        }
+        return count
+    }
+
+    fun restoreOriginalImagesFromBackup() {
+        store.saveAutoWebpMigrationPaused(true)
+        _uiState.update {
+            it.copy(
+                autoWebpMigrationPaused = true,
+                isMigratingImages = true,
+                imageMigrationMessage = "Đang khôi phục ảnh gốc từ bản sao lưu…"
+            )
+        }
+        viewModelScope.launch {
+            migrationMutex.withLock {
+                val uid = _uiState.value.authUid
+                val localSummary = withContext(Dispatchers.IO) { imageBackupStore.loadSummary() }
+                val cloudPhotoBackups = if (uid != null) {
+                    runCatching { withContext(Dispatchers.IO) { firebaseRepo.loadCloudPhotoBackups(uid) } }.getOrDefault(emptyMap())
+                } else emptyMap()
+                val cloudAvatars = if (uid != null) {
+                    runCatching { withContext(Dispatchers.IO) { firebaseRepo.loadCloudAvatarBackups(uid) } }.getOrDefault(null to null)
+                } else (null to null)
+
+                var restored = 0
+                var updatedProfile = _uiState.value.profile
+                val localMotherOrig = localSummary.entries.firstOrNull { it.kind == "avatar_mother" }
+                    ?.let { withContext(Dispatchers.IO) { imageBackupStore.readBackupDataUrl(it) } }
+                    ?: cloudAvatars.first
+                if (!localMotherOrig.isNullOrBlank()) {
+                    updatedProfile = updatedProfile.copy(avatarBase64 = localMotherOrig)
+                    if (uid != null) runCatching { withContext(Dispatchers.IO) { firebaseRepo.saveModeAvatar(uid, false, localMotherOrig) } }
+                    restored++
+                }
+
+                val localBabyOrig = localSummary.entries.firstOrNull { it.kind == "avatar_baby" }
+                    ?.let { withContext(Dispatchers.IO) { imageBackupStore.readBackupDataUrl(it) } }
+                    ?: cloudAvatars.second
+                if (!localBabyOrig.isNullOrBlank()) {
+                    updatedProfile = updatedProfile.copy(babyAvatarBase64 = localBabyOrig)
+                    if (uid != null) runCatching { withContext(Dispatchers.IO) { firebaseRepo.saveModeAvatar(uid, true, localBabyOrig) } }
+                    restored++
+                }
+                store.saveProfile(updatedProfile)
+
+                val photoRestoreMap = mutableMapOf<String, String>()
+                localSummary.entries.filter { it.kind == "photo" }.forEach { entry ->
+                    withContext(Dispatchers.IO) { imageBackupStore.readBackupDataUrl(entry) }?.let { raw ->
+                        photoRestoreMap[entry.targetId] = raw
+                    }
+                }
+                cloudPhotoBackups.forEach { (photoId, orig) ->
+                    if (!photoRestoreMap.containsKey(photoId)) photoRestoreMap[photoId] = orig
+                }
+
+                val existingPhotoIds = _uiState.value.photos.map { it.id }.toSet()
+                photoRestoreMap.forEach { (photoId, origUrl) ->
+                    if (photoId in existingPhotoIds) {
+                        if (uid != null) {
+                            runCatching {
+                                withContext(Dispatchers.IO) { firebaseRepo.restoreAlbumPhotoFromBackup(uid, photoId, origUrl) }
+                            }
+                        }
+                        restored++
+                    }
+                }
+
+                _uiState.update { st ->
+                    st.copy(
+                        profile = updatedProfile,
+                        photos = st.photos.map { p -> photoRestoreMap[p.id]?.let { orig -> p.copy(imageDataUrl = orig) } ?: p },
+                        isMigratingImages = false,
+                        imageMigrationMessage = if (restored > 0) "Đã khôi phục $restored ảnh gốc (tạm dừng tự chuyển WebP)." else "Chưa có bản sao lưu để khôi phục.",
+                        snackbarEventId = System.currentTimeMillis(),
+                        snackbarMessage = if (restored > 0) "Đã khôi phục $restored ảnh gốc từ Backup" else "Chưa có bản sao lưu nào",
+                        lastCreatedJournalId = null
+                    )
+                }
+            }
+        }
+    }
+
+    fun clearImageBackups() {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { imageBackupStore.clearAllBackups() }
+            _uiState.update {
+                it.copy(
+                    backupCount = 0,
+                    backupSavedBytes = 0L,
+                    imageMigrationMessage = "Đã dọn bản sao lưu cục bộ trên máy.",
+                    snackbarEventId = System.currentTimeMillis(),
+                    snackbarMessage = "Đã dọn bản sao lưu ảnh trên máy",
+                    lastCreatedJournalId = null
+                )
+            }
+        }
+    }
+
+    private fun refreshBackupSummaryInState() {
+        val summary = imageBackupStore.loadSummary()
+        _uiState.update {
+            it.copy(
+                backupCount = summary.count,
+                backupSavedBytes = summary.savedBytes
+            )
+        }
     }
 
     fun updateVitalsAndCosts(weightGainKg: String, examCostVnd: Long, shoppingCostVnd: Long) {

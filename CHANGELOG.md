@@ -1,5 +1,17 @@
 # Changelog — Hello Baby Android
 
+## [2.9.0] - 2026-12-31 (versionCode: 18)
+### Tự động chuẩn hóa ảnh WebP 90% (≤ 300 KB), Sửa xoay EXIF & Sao lưu an toàn
+- **Chuẩn nén WebP chất lượng cao & Tự sửa xoay EXIF (`ImageWebpOptimizer.kt`, `ThaiKyViewModel.kt`):**
+  - Toàn bộ ảnh Album tải mới được tự đọc xoay đúng chiều **EXIF Orientation**, thu cạnh dài tối đa `1440 px` và nén sang **WebP (`quality = 90`, `≤ 220 KB` nhị phân / `≤ 300 KB` lưu Firestore)** giúp nét chữ đơn thuốc & ảnh siêu âm vượt trội bản JPEG cũ.
+  - Ảnh đại diện 2 chế độ (Mẹ & Bé) được nâng kích thước lên `400 × 400 px` chuẩn **WebP `90%` (`≤ 80 KB`)**.
+- **Tự động chuyển đổi ảnh cũ kèm Sao lưu 2 tầng chống hỏng (`ImageBackupStore.kt`, `FirebaseSyncRepository.kt`, `SettingsScreen.kt`):**
+  - Tự động phát hiện ảnh JPEG/PNG cũ ở hồ sơ cục bộ và trên Firestore (`users/{uid}/photos` + `settings/profile`), **sao lưu bản gốc trước khi ghi đè** cả trong bộ nhớ riêng tư ứng dụng (`filesDir/image_backups/`) lẫn Firestore (`photo_backups` & `settings/avatar_backup`), đồng thời kiểm tra giải mã WebP thành công mới thay thế.
+  - Bổ sung mục **Ảnh WebP & Sao lưu an toàn** trong *Cài đặt* để theo dõi dung lượng tiết kiệm, khôi phục ảnh gốc 1 chạm khi cần hoặc dọn bản sao lưu cũ.
+- **Tăng tốc hiển thị Album (`Theme.kt`, `GalleryComponents.kt`):**
+  - Bổ sung bộ nhớ đệm **`LruCache` 24 MB** cho `decodeDataUrlBitmap`, đồng bộ `remember(photo.id, photo.imageDataUrl)` và hiển thị định dạng + dung lượng ảnh trong hộp thoại *Chi tiết kỷ niệm*.
+- Mở rộng bộ kiểm thử `ThaiKyCoreTest` lên **25/25 JUnit tests**.
+
 ## [2.8.0] - 2026-12-29 (versionCode: 17)
 ### Tinh gọn toàn diện, bỏ mô tả trùng lặp & giữ trọn phần trực quan
 - **Trang chủ (`TodayScreen.kt`, `GrowthVisualComponents.kt`):**

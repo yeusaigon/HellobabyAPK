@@ -137,6 +137,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import vn.personal.thaikyba.data.AlbumPhoto
 import vn.personal.thaikyba.data.AlbumVideo
+import vn.personal.thaikyba.data.ImageWebpOptimizer
 import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.ui.ThaiKyUiState
 import vn.personal.thaikyba.ui.theme.LocalSemanticColors
@@ -516,7 +517,7 @@ fun SamsungGalleryPane(
                                 ) {
                                     rowPhotos.forEach { photo ->
                                         val isSelected = selectedIds.contains(photo.id)
-                                        val bmp = remember(photo.id) { decodeDataUrlBitmap(photo.imageDataUrl) }
+                                        val bmp = remember(photo.id, photo.imageDataUrl) { decodeDataUrlBitmap(photo.imageDataUrl) }
                                         val tileShape = RoundedCornerShape(10.dp)
                                         Box(
                                             modifier = Modifier
@@ -604,7 +605,7 @@ fun SamsungGalleryPane(
                         ) {
                             rowAlbums.forEach { (catId, title, matching) ->
                                 val cover = matching.firstOrNull()
-                                val coverBmp = remember(cover?.id) { cover?.let { decodeDataUrlBitmap(it.imageDataUrl) } }
+                                val coverBmp = remember(cover?.id, cover?.imageDataUrl) { cover?.let { decodeDataUrlBitmap(it.imageDataUrl) } }
                                 val albumInteract = remember { MutableInteractionSource() }
                                 val pressed by albumInteract.collectIsPressedAsState()
                                 val pressScale by animateFloatAsState(
@@ -1117,7 +1118,7 @@ private fun SamsungPhotoViewerDialog(
                 modifier = Modifier.fillMaxSize()
             ) { page ->
                 val photo = photos[page]
-                val bmp = remember(photo.id) { decodeDataUrlBitmap(photo.imageDataUrl) }
+                val bmp = remember(photo.id, photo.imageDataUrl) { decodeDataUrlBitmap(photo.imageDataUrl) }
                 var scale by remember(photo.id) { mutableFloatStateOf(1f) }
                 var offset by remember(photo.id) { mutableStateOf(Offset.Zero) }
 
@@ -1296,7 +1297,7 @@ private fun SamsungPhotoViewerDialog(
                     ) {
                         itemsIndexed(photos, key = { _, p -> "strip_${p.id}" }) { idx, p ->
                             val isCurr = idx == pagerState.currentPage
-                            val stripBmp = remember(p.id) { decodeDataUrlBitmap(p.imageDataUrl) }
+                            val stripBmp = remember(p.id, p.imageDataUrl) { decodeDataUrlBitmap(p.imageDataUrl) }
                             Box(
                                 modifier = Modifier
                                     .size(if (isCurr) 52.dp else 44.dp)
@@ -1378,6 +1379,14 @@ private fun SamsungPhotoViewerDialog(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Album: ${categoryTitle(activePhoto.category)}", style = MaterialTheme.typography.bodyMedium)
                     Text("Ngày lưu: ${activePhoto.dateLabel}", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = "Định dạng: ${ImageWebpOptimizer.extractImageFormatLabel(activePhoto.imageDataUrl)} · ${
+                            ImageWebpOptimizer.formatReadableSize(
+                                ImageWebpOptimizer.estimateBinaryBytes(activePhoto.imageDataUrl).toLong()
+                            )
+                        }",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                     Text(
                         text = "Chú thích: ${activePhoto.note.ifBlank { "Không có ghi chú" }}",
                         style = MaterialTheme.typography.bodyMedium,

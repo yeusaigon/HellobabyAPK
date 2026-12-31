@@ -12,6 +12,8 @@ import vn.personal.thaikyba.data.FoodItem
 import vn.personal.thaikyba.data.GitHubUpdateChecker
 import vn.personal.thaikyba.data.GrowthEntry
 import vn.personal.thaikyba.data.GrowthStandardMode
+import vn.personal.thaikyba.data.ImageBackupStore
+import vn.personal.thaikyba.data.ImageWebpOptimizer
 import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.data.PregnancyProfile
 import vn.personal.thaikyba.data.ThaiKyDataRepository
@@ -611,5 +613,65 @@ class ThaiKyCoreTest {
         assertTrue(priorityAt9m.none { it.id == "bcg" || it.id == "hepb_0" })
         assertTrue(priorityAt9m.any { it.ageGroup == "9 tháng" })
         assertTrue(priorityAt9m.none { PregnancyCalculator.parseVaccineMinAgeMonths(it.ageGroup) > 10 })
+    }
+
+    @Test
+    fun `ImageWebpOptimizer targets 90 quality under 300KB cap and detects legacy formats`() {
+        val jpegUrl = "data:image/jpeg;base64,/9j/4AAQSkZJRg=="
+        val webpUrl = "data:image/webp;base64,UklGRh4AAABXRUJQ"
+        val pngUrl = "data:image/png;base64,iVBORw0KGgo="
+
+        assertTrue(ImageWebpOptimizer.isWebpDataUrl(webpUrl))
+        assertFalse(ImageWebpOptimizer.isWebpDataUrl(jpegUrl))
+        assertTrue(ImageWebpOptimizer.isConvertibleLegacyDataUrl(jpegUrl))
+        assertTrue(ImageWebpOptimizer.isConvertibleLegacyDataUrl(pngUrl))
+        assertFalse(ImageWebpOptimizer.isConvertibleLegacyDataUrl(webpUrl))
+        assertEquals("WebP", ImageWebpOptimizer.extractImageFormatLabel(webpUrl))
+        assertEquals("JPEG", ImageWebpOptimizer.extractImageFormatLabel(jpegUrl))
+        assertEquals("PNG", ImageWebpOptimizer.extractImageFormatLabel(pngUrl))
+
+        val schedule = ImageWebpOptimizer.buildPhotoCompressionSchedule(1440)
+        assertEquals(1440, schedule.first().maxDim)
+        assertEquals(90, schedule.first().quality)
+        assertTrue(schedule.any { it.maxDim == 1280 })
+        assertTrue(schedule.any { it.maxDim == 1080 })
+        assertTrue(ImageWebpOptimizer.MAX_PHOTO_BINARY_BYTES * 4 / 3 < ImageWebpOptimizer.MAX_PHOTO_DATA_URL_BYTES)
+        assertEquals(300 * 1024, ImageWebpOptimizer.MAX_PHOTO_DATA_URL_BYTES)
+        assertEquals("142 KB", ImageWebpOptimizer.formatReadableSize(142 * 1024L))
+    }
+
+    @Test
+    fun `ImageBackupStore preserves original image without overwriting and supports clean restore`() {
+        val tempDir = File(System.getProperty("java.io.tmpdir"), "hellobaby_bkp_test_${System.currentTimeMillis()}")
+        try {
+            val store = ImageBackupStore(tempDir)
+            val originalPayload = ByteArray(180_000) { (it % 127).toByte() }
+            val originalDataUrl = "data:image/jpeg;base64," + java.util.Base64.getEncoder().encodeToString(originalPayload)
+
+            val saved = store.saveBackupIfAbsent(
+                key = "photo_p1",
+                kind = "photo",
+                targetId = "p1",
+                originalDataUrl = originalDataUrl,
+                webpBytes = 110_000
+            )
+            assertTrue(saved)
+
+            // Re-running with WebP payload or different size must NOT overwrite original backup
+            val fakeWebp = "data:image/webp;base64,UklGRh4AAABXRUJQ"
+            assertFalse(store.saveBackupIfAbsent("photo_p1", "photo", "p1", fakeWebp, 100))
+
+            val summary = store.loadSummary()
+            assertEquals(1, summary.count)
+            assertEquals(180_000L, summary.totalOriginalBytes)
+            assertEquals(70_000L, summary.savedBytes)
+            assertEquals(originalDataUrl, store.readBackupDataUrl(summary.entries.first()))
+
+            val cleared = store.clearAllBackups()
+            assertEquals(1, cleared)
+            assertEquals(0, store.loadSummary().count)
+        } finally {
+            tempDir.deleteRecursively()
+        }
     }
 }

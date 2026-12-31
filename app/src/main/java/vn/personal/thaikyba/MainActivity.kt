@@ -183,8 +183,8 @@ fun HelloBabyNativeApp(
     val appVersionLabel = remember(activity) {
         runCatching {
             val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
-            "v${info.versionName ?: "2.8.0"}"
-        }.getOrDefault("v2.8.0")
+            "v${info.versionName ?: "2.9.0"}"
+        }.getOrDefault("v2.9.0")
     }
     val appVersionShort = appVersionLabel
 
@@ -778,6 +778,9 @@ private fun MainScaffoldContent(
                         onSetDynamicColor = vm::setDynamicColor,
                         onSetShowQuickCareLog = vm::setShowQuickCareLog,
                         onUpdateModeAvatar = vm::updateModeAvatar,
+                        onRunWebpMigration = vm::runManualWebpMigration,
+                        onRestoreImageBackups = vm::restoreOriginalImagesFromBackup,
+                        onClearImageBackups = vm::clearImageBackups,
                         onSaveMotherByWeek = vm::updateProfileByWeek,
                         onSaveMotherMedical = vm::updateMotherMedicalProfile,
                         onSaveBabyProfile = vm::updateBabyProfile,

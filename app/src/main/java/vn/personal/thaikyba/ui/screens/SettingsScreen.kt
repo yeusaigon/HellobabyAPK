@@ -28,9 +28,11 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.ChildCare
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MedicalServices
 import androidx.compose.material.icons.outlined.Palette
@@ -47,6 +49,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -79,6 +82,7 @@ import kotlinx.coroutines.launch
 import vn.personal.thaikyba.BuildConfig
 import vn.personal.thaikyba.R
 import vn.personal.thaikyba.data.AppThemeMode
+import vn.personal.thaikyba.data.ImageWebpOptimizer
 import vn.personal.thaikyba.data.PregnancyCalculator
 import vn.personal.thaikyba.ui.ThaiKyUiState
 import vn.personal.thaikyba.ui.theme.LocalSemanticColors
@@ -121,6 +125,9 @@ fun SettingsScreen(
     onSetDynamicColor: (Boolean) -> Unit,
     onSetShowQuickCareLog: (Boolean) -> Unit,
     onUpdateModeAvatar: (Uri, Boolean) -> Unit,
+    onRunWebpMigration: () -> Unit,
+    onRestoreImageBackups: () -> Unit,
+    onClearImageBackups: () -> Unit,
     onSaveMotherByWeek: (String, Int) -> Unit,
     onSaveMotherMedical: (String, String, String, String, String) -> Unit,
     onSaveBabyProfile: (String, String, String, Double, Double) -> Unit,
@@ -183,6 +190,9 @@ fun SettingsScreen(
                     onSetDynamicColor = onSetDynamicColor,
                     onSetShowQuickCareLog = onSetShowQuickCareLog,
                     onUpdateModeAvatar = onUpdateModeAvatar,
+                    onRunWebpMigration = onRunWebpMigration,
+                    onRestoreImageBackups = onRestoreImageBackups,
+                    onClearImageBackups = onClearImageBackups,
                     onSaveMotherByWeek = onSaveMotherByWeek,
                     onSaveMotherMedical = onSaveMotherMedical,
                     onSaveBabyProfile = onSaveBabyProfile,
@@ -213,6 +223,9 @@ private fun SettingsProfilePane(
     onSetDynamicColor: (Boolean) -> Unit,
     onSetShowQuickCareLog: (Boolean) -> Unit,
     onUpdateModeAvatar: (Uri, Boolean) -> Unit,
+    onRunWebpMigration: () -> Unit,
+    onRestoreImageBackups: () -> Unit,
+    onClearImageBackups: () -> Unit,
     onSaveMotherByWeek: (String, Int) -> Unit,
     onSaveMotherMedical: (String, String, String, String, String) -> Unit,
     onSaveBabyProfile: (String, String, String, Double, Double) -> Unit,
@@ -240,6 +253,8 @@ private fun SettingsProfilePane(
 
     var pendingUnlockSection by remember { mutableStateOf<ProtectedSection?>(null) }
     var pendingSaveSection by remember { mutableStateOf<ProtectedSection?>(null) }
+    var showRestoreBackupConfirm by remember { mutableStateOf(false) }
+    var showClearBackupConfirm by remember { mutableStateOf(false) }
 
     // Editable local states
     var motherName by remember(state.profile.motherName) { mutableStateOf(state.profile.motherName) }
@@ -313,6 +328,115 @@ private fun SettingsProfilePane(
                                 modifier = Modifier.weight(1f),
                                 onPick = { pendingAvatarPromptForBaby = true }
                             )
+                        }
+                    }
+                }
+            }
+        }
+
+        // 1.5 WEBP IMAGE OPTIMIZATION & SAFETY BACKUP
+        item {
+            val webpPhotoCount = remember(state.photos) { state.photos.count { ImageWebpOptimizer.isWebpDataUrl(it.imageDataUrl) } }
+            val legacyPhotoCount = remember(state.photos) { state.photos.count { ImageWebpOptimizer.isConvertibleLegacyDataUrl(it.imageDataUrl) } }
+            val hasLegacyAvatar = remember(state.profile.avatarBase64, state.profile.babyAvatarBase64) {
+                ImageWebpOptimizer.isConvertibleLegacyDataUrl(state.profile.avatarBase64) ||
+                    ImageWebpOptimizer.isConvertibleLegacyDataUrl(state.profile.babyAvatarBase64)
+            }
+            val pendingLegacyCount = legacyPhotoCount + if (hasLegacyAvatar) 1 else 0
+
+            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                border = BorderStroke(1.dp, semantic.hairlineBorder)
+            ) {
+                Column(modifier = Modifier.padding(16.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Outlined.AutoFixHigh, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Ảnh WebP & Sao lưu an toàn", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                text = "Tự chuyển WebP 90% (≤ 300 KB/ảnh), giữ bản gốc phòng lỗi.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow
+                        ) {
+                            Column(modifier = Modifier.padding(10.dp)) {
+                                Text("Chuẩn WebP", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    text = if (state.photos.isEmpty()) "Sẵn sàng" else "$webpPhotoCount/${state.photos.size} ảnh",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                        Surface(
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow
+                        ) {
+                            Column(modifier = Modifier.padding(10.dp)) {
+                                Text("Bản sao lưu gốc", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    text = if (state.backupCount > 0) {
+                                        "${state.backupCount} ảnh · -${ImageWebpOptimizer.formatReadableSize(state.backupSavedBytes)}"
+                                    } else {
+                                        "Chưa có"
+                                    },
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                            }
+                        }
+                    }
+
+                    if (state.isMigratingImages) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(50)))
+                    }
+                    state.imageMigrationMessage?.let { msg ->
+                        Text(msg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    }
+
+                    if (pendingLegacyCount > 0 || state.autoWebpMigrationPaused) {
+                        FilledTonalButton(
+                            onClick = onRunWebpMigration,
+                            enabled = !state.isMigratingImages,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Icon(Icons.Outlined.AutoFixHigh, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                if (pendingLegacyCount > 0) "Chuyển $pendingLegacyCount mục cũ sang WebP" else "Bật lại tự chuyển WebP"
+                            )
+                        }
+                    }
+
+                    if (state.backupCount > 0) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(
+                                onClick = { showRestoreBackupConfirm = true },
+                                enabled = !state.isMigratingImages,
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(Icons.Outlined.History, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Khôi phục gốc", maxLines = 1)
+                            }
+                            TextButton(
+                                onClick = { showClearBackupConfirm = true },
+                                enabled = !state.isMigratingImages,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Dọn bản sao lưu", color = MaterialTheme.colorScheme.error, maxLines = 1)
+                            }
                         }
                     }
                 }
@@ -809,6 +933,39 @@ private fun SettingsProfilePane(
                 }) { Text("Xác nhận lưu") }
             },
             dismissButton = { TextButton(onClick = { pendingSaveSection = null }) { Text("Xem lại") } }
+        )
+    }
+
+    if (showRestoreBackupConfirm) {
+        AlertDialog(
+            onDismissRequest = { showRestoreBackupConfirm = false },
+            icon = { Icon(Icons.Outlined.History, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+            title = { Text("Khôi phục ảnh gốc từ Backup?") },
+            text = {
+                Text("Hệ thống sẽ khôi phục ${state.backupCount} ảnh gốc trước khi nén sang WebP và tạm dừng tự chuyển đổi để giữ nguyên trạng thái gốc.")
+            },
+            confirmButton = {
+                Button(onClick = {
+                    showRestoreBackupConfirm = false
+                    onRestoreImageBackups()
+                }) { Text("Khôi phục") }
+            },
+            dismissButton = { TextButton(onClick = { showRestoreBackupConfirm = false }) { Text("Hủy") } }
+        )
+    }
+
+    if (showClearBackupConfirm) {
+        AlertDialog(
+            onDismissRequest = { showClearBackupConfirm = false },
+            title = { Text("Dọn bản sao lưu trên máy?") },
+            text = { Text("Xóa ${state.backupCount} bản sao lưu ảnh gốc lưu trên máy sau khi bạn đã kiểm tra ảnh WebP rõ đẹp. Ảnh trong Album và Firebase vẫn giữ nguyên.") },
+            confirmButton = {
+                Button(onClick = {
+                    showClearBackupConfirm = false
+                    onClearImageBackups()
+                }) { Text("Dọn sao lưu") }
+            },
+            dismissButton = { TextButton(onClick = { showClearBackupConfirm = false }) { Text("Hủy") } }
         )
     }
 }

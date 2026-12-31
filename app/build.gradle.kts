@@ -22,9 +22,9 @@ android {
         applicationId = "vn.personal.thaikyba"
         minSdk = 26
         targetSdk = 35
-        versionCode = 17
-        versionName = "2.8.0"
-        buildConfigField("String", "UPDATE_DATE", "\"29/12/2026\"")
+        versionCode = 18
+        versionName = "2.9.0"
+        buildConfigField("String", "UPDATE_DATE", "\"31/12/2026\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

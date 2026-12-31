@@ -674,12 +674,111 @@ class FirebaseSyncRepository {
             .add(
                 hashMapOf(
                     "image" to imageDataUrl,
+                    "format" to if (ImageWebpOptimizer.isWebpDataUrl(imageDataUrl)) "webp" else "jpeg",
                     "category" to category,
                     "note" to note,
                     "takenAt" to FieldValue.serverTimestamp(),
                     "createdAt" to FieldValue.serverTimestamp()
                 )
             ).await()
+    }
+
+    suspend fun migrateAlbumPhotoToWebpWithBackup(
+        uid: String,
+        photoId: String,
+        originalDataUrl: String,
+        category: String,
+        note: String,
+        webpDataUrl: String,
+        originalBytes: Int,
+        webpBytes: Int
+    ) {
+        val target = activeTargetUid ?: uid
+        val userRoot = db.collection("users").document(target)
+        val backupRef = userRoot.collection("photo_backups").document(photoId)
+        val existingBackup = backupRef.get().await()
+        if (!existingBackup.exists()) {
+            backupRef.set(
+                hashMapOf(
+                    "originalImage" to originalDataUrl,
+                    "originalMime" to ImageWebpOptimizer.extractDataUrlMime(originalDataUrl),
+                    "originalBytes" to originalBytes,
+                    "webpBytes" to webpBytes,
+                    "category" to category,
+                    "note" to note,
+                    "backedUpAt" to FieldValue.serverTimestamp()
+                )
+            ).await()
+        }
+        userRoot.collection("photos").document(photoId)
+            .set(
+                hashMapOf(
+                    "image" to webpDataUrl,
+                    "format" to "webp",
+                    "migratedAt" to FieldValue.serverTimestamp()
+                ),
+                SetOptions.merge()
+            )
+            .await()
+    }
+
+    suspend fun migrateAvatarToWebpWithBackup(
+        uid: String,
+        isBabyAvatar: Boolean,
+        originalDataUrl: String,
+        webpDataUrl: String
+    ) {
+        val target = activeTargetUid ?: uid
+        val settingsCol = db.collection("users").document(target).collection("settings")
+        val backupRef = settingsCol.document("avatar_backup")
+        val fieldKey = if (isBabyAvatar) "babyAvatar" else "motherAvatar"
+        val existingBackup = backupRef.get().await()
+        if (!existingBackup.exists() || existingBackup.getString(fieldKey).isNullOrBlank()) {
+            backupRef.set(
+                hashMapOf(
+                    fieldKey to originalDataUrl,
+                    "backedUpAt" to FieldValue.serverTimestamp()
+                ),
+                SetOptions.merge()
+            ).await()
+        }
+        saveModeAvatar(uid, isBabyAvatar, webpDataUrl)
+    }
+
+    suspend fun loadCloudPhotoBackups(uid: String): Map<String, String> {
+        val target = activeTargetUid ?: uid
+        val snap = db.collection("users").document(target).collection("photo_backups").get().await()
+        val result = mutableMapOf<String, String>()
+        snap.documents.forEach { doc ->
+            val orig = doc.getString("originalImage")
+            if (!orig.isNullOrBlank()) {
+                result[doc.id] = orig
+            }
+        }
+        return result
+    }
+
+    suspend fun loadCloudAvatarBackups(uid: String): Pair<String?, String?> {
+        val target = activeTargetUid ?: uid
+        val snap = db.collection("users").document(target).collection("settings").document("avatar_backup").get().await()
+        if (!snap.exists()) return null to null
+        return snap.getString("motherAvatar")?.takeIf { it.isNotBlank() } to
+            snap.getString("babyAvatar")?.takeIf { it.isNotBlank() }
+    }
+
+    suspend fun restoreAlbumPhotoFromBackup(uid: String, photoId: String, originalDataUrl: String) {
+        val target = activeTargetUid ?: uid
+        db.collection("users").document(target)
+            .collection("photos").document(photoId)
+            .set(
+                hashMapOf(
+                    "image" to originalDataUrl,
+                    "format" to ImageWebpOptimizer.extractDataUrlMime(originalDataUrl).substringAfter("/", "jpeg"),
+                    "restoredAt" to FieldValue.serverTimestamp()
+                ),
+                SetOptions.merge()
+            )
+            .await()
     }
 
     suspend fun deleteAlbumPhoto(uid: String, photoId: String) {
